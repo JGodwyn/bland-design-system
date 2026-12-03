@@ -15,10 +15,12 @@ gap: "10px" is hardcoded and no Spacing token is 10px. Nearest Spacing: var(--sp
 | Path | What |
 | --- | --- |
 | `stylelint.config.js` | Loads the plugin, ignores `src/tokens/**` (generated) and `dist/**` |
-| `scripts/stylelint/bland-tokens.js` | The rule and its suggestion logic |
+| `scripts/stylelint/use-tokens.js` | The rule and its suggestion logic, as a factory (2026-12-03) |
+| `scripts/stylelint/bland-tokens.js` | The rule for Bland's own CSS: the repo's tokens and wording |
+| `scripts/stylelint/project.js` | The rule for a project's CSS, built into `dist/stylelint.js` (`bland-ui/stylelint`) |
 | `scripts/stylelint/named-colors.js` | CSS named colors, so `color: white` is caught and resolved |
 | `scripts/stylelint/fixtures/` | `good.css` must pass, `bad.css` must fail with the expected tokens |
-| `scripts/stylelint/bland-tokens.test.js` | `npm run test:lint` (Node's built-in test runner) |
+| `scripts/stylelint/bland-tokens.test.js`, `project.test.js` | `npm run test:lint` (Node's built-in test runner) |
 
 ## What it rejects
 
@@ -76,3 +78,23 @@ The rule stays at the values above; no new rules for now:
 ## Changing it
 
 The rule reads `tokens/tokens.json` at load time, so a token sync updates the suggestions with no change here. If a new case needs allowing, add it to `good.css`. If a new case needs rejecting, add the line to `bad.css` ending in `/* expect: part | part */`; the test checks that every expect line is reported with each part in its message, and that no other line is. Run `npm run test:lint`.
+
+## For projects: `bland-ui/stylelint` (Godwin 2026-12-03)
+
+The same rule ships in the package for a project's own CSS. `scripts/stylelint/use-tokens.js` is the rule as a factory; `bland-tokens.js` gives it this repo's tokens and wording, `project.js` the project's. The build bundles `project.js` with esbuild into `dist/stylelint.js`, beside `dist/tokens.json`, so a project's lint always reads the tokens of its installed version. `postcss-value-parser` is bundled in; `stylelint` stays external, an optional peer dependency (projects that don't lint install nothing more).
+
+A project:
+
+```bash
+npm install -D stylelint
+```
+
+```json
+{ "extends": ["bland-ui/stylelint"] }
+```
+
+- **Errors by default** (Godwin 2026-12-03), as Primer's and Polaris's lints do: it is the skill's main rule. A project adopting Bland mid-way lowers it: `"rules": { "bland/use-tokens": [true, { "severity": "warning" }] }`.
+- **One exception** takes Stylelint's own comment with a reason: `/* stylelint-disable-next-line bland/use-tokens -- third-party widget */`.
+- **The brand override is skipped:** a file whose rules define `--brand-*` steps (the project's `brand.css`) holds raw values on purpose. `--font-body` and the other family tokens set anywhere else get a message pointing to `brand.css`.
+- **Messages** speak to the project: no repo paths or names; the fallback is "ask the designer". Duration suggestions skip the delay and time-on-screen tokens (tooltip-delay, toast-visible, …) in both versions.
+- Tests: `scripts/stylelint/project.test.js` (part of `npm run test:lint`) bundles `project.js` as the build does and lints sample project CSS; `npm run test:package` runs it in the installed app.

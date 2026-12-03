@@ -32,7 +32,7 @@ const packed = spawnSync('npm', ['pack', '--json', '--pack-destination', app], {
 if (packed.status !== 0) throw new Error('npm pack failed');
 const [info] = JSON.parse(packed.stdout.slice(packed.stdout.indexOf('['))) as { filename: string; size: number; unpackedSize: number; files: { path: string }[] }[];
 const files = info!.files.map((f) => f.path);
-const required = ['package.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'dist/index.js', 'dist/index.d.ts', 'dist/index.css', 'dist/tokens.css', 'dist/tokens.json', 'dist/cli.js', 'dist/fonts.css', 'dist/base.css',
+const required = ['package.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'dist/index.js', 'dist/index.d.ts', 'dist/index.css', 'dist/tokens.css', 'dist/tokens.json', 'dist/cli.js', 'dist/fonts.css', 'dist/base.css', 'dist/stylelint.js',
   'dist/skills/bland-ui/SKILL.md', 'dist/skills/bland-ui/references/components.md', 'dist/skills/bland-ui/references/components/Button.md', 'dist/skills/bland-ui/references/setup.md', 'dist/skills/bland-ui/references/css.md', 'dist/skills/bland-ui/references/using-components.md',
   'dist/skill/SKILL.md' /* deprecated path, kept until 0.6.0 */];
 const missing = required.filter((f) => !files.includes(f));
@@ -64,7 +64,7 @@ writeFileSync(join(app, 'package.json'), JSON.stringify({
   type: 'module',
   scripts: { build: 'tsc --noEmit && vite build', preview: `vite preview --port ${port} --strictPort` },
   dependencies: { 'bland-ui': `file:./${info!.filename}`, react: dev.react, 'react-dom': dev['react-dom'] },
-  devDependencies: { vite: dev.vite, '@vitejs/plugin-react': dev['@vitejs/plugin-react'], typescript: dev.typescript, '@types/react': dev['@types/react'], '@types/react-dom': dev['@types/react-dom'] },
+  devDependencies: { stylelint: dev.stylelint, vite: dev.vite, '@vitejs/plugin-react': dev['@vitejs/plugin-react'], typescript: dev.typescript, '@types/react': dev['@types/react'], '@types/react-dom': dev['@types/react-dom'] },
 }, null, 2));
 // ES2023 lib: React Aria's @internationalized/number types use Intl.NumberRangeFormatPart. skipLibCheck off, so Bland's own .d.ts files are checked too.
 writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({
@@ -130,6 +130,20 @@ run('npm', ['run', 'build'], app);
   const info = JSON.parse(result.stdout) as { bland: { version: string }; brand: { file: string; imported: boolean } | null; problems: string[] };
   if (info.bland.version !== version || !info.brand?.imported || info.problems.length) throw new Error(`bland-ui info: ${result.stdout}`);
   console.log(`info: bland-ui ${info.bland.version}, ${info.brand.file}, no problems`);
+}
+
+// 4c. The project lint, bland-ui/stylelint: the app's own CSS passes (brand.css is skipped), a hardcoded value fails
+// with the token to use.
+{
+  writeFileSync(join(app, 'stylelint.config.js'), `export default { extends: ['bland-ui/stylelint'] };\n`);
+  console.log('$ npx stylelint "src/**/*.css"');
+  const clean = spawnSync('npx', ['stylelint', 'src/**/*.css'], { cwd: app, encoding: 'utf8' });
+  if (clean.status !== 0) throw new Error(`bland-ui/stylelint rejected the app's CSS:\n${clean.stdout}${clean.stderr}`);
+  writeFileSync(join(app, 'src/lint-bad.css'), '.bad { padding: 16px; }\n');
+  const bad = spawnSync('npx', ['stylelint', 'src/lint-bad.css'], { cwd: app, encoding: 'utf8' });
+  rmSync(join(app, 'src/lint-bad.css'), { force: true });
+  if (bad.status === 0 || !`${bad.stdout}${bad.stderr}`.includes('var(--space-lg)')) throw new Error(`bland-ui/stylelint missed a hardcoded value:\n${bad.stdout}${bad.stderr}`);
+  console.log('stylelint: app CSS passes, a hardcoded value fails naming var(--space-lg)');
 }
 
 // 4b. The agent skill installs the way the README says, through the shared skills CLI (any agent): its plan

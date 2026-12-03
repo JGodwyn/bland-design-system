@@ -12,6 +12,8 @@ It should end with "No problems found". Fix what it lists (missing or misordered
 
 ## 2. Searches
 
+If the project lints with `bland-ui/stylelint` (`references/setup.md`, "The token lint"), run it first: `npx stylelint "src/**/*.css"`. It covers the CSS searches below (raw colors and sizes, type, brand steps, opacity on disabled parts, motion, breakpoints) with the token to use for each; run the rest.
+
 Run each from the project root over the folders that hold the project's UI (here `src`; add `app`, `components` or others as the project has them). A hit is a line to look at, not always a mistake: each says what to look for. Leave `node_modules`, generated files and `brand.css` out unless a check says otherwise.
 
 **Raw colors in CSS.** Every color is a role token (`rules/css.md`, "Every value is a token").

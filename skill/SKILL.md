@@ -21,6 +21,8 @@ This skill matches the installed version. It covers using Bland correctly; how t
 
 **No hardcoded values.** In the project's CSS and inline styles, every color, size, space, radius, stroke, shadow, font, duration and easing is a `var(--…)` token: `padding: var(--space-md)`, `color: var(--text-bold)`, `font: var(--type-body-md)`. Never `16px`, `#333`, `bold`, `200ms`. If you can't find a token that fits, search `tokens.json` by description. If none fits, say so and ask; don't invent a value, and don't define a new `--token` that imitates Bland's.
 
+A project can enforce this with the Stylelint config Bland ships, `bland-ui/stylelint` (`references/setup.md`, "The token lint"); when the project has it, run it and fix every error.
+
 Media queries are the one place `var()` can't work: use `min-width` on Bland's breakpoint values only (640, 768, 1024, 1280, 1536, 1920; `--breakpoint-*` holds them for JavaScript).
 
 ## Workflow

@@ -54,6 +54,24 @@ After a hand edit to the colors (one the user asks for), re-check the file: `npx
 - The given color lands unchanged on the step its lightness belongs on. Never change the project's brand color to clear a contrast warning: that is the project's choice to make.
 - Keep the override on `:root`. Steps set on a nested element change nothing, because the roles are computed at `:root`. To show another brand in one area only (a preview, an illustration), set that brand's `--brand-*` steps and `data-theme="light"` (or `"dark"`) on the same element.
 
+## The token lint (optional)
+
+Bland ships a Stylelint config that enforces the main rule in the project's CSS: every hardcoded color, size, space, radius, stroke, shadow, type value, duration and easing is an error that names the token to use. If the project uses Stylelint, or the user wants the rule enforced:
+
+```bash
+npm install -D stylelint
+```
+
+```json
+{ "extends": ["bland-ui/stylelint"] }
+```
+
+in `.stylelintrc.json` (or `export default { extends: ['bland-ui/stylelint'] }` in `stylelint.config.js`). Then `npx stylelint "src/**/*.css"`.
+
+- The project's `brand.css` is skipped: its raw values are the point.
+- Errors by default. A project adopting Bland mid-way can lower it to warnings: `"rules": { "bland/use-tokens": [true, { "severity": "warning" }] }`. Don't lower it to silence your own errors: fix them.
+- One deliberate exception (a third-party widget's fixed size) takes a comment with a reason: `/* stylelint-disable-next-line bland/use-tokens -- third-party widget */`. Never disable it for a whole file to get past it.
+
 ## Fonts
 
 Every text style reads one of three family tokens:

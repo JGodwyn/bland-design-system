@@ -44,6 +44,7 @@ site/                     the public site's own files beside the docs (the landi
 - `npm run test:package`: packs Bland, installs the tarball into a throwaway Vite + React 19 app with a brand override, type-checks, builds and checks it in Chromium. Needs the network. Publishing: `docs/release.md` (`bland-ui` is on public npm since 2026-10-30).
 - `npm run docs:build`: the docs site as static files in `dist-docs/` (relative paths, hash routes: any host or subpath); `npm run docs:preview` serves it at http://localhost:5181. `npm run site:build`: the public site for Cloudflare Pages in `dist-site/`: the landing page at `/`, its `404.html`, and the docs under `/docs/`.
 - `npm run typecheck`.
+- `bland-ui/stylelint` (Godwin 2026-12-03): the same `bland/use-tokens` rule for a project's CSS, with project wording; errors by default, `brand.css` skipped; `scripts/stylelint/project.js` bundled into `dist/stylelint.js` by `npm run lint:bundle` (part of `npm run build`), Stylelint an optional peer dependency (`docs/lint.md`, "For projects").
 - `npm run lint:css`: Stylelint on `src/components/**/*.css`; rejects any value that is not a `var(--…)` token (including durations, easings and `@media` widths) and names the token to use (`docs/lint.md`). `npm run test:lint` runs its fixtures.
 - `npm test`: Playwright against the docs site, in Chromium (screenshots of every story in both themes, axe, behaviour specs, docs smoke tests) and WebKit (axe and behaviour specs). `npm run test:firefox` runs the axe and behaviour specs in Firefox (its Playwright build does not start on macOS 27 yet, `LEARNINGS.md`). `npm run test:update` re-baselines screenshots after an intended visual change.
 - `npm run docs:stop`: frees port 5180 when an old dev server holds it ("Port 5180 is already in use").
@@ -246,7 +247,7 @@ In order; tokens come before components.
 - [x] Extra project colors beside the brand: built 2026-10-27 (up to three, steps + light/dark roles, `docs/brand.md`). Chart palette `--chart-1…8` generated from the brand and extras, 2026-10-27 (Godwin: generated, not designed in Figma first).
 - [ ] Before the docs site goes live: review its copy (Godwin 2026-10-27): plain words a project's designer understands, no jargon messages (the chart check's ΔE and color-vision terms were the trigger).
 - [x] Publish the package: `bland-ui` 0.1.0 on public npm, 2026-10-30 (MIT; npm account `gdwn`, 2FA; publishing confirms in the browser, so run `npm publish` in an interactive terminal, `docs/release.md`).
-- [x] Agent skill: how a project's agent uses Bland (install, tokens and the no-hardcoded-values rule, components and props, brand override, extra colors) (Godwin 2026-10-27). Shipped in the package as `dist/skill/` (`dist/skills/bland-ui/` since 2026-12-03) with `dist/tokens.json` (2026-11-21). Not yet: the token lint rule for projects.
+- [x] Agent skill: how a project's agent uses Bland (install, tokens and the no-hardcoded-values rule, components and props, brand override, extra colors) (Godwin 2026-10-27). Shipped in the package as `dist/skill/` (`dist/skills/bland-ui/` since 2026-12-03) with `dist/tokens.json` (2026-11-21). The token lint for projects shipped as `bland-ui/stylelint` (2026-12-03).
 
 ## Open questions (ask Godwin, don't assume)
 

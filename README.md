@@ -72,6 +72,20 @@ Until 0.6.0 the same skill is also at `dist/skill/`, the old path; copy from `di
 
 Every token also ships as data, with its light and dark value and a description of where to use it: `node_modules/bland-ui/dist/tokens.json` (`import tokens from 'bland-ui/tokens.json' with { type: 'json' }`). The same descriptions are comments in `tokens.css`.
 
+## Token lint (optional)
+
+Bland ships a [Stylelint](https://stylelint.io) config that holds your CSS to Bland's tokens: a hardcoded color, size, space, radius, shadow, type value, duration or easing is an error that names the token to use (`padding: 16px` → `var(--space-lg)`). It reads the tokens of the version you have installed.
+
+```bash
+npm install -D stylelint
+```
+
+```json
+{ "extends": ["bland-ui/stylelint"] }
+```
+
+Put that in `.stylelintrc.json` and run `npx stylelint "src/**/*.css"`. Your `brand.css` is skipped. Adopting Bland in an existing project? Lower it to warnings while you move over: `"rules": { "bland/use-tokens": [true, { "severity": "warning" }] }`. For a single deliberate exception, `/* stylelint-disable-next-line bland/use-tokens -- reason */`. Stylelint is an optional peer dependency: projects that don't lint install nothing more.
+
 ## Your brand
 
 Bland ships blue. A project brings its own color by overriding the 13 `--brand-*` steps (and the 13 `--neutral-*` steps, tinted toward the brand) at `:root`; every brand-colored token follows in light and dark.

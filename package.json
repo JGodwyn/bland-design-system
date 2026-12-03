@@ -38,6 +38,7 @@
     "./fonts.css": "./dist/fonts.css",
     "./base.css": "./dist/base.css",
     "./styles.css": "./dist/index.css",
+    "./stylelint": "./dist/stylelint.js",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -54,7 +55,7 @@
   "scripts": {
     "tokens": "tsx scripts/build-tokens.ts",
     "tokens:checksum": "tsx scripts/figma/checksum.ts",
-    "build": "npm run tokens && npm run props && vite build && cp src/tokens/tokens.css src/styles/fonts.css src/styles/base.css tokens/tokens.json dist/ && tsc -p tsconfig.build.json && npm run cli && tsx scripts/build-skill.ts",
+    "build": "npm run tokens && npm run props && vite build && cp src/tokens/tokens.css src/styles/fonts.css src/styles/base.css tokens/tokens.json dist/ && tsc -p tsconfig.build.json && npm run cli && npm run lint:bundle && tsx scripts/build-skill.ts",
     "prepack": "npm run build",
     "test:package": "tsx scripts/release/package-smoke.ts",
     "typecheck": "tsc --noEmit",
@@ -80,11 +81,18 @@
     "site": "vite --config site/vite.config.ts",
     "site:preview": "vite preview --config site/vite.config.ts",
     "skill": "npm run props && tsx scripts/build-skill.ts",
+    "lint:bundle": "esbuild scripts/stylelint/project.js --bundle --platform=node --format=esm --target=node20 --external:stylelint --outfile=dist/stylelint.js --log-level=warning",
     "cli": "esbuild scripts/cli.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/cli.js --log-level=warning \"--banner:js=#!/usr/bin/env node\""
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "stylelint": ">=16.0.0"
+  },
+  "peerDependenciesMeta": {
+    "stylelint": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

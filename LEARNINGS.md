@@ -1088,3 +1088,14 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - Rule: after an intended visual change, re-baseline that story with `--update-snapshots=all` (the default only rewrites failing ones) and look at the new picture.
 - **Instance overrides survive a change to the main.** Avatar Group's placeholder Avatars kept stroke overrides from an edit made on the group, so they no longer followed the main Avatar's new strokes. → After changing a nested component, check the host's instances for `overrides` and `resetOverrides()` the ones that should follow the main.
 - Correction to "itemReverseZIndex reverses the whole row" above: on Avatar Group, Stack=first is *meant* to put the "+N" under the last avatar (Godwin 2026-12-03), so the root's reverse stays on there. The rule that holds: read what a designer changed as intent before "fixing" it; ask when a change looks like a bug.
+
+## Stylelint ignores files under node_modules, even in stylelint.lint() (2026-12-03)
+
+- Symptom: `stylelint.lint({ code, codeFilename })` returned no results at all (`results[0]` undefined) for a test bundle built under `node_modules/.cache`.
+- Cause: Stylelint ignores `node_modules/**` by default, and `codeFilename` counts: code "from" a file there is skipped.
+- Rule: give `codeFilename` a path outside `node_modules` in tests (it doesn't need to exist).
+
+## Full browser runs flake on Accordion keyboard and Sidebar rail slots (2026-12-03)
+
+- Symptom: in a full `npm test` (1600+ tests in parallel), `accordion.spec.ts` "Enter and Space toggle it" and `sidebar.spec.ts` "the slots' rail versions sit in the middle of the rail" failed once; both passed 3 of 3 on a rerun of just those tests.
+- Rule: rerun a lone failure with `--repeat-each=3` before treating it as a regression; if one of these keeps flaking, wait on the transition in the spec rather than raising timeouts.
