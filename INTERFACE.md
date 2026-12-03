@@ -2943,3 +2943,9 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
 - **Layout:** `SKILL.md` (the main rule, a four-step workflow: info, components, CSS on tokens, checklist; the tokens used most; one-line rules), `rules/` (css, components, brand: each rule with a wrong and a right example), `checklist.md` (correctness searches with `grep -rnE`, which run on macOS and Linux, then both themes, 320px, keyboard, names), `references/` (setup, css, using-components; `components.md` an index and `components/<Name>.md` per component, generated).
 - **Evals:** `evals/skill/` in the repo, not shipped; expectations test correct use of Bland only.
 - **Dropped as design advice:** shadows "parts in the page flow get none", charts "keep a legend / fold into Other", Toggle "name the setting", "Sidebar (desktop), TabBar (phone)".
+
+## llms.txt and per-component Markdown on blandui.com (2026-12-03, Godwin)
+
+- Built at site build by `scripts/build-llms.ts` from the generator the agent skill uses (`scripts/skill/components.ts`), so the site's pages and the skill's `references/components/<Name>.md` are the same text for the same version.
+- `/llms.txt` keeps the hand-written summary from `site/public/llms.txt` on top, then a Components section (one line per component, linking its page) and an Agent skill section (skills sync, info, brand, stylelint). `/llms-full.txt` holds every page in one file. Pages at `/docs/components/<Name>.md`: the docs app uses hash routes, so that path is free.
+- `_headers`: the pages are `text/markdown; charset=utf-8`; the pages, llms.txt and llms-full.txt allow any origin, like the agent manifest.
