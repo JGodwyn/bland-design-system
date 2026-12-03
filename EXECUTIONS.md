@@ -2897,3 +2897,9 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 - Found while reading the messages: `300ms` suggested `--duration-sidebar-peek-close-delay`. Duration suggestions now skip delay and time-on-screen tokens, in both lints.
 - llms.txt: moved the component-page generator from build-skill.ts to `scripts/skill/components.ts` (skill output checked byte for byte identical after the move); `scripts/build-llms.ts` runs at the end of `site:build`. Served dist-site locally: /llms.txt 11 KB, /llms-full.txt 123 KB, 71 pages, all 200. The site had a hand-written llms.txt since 0.2.0; it stays as the introduction.
 - Godwin: use the other selected variant in the docs sidebar. The docs nav is its own markup, not `<Sidebar>`, so `docs.css` takes the raised values from `sidebar.css` (fill, text-bold, icon-bold, neutral near elevation, no hover change) and the Sidebar's rad-md rows. Checked in Chrome in light and dark; docs.spec 174 passed, no screenshot covers the nav.
+
+## Release 0.5.0 (2026-12-03)
+
+- Godwin: commit, push and prepare Bland. CHANGELOG "Unreleased" dated 0.5.0 (2026-12-03), the two entries that ask a project to change something moved first (skill path, Banner/Notification second Button), a Docs line for the raised sidebar row; `npm version minor`.
+- Checks: typecheck, lint:css, the five unit suites, audit (0 vulnerabilities); full browser suite 1613 passed, 2 failed (Section Tab underline in Chromium, feature row in WebKit), both load flakes (LEARNINGS.md); test:package passed (info, stylelint, skills sync in the installed app).
+- Tagged v0.5.0 and pushed. npm publish is Godwin's step.

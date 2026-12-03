@@ -1098,4 +1098,5 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 ## Full browser runs flake on Accordion keyboard and Sidebar rail slots (2026-12-03)
 
 - Symptom: in a full `npm test` (1600+ tests in parallel), `accordion.spec.ts` "Enter and Space toggle it" and `sidebar.spec.ts` "the slots' rail versions sit in the middle of the rail" failed once; both passed 3 of 3 on a rerun of just those tests.
+- Same day, the 0.5.0 release run: `section-tab.spec.ts` "the brand underline sits on the divider" (Chromium) and `feature-row.spec.ts` "a tab row's selection sits on its tab in a card that was small when it was drawn" (WebKit, thumb 274px off) failed; the first passed 3 of 3 alone, the second failed 2 of 3 right after the suite and passed 6 of 6 a minute later, with no site or tab code changed since a passing run. Load-dependent timing: the thumb is measured while the card still settles.
 - Rule: rerun a lone failure with `--repeat-each=3` before treating it as a regression; if one of these keeps flaking, wait on the transition in the spec rather than raising timeouts.
