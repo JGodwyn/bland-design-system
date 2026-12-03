@@ -2844,3 +2844,13 @@ Reverses "Code has no picker" (Font tester: six presets) and "Code keeps Geist M
 
 - **Modal `top` removed** as planned (deprecated in 0.3.0): the prop, its development warning and the slot it rendered above the description are gone from `Modal`, `DialogShell` and `ModalContent`; Sheet's props no longer omit it. Content goes in `children`. Released as 0.4.0 together with the Sidebar, Breadcrumb, Progress Wizard and Button changes.
 - **File Upload title regular weight** (Godwin 2026-11-25): the `_uploader` title is Body/body-lg (was body-lg-bold), in Figma (the four `_uploader` variants; File-upload follows) and `file-upload.css`.
+
+## Agent skill structure (2026-12-03, Godwin)
+
+Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opinions; Bland covers using Bland correctly and leaves design to the project's designer). For any agent and for people, never one agent's features.
+
+- **Install:** the skill ships at `dist/skills/bland-ui/` so `npx skills sync -y` links it (`.agents/skills/` and each agent's folder); `dist/skill/` keeps a copy until 0.6.0.
+- **Project context:** `npx bland-ui info [--json]` (read only) is the skill's first step, as `shadcn info` is shadcn's. Exit code 1 when it finds a problem. A plain command any agent runs, not Claude Code's command injection.
+- **Layout:** `SKILL.md` (the main rule, a four-step workflow: info, components, CSS on tokens, checklist; the tokens used most; one-line rules), `rules/` (css, components, brand: each rule with a wrong and a right example), `checklist.md` (correctness searches with `grep -rnE`, which run on macOS and Linux, then both themes, 320px, keyboard, names), `references/` (setup, css, using-components; `components.md` an index and `components/<Name>.md` per component, generated).
+- **Evals:** `evals/skill/` in the repo, not shipped; expectations test correct use of Bland only.
+- **Dropped as design advice:** shadows "parts in the page flow get none", charts "keep a legend / fold into Other", Toggle "name the setting", "Sidebar (desktop), TabBar (phone)".

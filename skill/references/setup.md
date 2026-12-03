@@ -83,4 +83,4 @@ Up to three more colors for the project's own UI (charts, illustrations, a secti
 
 ## Charts
 
-Series use `--chart-1` … `--chart-8` in order (series 1 is the brand), never cycled. Past eight, fold the rest into Other or split the chart. They switch in dark mode and hold 3:1 against `--surface-100`; keep a legend. Meaning (good, bad) uses the danger, success and warning tokens instead. To give a series a specific color, use `--chart N=#hex` with the brand command (or pick it on the Brand theme page) rather than editing `--chart-N` by hand, so it gets a dark value and a contrast check. Bland's components never use chart tokens.
+Series use `--chart-1` … `--chart-8` in order (series 1 is the brand), never cycled; there are eight. They switch in dark mode and hold 3:1 against `--surface-100`. Meaning (good, bad) uses the danger, success and warning tokens instead. To give a series a specific color, use `--chart N=#hex` with the brand command (or pick it on the Brand theme page) rather than editing `--chart-N` by hand, so it gets a dark value and a contrast check. Bland's components never use chart tokens.

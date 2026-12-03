@@ -2,6 +2,12 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **New: `npx bland-ui info`.** Reports a project's Bland setup: the installed version, React, the icon library, which Bland stylesheets are imported and in what order, the project's `brand.css` and what it sets (brand color, extra colors, fonts), the agent skill, and anything wrong with them (a missing or misordered stylesheet, a `brand.css` that isn't imported, an outdated copy of the skill). `--json` for an agent. Read only. Nothing to change in a project.
+- **Agent skill: rules with examples, a review checklist, one file per component.** `rules/` holds the CSS, component and brand rules, each with a wrong and a right example; `checklist.md` is a review with searches an agent (or a person) runs before calling UI work done; `references/components.md` is now an index, with each component's props in `references/components/<Name>.md`, so an agent reads only the components it uses. The skill's first step is `npx bland-ui info`. It covers using Bland correctly and leaves how the app looks to the project's designer. Nothing to change in a project; `npx skills sync` picks it up.
+- **Agent skill: installs with `npx skills sync`.** The skill moved from `dist/skill/` to `dist/skills/bland-ui/`, where the shared [skills CLI](https://github.com/vercel-labs/skills) finds it: `npx skills sync -y` links it into `.agents/skills/` and each agent's own folder (Codex, Cursor, Copilot, Claude Code and others), and the link follows every upgrade of Bland. What to change: run `npx skills sync -y` instead of copying the folder, or copy from the new path. `dist/skill/` still holds a copy until 0.6.0.
+
 ## 0.4.0 (2026-11-25)
 
 - **Removed: Modal `top`** (deprecated in 0.3.0). What to change: put that content in `children`; for something above the text, leave `description` out and put both in `children`.

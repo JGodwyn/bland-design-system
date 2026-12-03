@@ -50,11 +50,23 @@ Icons are any SVG passed as a React node (Phosphor, Lucide, your own); Bland siz
 
 ## For your AI agent
 
-Bland ships an agent skill with the package: what an agent (Claude Code, Codex, Cursor or any agent that reads skills) needs to build UI with Bland: the stylesheet order, the no-hardcoded-values rule, which token to use for what, the brand override, and every component's props, generated from the code at each release so it matches the installed version. Copy it to where your agent reads skills, and again after you upgrade Bland:
+Bland ships an agent skill with the package: what a coding agent needs to build UI with Bland: the stylesheet order, the no-hardcoded-values rule, which token to use for what, the brand override, and every component's props, generated from the code at each release so it matches the installed version. It works with any agent that reads skills (Codex, Cursor, Copilot, Claude Code, OpenCode and others), and people can read it too: it is plain Markdown in `node_modules/bland-ui/dist/skills/bland-ui/`.
+
+After installing Bland, link it into your project with the [skills CLI](https://github.com/vercel-labs/skills) (Node 22.20 or later):
 
 ```bash
-mkdir -p .claude/skills && cp -R node_modules/bland-ui/dist/skill .claude/skills/bland-ui
+npx skills sync -y
 ```
+
+It puts the skill in `.agents/skills/bland-ui` and links it into the folder of each agent it finds. The link points into `node_modules`, so the skill updates whenever you upgrade Bland. To keep it linked on every install, add the CLI as a dev dependency (`npm install -D skills`) and `"prepare": "skills sync -y"` to your `package.json` scripts.
+
+Without the skills CLI, copy the folder to where your agent reads skills, and again after each upgrade:
+
+```bash
+mkdir -p .agents/skills && cp -R node_modules/bland-ui/dist/skills/bland-ui .agents/skills/bland-ui
+```
+
+Until 0.6.0 the same skill is also at `dist/skill/`, the old path; copy from `dist/skills/bland-ui/` instead.
 
 Every token also ships as data, with its light and dark value and a description of where to use it: `node_modules/bland-ui/dist/tokens.json` (`import tokens from 'bland-ui/tokens.json' with { type: 'json' }`). The same descriptions are comments in `tokens.css`.
 
@@ -74,6 +86,7 @@ npx bland-ui brand "#ff5a1f" --fix --out src/brand.css
 - `--neutrals full|subtle|none`: grays tinted toward the brand (default), half as much, or pure gray.
 - `--fix`: moves other steps until the brand's contrast pairings pass. The color you entered never moves.
 - `npx bland-ui brand check src/brand.css`: re-checks an override after a hand edit. It warns, never blocks.
+- `npx bland-ui info`: what your project's Bland setup is (version, stylesheets and their order, your `brand.css` and what it sets) and anything wrong with it. `--json` for an agent.
 - `npx bland-ui` alone lists every option. In a clone of the Bland repo, `npm run brand -- generate …` is the same tool.
 
 Load `brand.css` after Bland's CSS and keep it on `:root`, not on a nested element.

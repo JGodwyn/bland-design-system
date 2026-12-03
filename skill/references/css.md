@@ -61,7 +61,7 @@ When the item is taller than the line (a 32px button beside body text), move the
 ## Shape and depth
 
 - Rounded corners: `--bland-radius: var(--rad-md);` and the `bland-smooth` class (it draws Figma's corner smoothing where the browser can). Full-round parts use `--rad-rd` without `bland-smooth`.
-- Shadows: `box-shadow: var(--elevation-neutral-near | -mid | -far)`, or the brand, danger, success and warning versions. Parts that sit in the page flow get none.
+- Shadows: `box-shadow: var(--elevation-neutral-near | -mid | -far)`, or the brand, danger, success and warning versions.
 
 ## Layout
 

@@ -22,7 +22,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | Loading with a known layout | `Skeleton` inside a `SkeletonGroup` |
 | Loading with no known layout or length | `Spinner` |
 | Known progress | `ProgressBar`; steps of a flow, `ProgressWizard` (`orientation="vertical"` for steps down the side of a page, `"auto"` to go vertical on phones) |
-| Navigation | `Sidebar` (desktop), `TabBar` (phone), `Breadcrumb`, `SectionTabs`, `Pagination` |
+| Navigation | `Sidebar` (no phone layout), `TabBar` (a bottom bar sized for phones), `Breadcrumb`, `SectionTabs`, `Pagination` |
 | Content switching | `SectionTabs`, `PillTabs`, `FileTabs`, `SegmentedBar`, `Accordion` |
 | Data | `Table` and its parts, `ListItem`, `PaginationTable` |
 | People and status | `Avatar`, `Badge`, `Indicator`, `Chip` |
@@ -43,12 +43,12 @@ Props for every component are in `components.md`, generated from the package. Th
 - **Modal, Sheet, Popover** share their parts: `title`, `description`, `children` (the one body slot) and `actions` (primary first; a function gets `close`). Pass the opener as `trigger`, or control them with `open` / `defaultOpen` / `onOpenChange`. Popover's title and actions are off until passed; use sm Buttons in its `actions`.
 - **Sheet**: `side="end"` (default), `"start"` or `"bottom"`; `end` and `start` follow the reading direction. `floating` detaches it from the screen edges. Use Modal instead for a decision.
 - **Forms**: every field takes `label` and `helperText`, and `status` (danger sets `aria-invalid`). Without a visible label, give an `aria-label`. Link an Alert to its field with `aria-describedby`.
-- **Toggle**: name the setting, not the action ("Notifications"). `size="xs"` is under the touch target: dense layouts only, with a label beside it.
+- **Toggle**: `size="xs"` is under the touch target: dense layouts only, with a label beside it.
 - **Skeleton**: one `SkeletonGroup` per loading region carries `aria-busy` and the single "Loading" announcement; skeletons inside it are silent. `type` is the text style the real text uses, `shape="circle"` with the Avatar's `size`, `shape="rect"` with the image's height. Set `loading={false}` on the group and render the content when it arrives. Never put `aria-busy` or a Loading text on each skeleton.
 - **Spinner**: give `label` saying what is loading (`showLabel` to show it). `decorative` inside a loading Button or an `aria-busy` region.
 - **Tooltip**: wraps one focusable element that forwards `ref` (every Bland control does). Keep its content non-interactive.
 - **Table**: give it `aria-label` or `aria-labelledby`. It scrolls sideways inside itself when its columns don't fit.
-- **Sidebar**: the minimized rail opens over the page, past its own box, so no ancestor may clip it (`overflow: hidden`) narrower than `--sidebar-width`. For a product logo in the rail, pass `top` as `({ rail }) => (rail ? <Mark /> : <Logo />)`. No phone layout: hide it there and use `TabBar`. `selectedStyle="raised"` for a white current row instead of the brand tint, `floating` to float it off the screen edges (it takes 8px more width), `border={false}` on a gray page.
+- **Sidebar**: the minimized rail opens over the page, past its own box, so no ancestor may clip it (`overflow: hidden`) narrower than `--sidebar-width`. For a product logo in the rail, pass `top` as `({ rail }) => (rail ? <Mark /> : <Logo />)`. It has no phone layout. `selectedStyle="raised"` for a white current row instead of the brand tint, `floating` to float it off the screen edges (it takes 8px more width), `border={false}` on a gray page.
 - **ChatBubble audio**: the project owns the `<audio>` element and its playback; the bubble only draws it (`playing`, `onPlayingChange`, `progress`, `duration`).
 - **Copy buttons** (CodeSnippet, CodeText) work on plain-http pages too.
 - **Disabled** is the native `disabled` prop, drawn with the disabled tokens.

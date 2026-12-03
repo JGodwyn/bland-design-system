@@ -58,6 +58,7 @@
     "test:tokens": "tsx --test scripts/tokens/deprecated.test.ts",
     "brand": "tsx scripts/brand.ts",
     "test:brand": "tsx --test scripts/brand/brand.test.ts",
+    "test:info": "tsx --test scripts/info/info.test.ts",
     "site": "vite --config site/vite.config.ts",
     "site:preview": "vite preview --config site/vite.config.ts",
     "skill": "npm run props && tsx scripts/build-skill.ts",

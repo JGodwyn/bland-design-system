@@ -33,22 +33,27 @@ if (packed.status !== 0) throw new Error('npm pack failed');
 const [info] = JSON.parse(packed.stdout.slice(packed.stdout.indexOf('['))) as { filename: string; size: number; unpackedSize: number; files: { path: string }[] }[];
 const files = info!.files.map((f) => f.path);
 const required = ['package.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'dist/index.js', 'dist/index.d.ts', 'dist/index.css', 'dist/tokens.css', 'dist/tokens.json', 'dist/cli.js', 'dist/fonts.css', 'dist/base.css',
-  'dist/skill/SKILL.md', 'dist/skill/references/components.md', 'dist/skill/references/setup.md', 'dist/skill/references/css.md', 'dist/skill/references/using-components.md'];
+  'dist/skills/bland-ui/SKILL.md', 'dist/skills/bland-ui/references/components.md', 'dist/skills/bland-ui/references/components/Button.md', 'dist/skills/bland-ui/references/setup.md', 'dist/skills/bland-ui/references/css.md', 'dist/skills/bland-ui/references/using-components.md',
+  'dist/skill/SKILL.md' /* deprecated path, kept until 0.6.0 */];
 const missing = required.filter((f) => !files.includes(f));
-const stray = files.filter((f) => !/^(package\.json|README\.md|CHANGELOG\.md|LICENSE|dist\/.*\.(js|d\.ts|css)|dist\/tokens\.json|dist\/skill\/.*\.md)$/.test(f) || /stories|\.test\./.test(f));
+const stray = files.filter((f) => !/^(package\.json|README\.md|CHANGELOG\.md|LICENSE|dist\/.*\.(js|d\.ts|css)|dist\/tokens\.json|dist\/skills?\/.*\.md)$/.test(f) || /stories|\.test\./.test(f));
 console.log(`${info!.filename}: ${files.length} files, ${(info!.size / 1024).toFixed(0)} kB packed, ${(info!.unpackedSize / 1024).toFixed(0)} kB unpacked`);
 if (missing.length || stray.length) throw new Error(`tarball: missing ${missing.join(', ') || 'none'}; unexpected ${stray.join(', ') || 'none'}`);
 // The agent skill and tokens.json (2026-11-21): the skill names this version, and every component a project can import has a section.
 {
   const dist = join(root, 'dist');
-  const skill = readFileSync(join(dist, 'skill/SKILL.md'), 'utf8');
+  const skill = readFileSync(join(dist, 'skills/bland-ui/SKILL.md'), 'utf8');
   const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-  if (!skill.startsWith('---\nname: bland-ui\n') || !skill.includes(`bland-ui ${version}`) || skill.includes('{{version}}')) throw new Error('dist/skill/SKILL.md: frontmatter or version missing');
-  const reference = readFileSync(join(dist, 'skill/references/components.md'), 'utf8');
-  for (const name of ['Button', 'Link', 'Popover', 'Sheet', 'Skeleton', 'Spinner', 'TextInput']) if (!reference.includes(`\n## ${name}\n`)) throw new Error(`components.md has no ${name}`);
+  if (!skill.startsWith('---\nname: bland-ui\n') || !skill.includes(`bland-ui ${version}`) || skill.includes('{{version}}')) throw new Error('dist/skills/bland-ui/SKILL.md: frontmatter or version missing');
+  const reference = readFileSync(join(dist, 'skills/bland-ui/references/components.md'), 'utf8');
+  for (const name of ['Button', 'Link', 'Popover', 'Sheet', 'Skeleton', 'Spinner', 'TextInput']) {
+    if (!reference.includes(`](components/${name}.md)`)) throw new Error(`components.md lists no ${name}`);
+    const page = readFileSync(join(dist, `skills/bland-ui/references/components/${name}.md`), 'utf8');
+    if (!page.includes(`import { ${name} } from 'bland-ui'`) || !page.includes('| Prop |')) throw new Error(`components/${name}.md looks wrong`);
+  }
   const tokens = JSON.parse(readFileSync(join(dist, 'tokens.json'), 'utf8')).tokens as { css: string; description: string }[];
   if (tokens.length < 600 || !tokens.some((t) => t.css === '--surface-alpha' && t.description)) throw new Error('dist/tokens.json looks wrong');
-  console.log(`skill: SKILL.md for ${version}, components.md; tokens.json: ${tokens.length} tokens`);
+  console.log(`skill: SKILL.md for ${version}, components.md and one file per component; tokens.json: ${tokens.length} tokens`);
 }
 
 // 2. The throwaway app.
@@ -116,6 +121,26 @@ run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error'], app);
 run('npx', ['bland-ui', 'brand', '#ff5a1f', '--extra', 'accent', '--font-heading', 'Smoke Serif, serif', '--font-code', 'Smoke Mono', '--out', 'src/brand.css'], app, true);
 if (!existsSync(join(app, 'src/brand.css'))) throw new Error('npx bland-ui brand wrote no brand.css');
 run('npm', ['run', 'build'], app);
+
+// 4a. `npx bland-ui info` reads the app: this version, its brand.css, no problems.
+{
+  console.log('$ npx bland-ui info --json');
+  const result = spawnSync('npx', ['bland-ui', 'info', '--json'], { cwd: app, encoding: 'utf8' });
+  const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+  const info = JSON.parse(result.stdout) as { bland: { version: string }; brand: { file: string; imported: boolean } | null; problems: string[] };
+  if (info.bland.version !== version || !info.brand?.imported || info.problems.length) throw new Error(`bland-ui info: ${result.stdout}`);
+  console.log(`info: bland-ui ${info.bland.version}, ${info.brand.file}, no problems`);
+}
+
+// 4b. The agent skill installs the way the README says, through the shared skills CLI (any agent): its plan
+// must link .agents/skills/bland-ui to the package's dist/skills/bland-ui. A dry run, so the app is left as it was.
+{
+  console.log('$ npx skills sync --dry-run -y');
+  const sync = spawnSync('npx', ['--yes', 'skills@1', 'sync', '--dry-run', '-y'], { cwd: app, encoding: 'utf8', env: { ...process.env, DISABLE_TELEMETRY: '1' } });
+  const out = `${sync.stdout}${sync.stderr}`;
+  if (sync.status !== 0 || !out.includes('node_modules/bland-ui/dist/skills/bland-ui')) throw new Error(`npx skills sync did not find the bland-ui skill:\n${out}`);
+  console.log('skills sync: finds bland-ui');
+}
 
 // 5. Serve the build and check it in Chromium.
 const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { cwd: app, stdio: 'ignore' });

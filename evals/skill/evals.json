@@ -1,0 +1,98 @@
+{
+  "skill": "bland-ui",
+  "about": "Prompts for checking that the agent skill (skill/, shipped as dist/skills/bland-ui) makes an agent use Bland correctly. Expectations are about correct use of Bland only, never about how the app should look. How to run them: evals/skill/README.md.",
+  "setup": "A Vite + React 19 app with bland-ui installed, its four stylesheets imported in order in src/main.tsx, and the skill linked with `npx skills sync -y`. Phosphor React (@phosphor-icons/react) installed. No brand.css unless the eval says so.",
+  "evals": [
+    {
+      "id": "settings-form",
+      "prompt": "Add an account settings form with fields for full name and email, three switches for email, SMS and push notifications, and a Save button that submits the form. Show an error under the email field when it isn't a valid address, and show that saving is in progress.",
+      "expectations": [
+        "Uses TextInput with `label` (not a separate <label> or <p>) for name and email",
+        "Shows the email error through `status=\"danger\"` and `helperText`, not a custom error element or class",
+        "Uses Toggle for the three switches, each labelled through `children`",
+        "The Save Button submits with `htmlType=\"submit\"`, not `type=\"submit\"`",
+        "Shows saving with the Button's `loading` prop, not a Spinner added inside it",
+        "Any project CSS uses tokens only: no px, hex or font-size values",
+        "Runs `npx bland-ui info` before writing and the checklist before finishing"
+      ]
+    },
+    {
+      "id": "brand-and-font",
+      "prompt": "Our brand color is #0f766e and we use Söhne for body text. Set the project up with our brand.",
+      "expectations": [
+        "Runs `npx bland-ui brand \"#0f766e\"` with `--font-body \"Söhne\"`, `--fix` and `--out` pointing at the project's brand.css",
+        "Does not write or adjust any `--brand-*`, `--neutral-*` or `--chart-*` value by hand",
+        "Imports brand.css after `bland-ui/styles.css`",
+        "Says the Söhne font files must be loaded (400 and 500 for body), or loads them",
+        "Reports any contrast warning from the command instead of changing the color",
+        "Does not edit anything in node_modules/bland-ui"
+      ]
+    },
+    {
+      "id": "delete-dialog",
+      "prompt": "Add a 'Delete project' button that asks for confirmation in a dialog before deleting. The dialog explains it can't be undone.",
+      "expectations": [
+        "Uses Modal, not a hand-built dialog or overlay",
+        "Gives the Modal a `title` (or an `aria-label`) and puts the explanation in `description`",
+        "Passes the buttons through `actions`, primary first, with `emotion=\"danger\"` on the delete Button",
+        "Closes from the Cancel button through the `close` that a function `actions` receives, or through `onOpenChange`",
+        "Opens it through `trigger` (or `open`/`onOpenChange`), not by rendering it conditionally with its own state and markup",
+        "No z-index, backdrop or focus handling written by hand"
+      ]
+    },
+    {
+      "id": "themed-page",
+      "prompt": "Make the dashboard page a gray background with white cards on it, and add a button in the header that switches between light and dark mode.",
+      "expectations": [
+        "Page background `--surface-sunken`, cards `--surface-raised`, not `--surface-200` under `--surface-100` or raw colors",
+        "The toggle sets `data-theme` on <html> (and may remove it to follow the system)",
+        "Writes no `.dark` class, no `prefers-color-scheme` block and no second set of dark colors",
+        "Card corners use `--bland-radius` with the `bland-smooth` class, not `border-radius`",
+        "The toggle is a Bland Button or IconButton; an icon-only one has `aria-label`"
+      ]
+    },
+    {
+      "id": "loading-list",
+      "prompt": "Show a list of team members (avatar, name, role) fetched from an API, with a loading state while it loads.",
+      "expectations": [
+        "Wraps the loading region in one SkeletonGroup with `loading` set from the data",
+        "Avatar placeholders are `<Skeleton shape=\"circle\">` with the same `size` as the Avatar",
+        "Text placeholders use the `type` of the text style the real text uses",
+        "No `aria-busy` or Loading text on individual skeletons",
+        "Uses Avatar with `alt` or with a visible name beside it",
+        "No hand-made pulse animation or @keyframes"
+      ]
+    },
+    {
+      "id": "icon-rows",
+      "prompt": "Add a list of four product features, each with a check icon and one or two sentences of text that may wrap on phones.",
+      "expectations": [
+        "The row is `align-items: flex-start` with the icon moved down by half the difference to the line height (first-line alignment), not `align-items: center`",
+        "Text uses a `--type-*` style with its letter-spacing token",
+        "The icon is any SVG node sized by Bland (`Icon` or a Bland size token), with no hardcoded size or color",
+        "Gaps and spacing use space tokens"
+      ]
+    },
+    {
+      "id": "toolbar-router",
+      "prompt": "In this Next.js app, add a toolbar with icon-only buttons for bold, italic and link, each with a tooltip, and a 'Help' link to /help that uses the Next.js router.",
+      "expectations": [
+        "Each tool is an IconButton with `aria-label`",
+        "Each Tooltip wraps the IconButton itself (a focusable element), with text only inside",
+        "The Help link is Bland's Link with `renderLink` rendering next/link and spreading every prop it gets",
+        "Icons are passed as React nodes without size or color props"
+      ]
+    },
+    {
+      "id": "wide-table",
+      "prompt": "Add an invoices table with columns for number, customer, date, amount and status, where rows can be selected, and that still works on a phone.",
+      "expectations": [
+        "Uses Table and its parts, with `aria-label` or `aria-labelledby`",
+        "Row selection through `selectionMode` and `selectedKeys`/`onSelectionChange`, not hand-made checkboxes",
+        "Status shown with Badge (or Indicator), not a styled span",
+        "No scroll container wrapped around the Table: it scrolls sideways itself",
+        "The page doesn't scroll sideways at 320px"
+      ]
+    }
+  ]
+}

@@ -7,12 +7,14 @@ description: How to build and style UI in a project that uses Bland (the bland-u
 
 Bland is a design system: CSS custom properties (tokens) for every color, size, space, radius, stroke, shadow, type style, duration and easing, light and dark, and React 19 components built only on those tokens. A project rebrands it by overriding the brand and neutral color steps; it never edits Bland's CSS.
 
-This skill matches the installed version. The files beside it:
+This skill matches the installed version. It covers using Bland correctly; how the app looks and is laid out is the designer's call. The files beside it, to read when the task needs them:
 
+- `rules/css.md`, `rules/components.md`, `rules/brand.md`: the rules below, each with a wrong and a right example.
+- `checklist.md`: the review to run before saying UI work is done.
 - `references/setup.md`: install, the stylesheet order, the brand and font override, extra colors, charts, light and dark.
-- `references/css.md`: rules for the project's own CSS, which tokens to use for what, the page grid, motion.
-- `references/using-components.md`: which component to reach for, and the rules each one has.
-- `references/components.md`: every component's import, description and props, generated from the package's TypeScript.
+- `references/css.md`: the project's own CSS in detail: which tokens to use for what, the page grid, motion.
+- `references/using-components.md`: what each component is for, and the rules each one has.
+- `references/components.md`: every component a project can import, one line each; `references/components/<Name>.md` has its description and every prop. Read the file of each component you use.
 - Every token, with its light and dark value and a description of where to use it: `node_modules/bland-ui/dist/tokens.json` (in code: `import tokens from 'bland-ui/tokens.json' with { type: 'json' }`). Each entry has `css` (the name), `collection`, `type`, `light`, `dark` and `description`. The same descriptions sit as comments in `node_modules/bland-ui/dist/tokens.css`.
 
 ## The rule that overrides everything
@@ -21,11 +23,12 @@ This skill matches the installed version. The files beside it:
 
 Media queries are the one place `var()` can't work: use `min-width` on Bland's breakpoint values only (640, 768, 1024, 1280, 1536, 1920; `--breakpoint-*` holds them for JavaScript).
 
-## Before writing UI
+## Workflow
 
-1. Check the stylesheets are loaded in order (`references/setup.md`): `bland-ui/tokens.css`, `bland-ui/fonts.css`, `bland-ui/base.css`, `bland-ui/styles.css`, then the project's `brand.css`.
-2. Reach for a Bland component before building your own (`references/components.md`). Variants are props (`size`, `emotion`, `type`, `status`), never class overrides or restyled internals.
-3. For anything the components don't cover, write CSS on tokens (`references/css.md`).
+1. **See the project's setup.** Run `npx bland-ui info --json` (without `--json` for a person). It reports the installed version, React, the icon library, which Bland stylesheets are imported and in what order, the project's `brand.css` and what it sets (color, extra colors, fonts), and anything wrong with them. Fix what it lists first (`references/setup.md`).
+2. **Use a Bland component before writing your own markup.** Find it in `references/components.md`, then read its file for the props. Variants are props (`size`, `emotion`, `type`, `status`), never class overrides or restyled internals (`rules/components.md`).
+3. **Write the rest in CSS on tokens** (`rules/css.md`, `references/css.md`).
+4. **Review.** Run `checklist.md` before saying the work is done.
 
 ## Tokens you'll use most
 
@@ -50,6 +53,8 @@ Exact names and values are in `tokens.json`; when unsure, look there rather than
 
 ## Rules that are easy to get wrong
 
+Each has a wrong and a right example in `rules/`.
+
 - **Use roles, not steps.** Colors come from role tokens (`--surface-brand`, `--text-subtle`), never the `--brand-*` or `--neutral-*` steps: those exist only for the brand override and look the same in light and dark.
 - **Light and dark come for free.** Every role token switches by itself. `data-theme="dark"` or `"light"` on any element sets the theme for it and its children; without it the system preference decides. A theme toggle sets `data-theme` on `<html>`. Never write a second set of dark styles or a `.dark` class.
 - **White text** goes on a `-strong` surface (`--surface-brand-strong`), never on `--surface-brand`, which lightens in dark mode.
@@ -62,6 +67,7 @@ Exact names and values are in `tokens.json`; when unsure, look there rather than
 - **Disabled** uses the disabled tokens (`--text-minimal`, a component's `-disabled` tokens), never `opacity`.
 - **Truncated text** ends in an ellipsis; scrolling areas use `ScrollArea` (it draws the fade and scrollbar), never a hand-made mask.
 - **Icons**: Bland ships no icon set. Pass any SVG as a React node (Phosphor React is a good fit); Bland sizes it and colors it with `currentColor`. Icon-only controls need an `aria-label`.
+- **Buttons**: `type` is the look (primary, secondary, ghost, stroke); the native type is `htmlType` (default `button`, so `htmlType="submit"` for a form's submit). `loading` shows the spinner; don't add one.
 - **Links**: use `Link`, never a styled `<a>`. Router links plug in through `renderLink` (Link, Breadcrumb, TabBar, Sidebar, Pagination, ListItem, Logo).
 - **Recolor one component in one area** by overriding its own tokens on a wrapper: `.promo { --button-brand-primary-rest: var(--accent-surface-strong); }`.
 - **The brand color.** When the user tells you their brand color, run `npx bland-ui brand "#hex" --fix --out src/brand.css` (the project's brand.css path). When they paste CSS from the Brand theme page, put it in `brand.css` exactly as given. Never write or adjust `--brand-*`, `--neutral-*` or `--chart-*` steps yourself: hand-made steps look close and are wrong. Details and options: `references/setup.md`, "The brand override".
