@@ -9,6 +9,13 @@ export {
   type ButtonType,
 } from './components/button/Button';
 export { IconButton, type IconButtonProps } from './components/button/IconButton';
+export {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  type ButtonGroupProps,
+  type ButtonGroupSeparatorProps,
+  type ButtonGroupOrientation,
+} from './components/button-group/ButtonGroup';
 export { Icon, type IconProps, type IconSize } from './components/icon/Icon';
 export { ScrollArea, type ScrollAreaProps } from './components/scroll-area/ScrollArea';
 export {
@@ -28,6 +35,12 @@ export {
   type BadgeType,
 } from './components/badge/Badge';
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarType } from './components/avatar/Avatar';
+export {
+  AvatarGroup,
+  type AvatarGroupProps,
+  type AvatarGroupItem,
+  type AvatarGroupStack,
+} from './components/avatar-group/AvatarGroup';
 export { Chip, type ChipProps, type ChipSize } from './components/chip/Chip';
 export { Pill, type PillProps, type PillSize } from './components/pills/Pill';
 export {

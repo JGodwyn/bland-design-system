@@ -29,10 +29,10 @@ test('a native table: named, column headers with scope, rows and cells', async (
   await expect(table.getByRole('cell', { name: 'Ada Lovelace' })).toBeVisible();
 });
 
-test('rows and headers are table/sm, md and lg high; control columns are squares', async ({ page }) => {
+test('rows are table/sm, md and lg high, the header space-xs more; control columns are squares', async ({ page }) => {
   for (const [size, h] of [['sm', 32], ['md', 40], ['lg', 48]] as const) {
     const heights = await page.getByRole('table', { name: `People ${size}`, exact: true }).locator('tr').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
-    expect(heights).toEqual([h, h, h, h]);
+    expect(heights).toEqual([h + 4, h, h, h]);
   }
   const control = page.getByTestId('multiple').locator('td').first();
   expect(await control.evaluate((e) => e.getBoundingClientRect().width)).toBe(32);
@@ -57,7 +57,8 @@ test('multiple: a row Checkbox selects the row; select all goes mixed, then all,
   expect(await all.evaluate((i: HTMLInputElement) => i.indeterminate)).toBe(false);
   await expect(table.getByRole('checkbox', { name: 'Select Alan Turing' })).toBeDisabled();
   await expect(alan).toHaveAttribute('aria-selected', 'false');
-  expect(await bg(table.locator('thead th').first())).toBe(await tokenColor(page, '--table-surface-header-selected'));
+  // The header keeps the tray's fill (no selected tint since 2026-12-02): the checked select all says it.
+  expect(await bg(table.locator('thead th').first())).toBe('rgba(0, 0, 0, 0)');
 
   await all.uncheck();
   await expect(ada).toHaveAttribute('aria-selected', 'false');
@@ -176,4 +177,33 @@ test('a table wider than its container scrolls sideways and takes focus; labels 
   expect(await label.evaluate((e) => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis')).toBe(true);
   // A table that fits is not a tab stop.
   await expect(page.getByTestId('multiple').locator('xpath=ancestor::div[contains(@class,"bland-scroll-area__viewport")]')).not.toHaveAttribute('tabindex');
+});
+
+test('the tray: header fill and rad-md corners, no border by default, around a rounded body card; flush drops it', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'People sm', exact: true });
+  const tray = await table.evaluate((t) => {
+    const cs = getComputedStyle(t);
+    return { bg: cs.backgroundColor, border: cs.borderTopWidth, pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft] };
+  });
+  expect(tray.bg).toBe(await tokenColor(page, '--table-surface-header-rest'));
+  expect(tray.border).toBe('0px');
+  expect(tray.pad).toEqual(['0px', '4px', '4px', '4px']);
+  expect(await bg(table.locator('thead th').first())).toBe('rgba(0, 0, 0, 0)');
+  const corners = await table.locator('tbody td').evaluateAll((tds) => tds.map((td) => getComputedStyle(td).borderTopLeftRadius !== '0px' || getComputedStyle(td).borderBottomRightRadius !== '0px'));
+  expect(corners.filter(Boolean).length).toBe(2);
+  // No divider under the last row inside the card.
+  expect(await table.locator('tbody tr:last-child td').first().evaluate((e) => getComputedStyle(e).boxShadow)).toBe('none');
+
+  const flush = page.getByRole('table', { name: 'Flush people', exact: true });
+  const f = await flush.evaluate((t) => ({ bg: getComputedStyle(t).backgroundColor, border: getComputedStyle(t).borderTopWidth }));
+  expect(f).toEqual({ bg: 'rgba(0, 0, 0, 0)', border: '0px' });
+  expect(await bg(flush.locator('thead th').first())).toBe(await tokenColor(page, '--table-surface-header-rest'));
+  const heights = await flush.locator('tr').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
+  expect(heights).toEqual([32, 32, 32, 32]);
+});
+
+test('border: a stroke-sm border around the tray, off by default', async ({ page }) => {
+  const table = page.getByRole('table', { name: 'Bordered people', exact: true });
+  const t = await table.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopWidth, pad: getComputedStyle(e).paddingLeft }));
+  expect(t).toEqual({ bg: await tokenColor(page, '--table-surface-header-rest'), border: '1px', pad: '4px' });
 });

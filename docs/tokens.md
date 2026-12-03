@@ -157,3 +157,11 @@ The first checksum disagreed although every record matched: the scripts sorted i
 ## Sync of 2026-11-02 (see-through field fills)
 
 Added in Figma: `Neutral/Alpha/white-a6` and `white-a10` (Neutral0 at 6% and 10%), and Theme `Surface/surface-field` / `surface-field-hover` (Alpha a6 / a10 in light, white-a6 / white-a10 in dark). `TextInput/surface-rest`, `-hover`, `Dropdown/surface-rest`, `-hover` and `Messaging/surface-messagebar` moved to the same alphas; the a6 and a10 descriptions name the field use. Through the drift check (4 added, 7 changed) with the short Figma-side script, `--apply`, then the checksum: 646 variables, `43def3ff`, equal in Figma and the repo. 594 tokens emitted. Why: `INTERFACE.md`, "Raised parts and see-through fields".
+
+## Sync of 2026-12-02 (Table tray)
+
+Two Theme variables repointed in Figma for the Table's new tray (Godwin, after his Ahia table): `Table/surface-header-rest` Neutral50 / Neutral950 (was Neutral100 / Neutral800) and `Table/surface-header-hover` Neutral100 / Neutral800 (was Neutral200 / Neutral700); their descriptions and `Table/surface-header-selected`'s (now unused) rewritten. Drift check written from the three records Figma returned for those ids (count 677 unchanged): 3 changed, the three `--table-surface-header-*` tokens; `--apply`, `npm run tokens` (635 emitted). Checksum 677 / `27c1f967`, equal in Figma and the repo.
+
+Same day, dark mode (Godwin: the borderless tray vanished on the dark page): `Table/surface-header-rest` dark Neutral900, `Table/surface-cell-rest` dark Neutral800, `Table/surface-cell-hover` dark Neutral700. Drift: 3 changed, dark values only (plus the header description); `--apply`, `npm run tokens`. Checksum 677 / `2d2f3811`, equal in Figma and the repo.
+
+Same day again (Godwin: dark cells too bright, row lines invisible): `Table/surface-cell-rest` dark `Neutral/Alpha/AlphaWhite6`, `-cell-hover` dark `AlphaWhite10` (both emitted as `color-mix` of `--neutral-0`). Drift: 2 changed; `--apply`, `npm run tokens`. Checksum 677 / `75f6a1a`, equal in Figma and the repo.

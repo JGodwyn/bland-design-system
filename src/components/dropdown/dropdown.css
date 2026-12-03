@@ -88,7 +88,6 @@
   position: relative; /* above the button; presses pass through to it */
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
   min-width: var(--space-none);
@@ -97,8 +96,13 @@
 }
 
 .bland-dropdown[data-type="filterable"] .bland-dropdown__main {
-  flex-wrap: nowrap;
   pointer-events: auto;
+}
+
+/* Chips start as far in from the left as from the top (Godwin 2026-12-02): space-sm, Figma's 8 on md and lg (sm's
+   top is 6, which has no token). Only when the chips come first; an icon before them keeps space-md. */
+.bland-dropdown__main:has(> .bland-dropdown__chips:first-child) {
+  padding-inline-start: var(--space-sm);
 }
 
 .bland-dropdown__value {
@@ -134,12 +138,27 @@
   opacity: 1;
 }
 
-/* Figma 🧩 Chips: Chips of the field's size, space-xs apart; they wrap onto more lines rather than overflow. */
+/* Figma 🧩 Chips: Chips of the field's size, space-xs apart, on one line (Godwin 2026-12-02). The ones past the
+   line are taken out of the flow and hidden (Dropdown.tsx, ChipRow, measures them); a plain "+N" Chip stands for
+   them. The row never clips, so the chips' focus rings show whole. */
 .bland-dropdown__chips {
+  position: relative;
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-xs);
+  min-width: var(--space-none);
+}
+
+.bland-dropdown__chips > :is([data-overflow], [data-measure]) {
+  position: absolute;
+  inset-inline-start: var(--space-none);
+  visibility: hidden;
+}
+
+/* The only chip shown when even it does not fit: its label ends in an ellipsis. */
+.bland-dropdown__chips > [data-squeeze] {
+  flex-shrink: 1;
   min-width: var(--space-none);
 }
 

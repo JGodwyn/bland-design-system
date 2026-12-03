@@ -1,4 +1,4 @@
-import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
 import {
   HiddenSelect,
   mergeProps,
@@ -278,7 +278,6 @@ function SelectDropdown(props: DropdownProps) {
   const selected = state.selectedItems ?? [];
   const filled = selected.length > 0;
   const first = selected[0];
-  const chipSize = size;
   const keys = (state.value ?? []) as Key[];
   const remove = (key: Key) => state.setValue(keys.filter((k) => k !== key));
 
@@ -319,18 +318,7 @@ function SelectDropdown(props: DropdownProps) {
     >
       {multiple && filled ? (
         <>
-          <span className="bland-dropdown__chips">
-            {selected.map((node) => (
-              <Chip
-                key={node.key}
-                size={chipSize}
-                onRemove={disabled ? undefined : () => remove(node.key)}
-                removeLabel={`Remove ${node.textValue}`}
-              >
-                {node.value?.label ?? node.textValue}
-              </Chip>
-            ))}
-          </span>
+          <ChipRow size={size} chips={selected.map((node) => ({ key: node.key, label: node.value?.label ?? node.textValue, name: node.textValue }))} onRemove={disabled ? undefined : remove} />
           {/* The button's name reads the value from here; the chips' remove buttons would add "Remove …". */}
           <VisuallyHidden {...valueProps}>{selected.map((n) => n.textValue).join(', ')}</VisuallyHidden>
         </>
@@ -340,6 +328,87 @@ function SelectDropdown(props: DropdownProps) {
         </span>
       )}
     </Field>
+  );
+}
+
+// ---- multi-select chips: one line, as many as fit, then "+N" ----
+
+interface ChipRowProps {
+  size: DropdownSize;
+  chips: { key: Key; label: ReactNode; name: string }[];
+  onRemove?: (key: Key) => void;
+}
+
+/**
+ * The chosen values as Chips on one line (Godwin 2026-12-02): as many as fit in the row, in the order they were
+ * picked, then a plain Chip "+N" for the rest. Every chip is rendered; the ones past the line are taken out of the
+ * flow and hidden (`visibility`, so they keep their width for measuring and leave the Tab order and the
+ * accessibility tree). The count is worked out again whenever the row's width or the values change. "+N" is
+ * aria-hidden: the trigger's name already reads every value. A press on it falls through to the trigger.
+ */
+function ChipRow({ size, chips, onRemove }: ChipRowProps) {
+  const rowRef = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(chips.length);
+  const signature = chips.map((c) => String(c.key)).join('\u0000');
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const fit = () => {
+      const items = [...row.querySelectorAll<HTMLElement>(':scope > [data-chip]')];
+      const measure = row.querySelector<HTMLElement>(':scope > [data-measure]');
+      const n = items.length;
+      if (n === 0) return;
+      const room = row.clientWidth;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const more = measure ? measure.getBoundingClientRect().width : 0;
+      // A squeezed chip (the only one shown) is measured at its full width: its label's scroll width.
+      const widths = items.map((el) => {
+        const label = el.querySelector<HTMLElement>('.bland-chip__label');
+        return el.getBoundingClientRect().width + (label ? label.scrollWidth - label.clientWidth : 0);
+      });
+      let next = 1;
+      let used = 0;
+      for (let k = 1; k <= n; k++) {
+        used += (widths[k - 1] ?? 0) + (k > 1 ? gap : 0);
+        if ((k < n ? used + gap + more : used) <= room + 0.5) next = k;
+      }
+      setShown(next);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [signature, size]);
+
+  const visible = Math.min(Math.max(shown, 1), chips.length);
+  const rest = chips.length - visible;
+  return (
+    <span ref={rowRef} className="bland-dropdown__chips">
+      {chips.map((chip, i) => (
+        <Chip
+          key={chip.key}
+          data-chip=""
+          data-overflow={i >= visible || undefined}
+          data-squeeze={(visible === 1 && i === 0) || undefined}
+          size={size}
+          onRemove={onRemove ? () => onRemove(chip.key) : undefined}
+          removeLabel={`Remove ${chip.name}`}
+        >
+          {chip.label}
+        </Chip>
+      ))}
+      {rest > 0 && (
+        <Chip className="bland-dropdown__more" size={size} aria-hidden>
+          {`+${rest}`}
+        </Chip>
+      )}
+      {chips.length > 1 && (
+        <Chip className="bland-dropdown__more" data-measure="" size={size} aria-hidden>
+          {`+${chips.length - 1}`}
+        </Chip>
+      )}
+    </span>
   );
 }
 

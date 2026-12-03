@@ -1069,3 +1069,22 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Rule:** after cloning variants inside a set, copy `componentPropertyReferences` from each original to its clone by walking both trees in step, and test one boolean on an instance before calling it done.
 
 - **Figma: `setBoundVariable(field, null)` unbinds but keeps the value** (2026-11-25, Progress wizard). Unbinding `minWidth` left a 24px minimum that made a column wider than its marker. Cause: unbinding only drops the variable. Rule: to clear a min/max size, set the property itself to `null` (`node.minWidth = null`). Also: moving a node into another parent inside a variant drops its `componentPropertyReferences`; check and set them again.
+
+### Menu's panel is a sibling of its trigger (2026-12-02, Button Group)
+- Symptom: `:last-child` rules in a container of buttons miss a Menu trigger. Cause: Menu renders its `popover="manual"` panel right after the cloned trigger, hidden but in the DOM. Rule: in a container that may hold a Menu trigger, count the items with `:nth-child(… of .bland-button)` / `:nth-last-child(… of …)`, never `:first-child` / `:last-child`.
+
+### Figma: Fill children in a hugging column collapse (2026-12-02, Button Group)
+- Symptom: a vertical auto layout that hugs its width, with every child on Fill, shrank to 1px once a 1px separator instance joined the children. Rule: give such a column a fixed width (its widest child's hug width), then set the children to Fill. Also: a variable bound to `width` on a main component cannot be overridden on its instances (unbinding it on the instance does nothing); bind size on the instances when they differ.
+
+## Overlapping stacks in Figma (2026-12-02, Avatar Group)
+
+- **A negative auto layout gap can't be bound to a variable.** Space tokens are positive and Figma binds the value as is. → Type the negative gap in and say which token it stands for in the set's description; code uses `calc(var(--space-…) * -1)`.
+- **`itemReverseZIndex` reverses the whole row.** With it on (first item on top) a trailing "+N" ends up under the last avatar. → Put the items that should reverse in their own auto layout frame and leave the trailing item outside it, so it stays on top.
+
+## Small visual changes pass the screenshot test (2026-12-03)
+
+- Symptom: Avatar's initials grew on xl to 3xl, yet `avatar looks the same` still passed.
+- Cause: `maxDiffPixelRatio: 0.002` on a full-page story; a few glyphs are under 0.2% of the pixels.
+- Rule: after an intended visual change, re-baseline that story with `--update-snapshots=all` (the default only rewrites failing ones) and look at the new picture.
+- **Instance overrides survive a change to the main.** Avatar Group's placeholder Avatars kept stroke overrides from an edit made on the group, so they no longer followed the main Avatar's new strokes. → After changing a nested component, check the host's instances for `overrides` and `resetOverrides()` the ones that should follow the main.
+- Correction to "itemReverseZIndex reverses the whole row" above: on Avatar Group, Stack=first is *meant* to put the "+N" under the last avatar (Godwin 2026-12-03), so the root's reverse stays on there. The rule that holds: read what a designer changed as intent before "fixing" it; ask when a change looks like a bug.

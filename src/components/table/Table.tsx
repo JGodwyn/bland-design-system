@@ -56,7 +56,7 @@ const TableContext = createContext<TableState>({
 const SectionContext = createContext<'head' | 'body'>('body');
 const RowContext = createContext<{ disabled: boolean }>({ disabled: false });
 
-export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
+export interface TableProps extends Omit<TableHTMLAttributes<HTMLTableElement>, 'border'> {
   /** The table's sections: a `TableHead` and a `TableBody`. */
   children: ReactNode;
   /** Row and header height: sm 32 (default), md 40, lg 48. */
@@ -74,6 +74,13 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   onSelectionChange?: (keys: string[]) => void;
   /** Accessible name of the header's select all Checkbox. */
   selectAllLabel?: string;
+  /**
+   * Drops the tray (the header's fill around a rounded body card): the header takes the fill and a
+   * divider, the rows run edge to edge. For a table that already sits in a card or panel.
+   */
+  flush?: boolean;
+  /** Draws a stroke-sm border-subtle border around the tray. Off by default: the tray's fill and corners set it apart. No effect with `flush`. */
+  border?: boolean;
   /** `className` goes on the wrapper that scrolls; every other prop, `ref` too, on the `<table>`. */
   className?: string;
   /** Reaches the native `<table>`. */
@@ -83,7 +90,8 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
 /**
  * Rows and columns of data on a native `<table>`, so screen readers announce headers with every cell. Name it with
  * `aria-label` or `aria-labelledby`. Wider than its container, it scrolls sideways with the edge fade and a visible
- * scrollbar. Figma: Table page, sets "Table-row", "_table-header" and "_table-cell".
+ * scrollbar. The header sits on a tray around the rows' rounded card (`flush` drops it). Figma: Table page, sets "Table",
+ * "Table-row", "_table-header" and "_table-cell".
  */
 export function Table({
   children,
@@ -93,6 +101,8 @@ export function Table({
   defaultSelectedKeys,
   onSelectionChange,
   selectAllLabel = 'Select all rows',
+  flush = false,
+  border = false,
   className,
   ref,
   ...rest
@@ -171,8 +181,8 @@ export function Table({
 
   return (
     <TableContext.Provider value={state}>
-      <ScrollArea axis="x" className={`bland-table${className ? ` ${className}` : ''}`} data-size={size}>
-        <table {...rest} ref={setRef} className="bland-table__table">
+      <ScrollArea axis="x" className={`bland-table${className ? ` ${className}` : ''}`} data-size={size} data-flush={flush || undefined} data-border={border || undefined}>
+        <table {...rest} ref={setRef} className="bland-table__table bland-smooth">
           {children}
         </table>
       </ScrollArea>
@@ -279,7 +289,7 @@ export function TableRow({ children, rowKey, disabled = false, selectLabel = 'Se
         {...rest}
         className={`bland-table__row${className ? ` ${className}` : ''}`}
         aria-selected={selectable ? selected : undefined}
-        data-selected={(selected || (head && selectionMode === 'multiple' && table.all === true)) || undefined}
+        data-selected={selected || undefined}
         data-disabled={disabled || undefined}
       >
         {selection}

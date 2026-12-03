@@ -1,0 +1,147 @@
+/*
+ * Avatar Group (Figma: Avatar page, set "Avatar Group").
+ *
+ *   <ul class="bland-avatar-group" role="list" data-size="md" data-stack="first" aria-label="People on this doc">
+ *     <li class="bland-avatar-group__item" style="--_z: 3"><span class="bland-avatar" …></li>
+ *     …
+ *     <li class="bland-avatar-group__item bland-avatar-group__more" style="--_z: 4">
+ *       <span aria-hidden="true">+3</span><span class="bland-avatar-group__hidden">3 more</span>
+ *     </li>
+ *   </ul>
+ *
+ * Each item after the first covers the one before it by --_overlap (a negative margin). The DOM stays in reading
+ * order; --_z (set inline from the index) decides which avatar is on top, so stack first or last never changes
+ * what a screen reader reads. The "+N" follows the stack: under the last avatar on stack first, where it overlaps
+ * one space step less (--_more-overlap) so it stays readable, and on top on stack last (Godwin 2026-12-03).
+ *
+ * Ring: Figma's outside stroke in Surface/surface-100, drawn as a spread shadow so it adds no size. A group on
+ * another surface points it there: .my-panel { --bland-avatar-group-ring: var(--surface-200); }
+ */
+
+.bland-avatar-group {
+  --_size: var(--avatar-md);
+  --_overlap: var(--space-sm);
+  --_ring: var(--stroke-lg);
+  --_more-pad: var(--space-xs);
+  --_more-overlap: var(--space-xs);
+
+  display: flex;
+  align-items: center;
+  margin: var(--space-none);
+  padding: var(--space-none);
+  list-style: none;
+  isolation: isolate;
+}
+
+.bland-avatar-group__item {
+  position: relative;
+  z-index: var(--_z);
+  display: flex;
+  flex: none;
+  border-radius: var(--rad-rd);
+  box-shadow: var(--space-none) var(--space-none) var(--space-none) var(--_ring)
+    var(--bland-avatar-group-ring, var(--surface-100));
+}
+
+.bland-avatar-group__item + .bland-avatar-group__item {
+  margin-inline-start: calc(var(--_overlap) * -1);
+}
+
+/* ---- "+N": at least the avatar size, a pill when the count is wider ---- */
+
+.bland-avatar-group__more {
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--_size);
+  block-size: var(--_size);
+  padding-inline: var(--_more-pad);
+  background-color: var(--surface-300);
+  color: var(--text-subtle);
+  font: var(--type-body-md-bold);
+  letter-spacing: var(--type-body-md-bold-letter-spacing);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.bland-avatar-group__hidden {
+  position: absolute;
+  inset: var(--space-none);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Size: avatar/*, overlap, ring width, "+N" padding and type (the initials' text style) ---- */
+
+.bland-avatar-group[data-size="xs"] {
+  --_size: var(--avatar-xs);
+  --_overlap: var(--space-xs);
+  --_ring: var(--stroke-sm);
+  --_more-pad: var(--space-2xs);
+  --_more-overlap: var(--space-2xs);
+}
+
+.bland-avatar-group[data-size="sm"] {
+  --_size: var(--avatar-sm);
+  --_ring: var(--stroke-sm);
+}
+
+.bland-avatar-group[data-size="lg"] {
+  --_size: var(--avatar-lg);
+  --_overlap: var(--space-md);
+  --_more-pad: var(--space-sm);
+  --_more-overlap: var(--space-sm);
+}
+
+.bland-avatar-group[data-size="xl"] {
+  --_size: var(--avatar-xl);
+  --_overlap: var(--space-md);
+  --_more-pad: var(--space-sm);
+  --_more-overlap: var(--space-sm);
+}
+
+.bland-avatar-group[data-size="2xl"] {
+  --_size: var(--avatar-2xl);
+  --_overlap: var(--space-lg);
+  --_more-pad: var(--space-md);
+  --_more-overlap: var(--space-md);
+}
+
+.bland-avatar-group[data-size="3xl"] {
+  --_size: var(--avatar-3xl);
+  --_overlap: var(--space-xl);
+  --_more-pad: var(--space-md);
+  --_more-overlap: var(--space-lg);
+}
+
+.bland-avatar-group:is([data-size="xs"], [data-size="sm"]) .bland-avatar-group__more {
+  font: var(--type-body-sm-bold);
+  letter-spacing: var(--type-body-sm-bold-letter-spacing);
+}
+
+.bland-avatar-group[data-size="lg"] .bland-avatar-group__more {
+  font: var(--type-body-lg-bold);
+  letter-spacing: var(--type-body-lg-bold-letter-spacing);
+}
+
+.bland-avatar-group[data-size="xl"] .bland-avatar-group__more {
+  font: var(--type-title-lg);
+  letter-spacing: var(--type-title-lg-letter-spacing);
+}
+
+.bland-avatar-group[data-size="2xl"] .bland-avatar-group__more {
+  font: var(--type-heading-sm);
+  letter-spacing: var(--type-heading-sm-letter-spacing);
+}
+
+.bland-avatar-group[data-size="3xl"] .bland-avatar-group__more {
+  font: var(--type-heading-md);
+  letter-spacing: var(--type-heading-md-letter-spacing);
+}
+
+/* ---- Stack first: the "+N" sits under the last avatar, overlapping it one space step less so it shows (Godwin 2026-12-03) ---- */
+
+.bland-avatar-group[data-stack="first"] .bland-avatar-group__more {
+  margin-inline-start: calc(var(--_more-overlap) * -1);
+}

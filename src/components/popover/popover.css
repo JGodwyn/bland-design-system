@@ -11,14 +11,14 @@
  *     </div>
  *   </div>
  *
- * Menu's panel look with its own tokens: Popover/surface, an inside stroke-sm Popover/border, rad-md,
- * Elevation/neutral/mid. Width popover/width-sm (256) or -md (320), never wider than the screen less space-sm each
+ * Its own tokens: Popover/surface, an inside stroke-sm Popover/border, rad-lg, Elevation/neutral/far
+ * (Godwin 2026-12-02; it had Menu's rad-md and neutral/mid). Width popover/width-sm (256) or -md (320), never wider than the screen less space-sm each
  * side. Spacing is tighter than a Modal's (Godwin 2026-11-21): title space-sm above and space-xs under, body
  * space-sm above and under, actions space-xs above and space-sm under; sides space-lg.
  */
 
 .bland-popover {
-  --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
+  --bland-radius: var(--rad-lg); /* drawn by .bland-smooth (Godwin 2026-12-02; was rad-md) */
   --bland-popover-width: var(--popover-width-md);
 
   display: flex;
@@ -30,7 +30,7 @@
   color: var(--text-bold);
   box-shadow:
     inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--popover-border),
-    var(--elevation-neutral-mid);
+    var(--elevation-neutral-far);
   /* The panel takes focus on open so its name is read first; it is not a control, so no ring. */
   outline: none;
 }

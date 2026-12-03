@@ -1,0 +1,118 @@
+/*
+ * Button Group (Figma: Buttons page, set "Button Group").
+ *
+ *   <div class="bland-button-group" role="group" data-orientation="horizontal">
+ *     <button class="bland-button …">Archive</button>
+ *     <button class="bland-button …">Report</button>
+ *     <span class="bland-button-group__separator" aria-hidden="true"></span>
+ *     <button class="bland-button bland-icon-button …">…</button>
+ *     <div class="bland-floating" popover="manual">…</div>   a Menu's panel, hidden, skipped below
+ *   </div>
+ *
+ * The rules count only the Buttons (`:nth-child(… of .bland-button)`), so a Menu's panel after its trigger,
+ * or a separator, never changes which corners round.
+ * - Inner corners are rad-null; only the group's outer corners keep the Button's rad-md (smoothed).
+ * - Stroke buttons share their edges: each one after the first drops its start edge (top when vertical),
+ *   so one stroke sits between two buttons and the group reads as one outline.
+ * - Other buttons sit space-3xs apart, so the surface shows through as the separator.
+ * - No press scale inside a group (it would open slivers at the seams); a focused button rises above its
+ *   neighbours so its ring is not covered.
+ */
+
+.bland-button-group {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  gap: var(--space-none);
+}
+
+.bland-button-group[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+/* Nested groups are separate units, space-sm apart. */
+.bland-button-group:has(> .bland-button-group) {
+  gap: var(--space-sm);
+}
+
+/* ---- Corners ---- */
+
+.bland-button-group[data-orientation="horizontal"] > .bland-button:not(:nth-child(1 of .bland-button)) {
+  border-start-start-radius: var(--rad-null);
+  border-end-start-radius: var(--rad-null);
+}
+
+.bland-button-group[data-orientation="horizontal"] > .bland-button:not(:nth-last-child(1 of .bland-button)) {
+  border-start-end-radius: var(--rad-null);
+  border-end-end-radius: var(--rad-null);
+}
+
+.bland-button-group[data-orientation="vertical"] > .bland-button:not(:nth-child(1 of .bland-button)) {
+  border-start-start-radius: var(--rad-null);
+  border-start-end-radius: var(--rad-null);
+}
+
+.bland-button-group[data-orientation="vertical"] > .bland-button:not(:nth-last-child(1 of .bland-button)) {
+  border-end-start-radius: var(--rad-null);
+  border-end-end-radius: var(--rad-null);
+}
+
+/* ---- Seams: a space-3xs gap between filled and ghost buttons, a shared edge between stroke buttons ---- */
+
+.bland-button-group[data-orientation="horizontal"] > .bland-button:not(:nth-child(1 of .bland-button), [data-type="stroke"]) {
+  margin-inline-start: var(--space-3xs);
+}
+
+.bland-button-group[data-orientation="vertical"] > .bland-button:not(:nth-child(1 of .bland-button), [data-type="stroke"]) {
+  margin-block-start: var(--space-3xs);
+}
+
+/* The start edge dropped: top, end and bottom edges only (left, right, bottom when vertical). */
+.bland-button-group[data-orientation="horizontal"] > .bland-button[data-type="stroke"]:not(:nth-child(1 of .bland-button)) {
+  box-shadow:
+    inset var(--space-none) var(--_stroke) var(--space-none) var(--space-none) var(--_border),
+    inset calc(var(--_stroke) * -1) var(--space-none) var(--space-none) var(--space-none) var(--_border),
+    inset var(--space-none) calc(var(--_stroke) * -1) var(--space-none) var(--space-none) var(--_border);
+}
+
+.bland-button-group[data-orientation="horizontal"]:dir(rtl) > .bland-button[data-type="stroke"]:not(:nth-child(1 of .bland-button)) {
+  box-shadow:
+    inset var(--space-none) var(--_stroke) var(--space-none) var(--space-none) var(--_border),
+    inset var(--_stroke) var(--space-none) var(--space-none) var(--space-none) var(--_border),
+    inset var(--space-none) calc(var(--_stroke) * -1) var(--space-none) var(--space-none) var(--_border);
+}
+
+.bland-button-group[data-orientation="vertical"] > .bland-button[data-type="stroke"]:not(:nth-child(1 of .bland-button)) {
+  box-shadow:
+    inset var(--_stroke) var(--space-none) var(--space-none) var(--space-none) var(--_border),
+    inset calc(var(--_stroke) * -1) var(--space-none) var(--space-none) var(--space-none) var(--_border),
+    inset var(--space-none) calc(var(--_stroke) * -1) var(--space-none) var(--space-none) var(--_border);
+}
+
+/* ---- States ---- */
+
+.bland-button-group > .bland-button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: none;
+}
+
+.bland-button-group > .bland-button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Separator: a line for ghost buttons, which have no edge of their own ---- */
+
+.bland-button-group__separator {
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--stroke-sm);
+  margin-inline-start: var(--space-3xs);
+  background-color: var(--border-bold);
+}
+
+.bland-button-group[data-orientation="vertical"] > .bland-button-group__separator {
+  inline-size: auto;
+  block-size: var(--stroke-sm);
+  margin-inline-start: var(--space-none);
+  margin-block-start: var(--space-3xs);
+}

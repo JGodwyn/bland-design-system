@@ -47,3 +47,12 @@ test('without alt the avatar is decorative, so a name beside it is not read twic
   await expect(avatar.locator('.bland-avatar__inner')).toHaveAttribute('aria-hidden', 'true');
   await expect(avatar.getByRole('img')).toHaveCount(0);
 });
+
+test('the placeholder icon draws at stroke-md up to lg and stroke-lg from xl', async ({ page }) => {
+  const widths = await page
+    .locator('.bland-avatar[data-type="placeholder"]')
+    .evaluateAll((avatars) =>
+      avatars.slice(0, 7).map((a) => getComputedStyle(a.querySelector('svg [stroke], svg[stroke]')!).strokeWidth),
+    );
+  expect(widths).toEqual(['1.5px', '1.5px', '1.5px', '1.5px', '2px', '2px', '2px']);
+});

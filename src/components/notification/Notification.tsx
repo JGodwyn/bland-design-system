@@ -18,7 +18,7 @@ export interface NotificationProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   children?: ReactNode;
   /** Next to the title on vertical, after the text on horizontal. A `<time>` element works well. */
   timestamp?: ReactNode;
-  /** One or two Buttons, size xs on horizontal, md on vertical (primary, then secondary). */
+  /** One or two Buttons, size xs on horizontal, md on vertical: a primary, then a `stroke` Button whose emotion follows what it does (`brand`, `danger` for a destructive action), not the status. */
   actions?: ReactNode;
   /** Shows a close button that calls this. In a Toaster, pass the dismiss function. */
   onClose?: () => void;

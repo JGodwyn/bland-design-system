@@ -1,9 +1,9 @@
 /*
  * Table (Figma: Table page, sets "Table-row", "_table-header", "_table-cell").
  *
- *   <div class="bland-scroll-area bland-table" data-size="sm|md|lg">         ScrollArea axis="x"
+ *   <div class="bland-scroll-area bland-table" data-size="sm|md|lg" [data-flush] [data-border]>   ScrollArea axis="x"
  *     <div class="bland-scroll-area__viewport">…
- *       <table class="bland-table__table">
+ *       <table class="bland-table__table bland-smooth">                      the tray (Figma set "Table")
  *         <thead class="bland-table__head">
  *           <tr class="bland-table__row" [data-selected]>
  *             <th class="bland-table__header" data-structure="basic|control" [data-sortable] [data-sorted]>
@@ -20,6 +20,13 @@
  * (table/sm, md, lg). Basic cells are at least table/cell-width wide and share the rest of the
  * width; control cells (selection, expand, option) are squares of the row height. The table fills
  * its container: table/width (640) is Figma's frame ("use Fill container in layouts").
+ *
+ * The tray (Figma set "Table", Godwin 2026-12-02, after the Ahia table): the <table> is filled with
+ * Table/surface-header-rest with rad-md corners, a stroke-sm border-subtle border only with `border`. The header row sits on
+ * it with no fill and no divider; the body is a white card space-xs in from the sides and bottom and space-xs
+ * under the header, its corners rounded on the corner cells, with no divider under the last row. `flush`
+ * (code only) drops the tray: the header takes the fill and the stroke-sm divider again, for a table that
+ * already sits in a card.
  */
 
 .bland-table {
@@ -41,10 +48,28 @@
 }
 
 .bland-table__table {
+  --bland-radius: var(--rad-md);
+
+  box-sizing: border-box;
   width: 100%;
   margin: var(--space-none);
+  padding: var(--space-none) var(--space-xs) var(--space-xs);
+  border: var(--stroke-sm) solid var(--border-subtle);
   border-spacing: var(--space-none);
   border-collapse: separate;
+  background-color: var(--table-surface-header-rest);
+}
+
+/* No border by default (Godwin 2026-12-02, Figma Border=false); border (Border=true) adds it. */
+.bland-table:not([data-border]) .bland-table__table {
+  border: none;
+}
+
+.bland-table[data-flush] .bland-table__table {
+  padding: var(--space-none);
+  border: none;
+  border-radius: var(--rad-null);
+  background-color: transparent;
 }
 
 /* ---- Cells: fill, divider, type ---- */
@@ -66,13 +91,29 @@
  * the row height (a border would add its width).
  */
 
-/* Header: Table/surface-header-*, a stroke-sm divider, body-lg-bold. */
+/*
+ * Header, body-lg-bold. In the tray it has no fill of its own and no divider, and it is space-xs taller with
+ * the fill (hover) clipped to the row height, so the body card starts space-xs under it. Flush: the fill
+ * Table/surface-header-rest and a stroke-sm divider.
+ */
 .bland-table__header {
-  --_bg: var(--table-surface-header-rest);
+  --_bg: transparent;
   --_text: var(--text-bold);
 
-  box-shadow: inset 0 calc(var(--stroke-sm) * -1) 0 var(--border-subtle);
+  height: calc(var(--_h) + var(--space-xs));
+  padding-bottom: var(--space-xs);
+  background-clip: content-box;
+  vertical-align: top;
   font: var(--type-body-lg-bold);
+}
+
+.bland-table[data-flush] .bland-table__header {
+  --_bg: var(--table-surface-header-rest);
+
+  height: var(--_h);
+  padding-bottom: var(--space-none);
+  box-shadow: inset 0 calc(var(--stroke-sm) * -1) 0 var(--border-subtle);
+  vertical-align: middle;
 }
 
 /* Body: Table/surface-cell-*, a stroke-xs divider, body-lg. */
@@ -82,6 +123,47 @@
 
   box-shadow: inset 0 calc(var(--stroke-xs) * -1) 0 var(--border-subtle);
   font: var(--type-body-lg);
+}
+
+/*
+ * The body card: rows split by a stroke-sm line in the tray's color, so the tray shows between them like a
+ * gap (Godwin 2026-12-02: border-subtle vanished on the dark cells); none under the last row. Corner cells
+ * rounded (smoothed like .bland-smooth). Flush keeps the stroke-xs border-subtle divider.
+ */
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {
+  box-shadow: inset 0 calc(var(--stroke-sm) * -1) 0 var(--table-surface-header-rest);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:last-child > .bland-table__cell {
+  box-shadow: none;
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {
+  --_corner: var(--rad-md);
+}
+
+@supports (corner-shape: superellipse(2)) {
+  .bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {
+    --_corner: calc(var(--rad-md) * 2);
+
+    corner-shape: superellipse(2);
+  }
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:first-child > .bland-table__cell:first-child {
+  border-start-start-radius: var(--_corner);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:first-child > .bland-table__cell:last-child {
+  border-start-end-radius: var(--_corner);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:last-child > .bland-table__cell:first-child {
+  border-end-start-radius: var(--_corner);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:last-child > .bland-table__cell:last-child {
+  border-end-end-radius: var(--_corner);
 }
 
 /*
@@ -198,11 +280,6 @@
   --_bg: var(--table-surface-cell-selected);
 }
 
-/* The head takes Figma's header selected fill while every row is selected (its Checkbox is checked). */
-.bland-table__row[data-selected] > .bland-table__header {
-  --_bg: var(--table-surface-header-selected);
-}
-
 .bland-table__cell[data-disabled] {
   --_text: var(--text-minimal);
 }
@@ -218,6 +295,7 @@
 }
 
 .bland-table:has(> .bland-scroll-area__viewport:focus-visible) {
+  border-radius: var(--rad-md);
   outline: var(--stroke-lg) solid var(--border-focused);
   outline-offset: var(--space-2xs);
 }

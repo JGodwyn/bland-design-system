@@ -961,7 +961,7 @@ function Findings({ items, keep }: { items: Finding[]; keep?: Step }) {
 
 function findingsTable(items: Finding[], fix: (f: Finding) => string) {
   return (
-    <Table size="md" className="docs-data docs-findings-table bland-smooth" aria-label="Color pairs that are hard to read">
+    <Table size="md" className="docs-data docs-findings-table" aria-label="Color pairs that are hard to read">
       <TableHead>
         <TableRow>
           <TableHeaderCell>Theme</TableHeaderCell>

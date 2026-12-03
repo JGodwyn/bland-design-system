@@ -67,11 +67,51 @@ test('multi-select: options toggle with checkboxes and stay open; chips show and
   await expect(page.getByTestId('multi-value')).toHaveText('apple, cherry, fig');
   await page.keyboard.press('Escape');
   await expect(listbox(page)).toBeHidden();
-  const chips = page.getByTestId('multi').locator('.bland-chip');
+  const chips = page.getByTestId('multi').locator('.bland-chip[data-chip]');
   await expect(chips).toHaveText(['Apple', 'Cherry', 'Fig']);
   await page.getByTestId('multi').getByRole('button', { name: 'Remove Cherry' }).click();
   await expect(page.getByTestId('multi-value')).toHaveText('apple, fig');
   await expect(chips).toHaveText(['Apple', 'Fig']);
+});
+
+test('multi-select: the field stays one line; chips that do not fit become a "+N" chip, worked out again on resize', async ({ page }) => {
+  const root = page.getByTestId('many-chips');
+  const shown = root.locator('.bland-dropdown__chips > .bland-chip:not([data-overflow]):not([data-measure])');
+  const f = field(page, 'many-chips');
+  await expect(shown).toHaveText(['Apple', 'Banana', '+3']);
+  expect((await f.boundingBox())!.height).toBeCloseTo(32, 0);
+  // Chips start as far in from the left as the field's padding from the top (space-sm).
+  const chip = (await shown.first().boundingBox())!;
+  expect(chip.x - (await f.boundingBox())!.x).toBeCloseTo(8, 0);
+  // Hidden chips are out of the accessibility tree and the Tab order; the trigger still names every value.
+  await expect(root.getByRole('button', { name: 'Remove Cherry' })).toHaveCount(0);
+  await expect(root.locator('.bland-dropdown__more:not([data-measure])')).toHaveAttribute('aria-hidden', 'true');
+  await expect(button(page, 'many-chips')).toHaveAccessibleName('Apple, Banana, Cherry, Elderberry, Fig Many chips');
+  // Wider: more chips fit. Narrower: fewer, never wrapping.
+  await root.evaluate((e) => (e.style.width = '400px'));
+  await expect(shown).toHaveText(['Apple', 'Banana', 'Cherry', '+2']);
+  await root.evaluate((e) => (e.style.width = '180px'));
+  await expect(shown).toHaveText(['Apple', '+4']);
+  expect((await f.boundingBox())!.height).toBeCloseTo(32, 0);
+  // A press on "+N" opens the menu, as anywhere else on the field.
+  await root.locator('.bland-dropdown__more:not([data-measure])').click({ force: true }); // the trigger under it takes the press
+  await expect(listbox(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Removing a shown chip brings the next one in.
+  await root.evaluate((e) => (e.style.width = ''));
+  await root.getByRole('button', { name: 'Remove Apple' }).click();
+  await expect(shown).toHaveText(['Banana', 'Cherry', '+2']);
+});
+
+test('multi-select: a chip too wide for the field ends in an ellipsis beside "+N"', async ({ page }) => {
+  const root = page.getByTestId('long-chip');
+  const shown = root.locator('.bland-dropdown__chips > .bland-chip:not([data-overflow]):not([data-measure])');
+  await expect(shown).toHaveText(['A value much longer than the field is wide', '+1']);
+  const row = (await root.locator('.bland-dropdown__chips').boundingBox())!;
+  const more = (await shown.last().boundingBox())!;
+  expect(more.x + more.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+  const label = shown.first().locator('.bland-chip__label');
+  expect(await label.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
 });
 
 test('filterable: typing narrows the options, arrows and Enter choose, Clear empties it', async ({ page }) => {

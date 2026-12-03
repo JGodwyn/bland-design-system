@@ -4,15 +4,18 @@ import { Notification, type NotificationOrientation, type NotificationStatus } f
 
 const statuses: NotificationStatus[] = ['info', 'danger', 'success', 'warning'];
 
-/** Figma's actions: a primary Button, then a secondary one; xs on horizontal, md on vertical. */
-function actionsFor(orientation: NotificationOrientation, count: number) {
+/**
+ * Figma's actions: a primary Button, then a stroke one; xs on horizontal, md on vertical.
+ * The stroke Button's emotion follows what it does (brand, danger for a destructive action), not the status (Godwin 2026-12-02).
+ */
+function actionsFor(orientation: NotificationOrientation, count: number, emotion: 'brand' | 'danger' = 'brand') {
   const size = orientation === 'vertical' ? 'md' : 'xs';
   return count === 0 ? undefined : (
     <>
       <Button size={size}>View</Button>
       {count > 1 && (
-        <Button size={size} type="secondary">
-          Undo
+        <Button size={size} type="stroke" emotion={emotion}>
+          {emotion === 'danger' ? 'Delete' : 'Undo'}
         </Button>
       )}
     </>
@@ -27,7 +30,7 @@ export default {
     'A message that floats over the page to report the result of an action or a system event, with an optional title, timestamp, actions and close button.',
   usage: [
     '`status` sets the icon and colors. `colored` (on by default) tints the surface.',
-    'Add up to two `actions` and an `onClose`. Add a `timestamp` when the time matters.',
+    'Add up to two `actions`: a primary Button, then a `stroke` Button whose emotion follows what it does (`brand`, or `danger` for a destructive action), not the status. Add an `onClose`. Add a `timestamp` when the time matters.',
     'For a quick confirmation that goes away on its own, use Toast.',
   ],
   components: ['Notification'],
@@ -103,6 +106,18 @@ export default {
           </Notification>
           <Notification status="warning" orientation="vertical" title="A title long enough to wrap onto a second line" timestamp={stamp} onClose={() => {}}>
             The timestamp stays on the title's first line
+          </Notification>
+        </div>
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label">Two <code>actions</code>: the primary, then a <code>stroke</code> Button whose emotion follows what it does, whatever the status</span>
+        <div className="pg-row" style={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <Notification status="success" orientation="vertical" title="Draft saved" actions={actionsFor('vertical', 2)} onClose={() => {}}>
+            Your changes are saved as a draft.
+          </Notification>
+          <Notification status="warning" orientation="vertical" title="Old drafts" actions={actionsFor('vertical', 2, 'danger')} onClose={() => {}}>
+            Three drafts have not been opened in a year.
           </Notification>
         </div>
       </div>

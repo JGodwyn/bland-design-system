@@ -276,6 +276,7 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
 - Root is `.bland-indicator` with `data-size`, `data-emotion`, `data-type`,
   `data-ring`; label part `.bland-indicator__label`. Position it from the
   parent (Avatar's slot), not inside Indicator.
+- **Brand secondary label is brand blue** (Godwin 2026-12-02): `Indicator/brand-secondary-content` (and so `Badge/brand-secondary-content`, which aliases it) is Brand600 in light and Brand400 in dark, the primitives `Text/text-brand` uses; it was `Text/text-bold` (black / white), which also broke the rule that component tokens alias primitives. 4.58:1 on the Brand50 fill in light, 6.76:1 on Brand1000 in dark. The brand outline Badge's label follows (same token). Other emotions' secondary labels are unchanged.
 
 ### Badge (2026-10-18)
 - `import { Badge } from 'bland-ui'`. Props: `size` sm/md/lg/xl (16, 20, 24, 32;
@@ -703,6 +704,8 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   leaves the DOM once its transition time has passed (read from the computed
   style, so no second constant). Reduced motion: opacity only.
 
+- **Second action of Banner and Notification** (Godwin 2026-12-02): the second action is a `stroke` Button whose emotion follows what the button does (brand by default, danger for a destructive action), not the message's status; the primary stays brand primary (Godwin 2026-12-02). A first pass gave it the status's emotion (info brand, danger, success, warning); Godwin reverted that: a button's color says what it does, not what the message is about. Figma: every Banner and Notification variant's `Btn ( 2nd )` is the brand stroke Button of its size (Banner sm, Notification xs horizontal / md vertical); both set descriptions say the rule. Code takes the Buttons as `actions`, so the stories' `actionsFor` and the `actions` JSDoc carry it.
+
 ### Breadcrumb (2026-10-19)
 - Built from both Figma sets: `Breadcrumb` (Crumbs 2 to 7) and `_Breadcrumb
   Base` (link, current page, overflow; rest and hover). Every binding read,
@@ -1064,6 +1067,50 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   `ScrollArea axis="x"` (fade plus visible thumb, the overflow rule), and
   the scrolling element becomes a Tab stop while it overflows so keyboard
   users can scroll a table with no controls in it.
+- **The tray** (Godwin 2026-12-02, after the table in his Ahia project's
+  Figma): the `<table>` is the tray, filled `Table/surface-header-rest`, a
+  `stroke-sm` `border-subtle` border, `.bland-smooth` rad-md, padding
+  space-xs at the sides and bottom. The header row sits on it with no fill
+  and no divider, its cells space-xs taller with any fill (sortable hover)
+  clipped to the row height (`background-clip: content-box`), so the body
+  card starts space-xs under it. The body is a white card: the corner cells
+  of the first and last body rows round off (rad-md, superellipse where
+  supported), no divider under the last row. Dividers between rows stay
+  `stroke-xs` `border-subtle` lines (Ahia's 1px gaps would show Neutral50 on
+  white, too faint). Figma: new set `Table` (7531:2079, Size sm/md/lg) wraps
+  a header Table-row and a `body` frame of cell rows the same way.
+- **Header one step lighter** (Godwin 2026-12-02): `Table/surface-header-rest`
+  Neutral50 / Neutral950 (was 100 / 800; the dark step goes below the cells,
+  Neutral900, because one step lighter by the mirror would equal them),
+  `-hover` Neutral100 / Neutral800 (was 200 / 700).
+- **No header selected fill** (Godwin 2026-12-02): it would tint the whole
+  tray, and the checked select all already says every row is selected.
+  `Table/surface-header-selected` stays in Figma and CSS, unused, until it is
+  removed under the deprecation policy.
+- **`flush`** (code only, Godwin 2026-12-02): drops the tray for a table
+  already inside a card or panel: no border, fill or padding, the header
+  filled `Table/surface-header-rest` with its `stroke-sm` divider, rows
+  `table/*` high, edge to edge. The docs props and token tables keep the
+  default tray.
+- **No border by default** (Godwin 2026-12-02, right after the tray): the
+  tray's fill and corners set it apart; `border` (Figma `Border`, default
+  false) adds the `stroke-sm` `border-subtle` border. The prop omits the
+  native `border` attribute of `<table>` from `TableProps`.
+- **Dark tray and cells** (Godwin 2026-12-02): with no border, a Neutral950
+  tray vanished on the dark page (also Neutral950). Now page 950, tray
+  `Table/surface-header-rest` Neutral900, cells `Table/surface-cell-rest`
+  Neutral800 and `-hover` Neutral700, so the card sits above the tray as in
+  light. The docs' props, token and Brand findings tables dropped their own
+  border and rad-lg wrapper and use the default tray.
+- **Dimmer dark cells, tray-colored row lines** (Godwin 2026-12-02): Neutral800
+  cells were too bright and hid the `border-subtle` (also Neutral800)
+  dividers. Dark cells are now `Neutral/Alpha/AlphaWhite6` over the tray
+  (hover `AlphaWhite10`). On the card, rows are split by a `stroke-sm` inset
+  line in `Table/surface-header-rest`, Godwin's idea of letting the tray
+  show between rows, drawn as a line so rows keep their height (light: a
+  Neutral50 line on white, a little fainter than before). Flush keeps the
+  `stroke-xs` `border-subtle` divider. Figma: the Table set's body frame has
+  no fill and its rows' dividers are overridden the same way.
 
 ### Tooltip (2026-10-19, the React Aria and Floating UI pattern)
 - `import { Tooltip } from 'bland-ui'`, folder `tooltip/`. Figma: set `Tooltip`
@@ -1254,7 +1301,7 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   combobox pattern); `inputValue` / `defaultInputValue` /
   `onInputChange`. Figma swaps CaretDown for CaretUp while open; code
   turns the CaretDown 180°, at once.
-- **Multi-select chips wrap** (code only): Chips of the field's size
+- **Multi-select chips wrap** (superseded 2026-12-02: one line with "+N", see "Dropdown multi-select on one line" below) (code only): Chips of the field's size
   (sm, md, lg), space-xs apart, wrap onto more lines and the field grows
   from its `input/*` height, rather than hiding values. Figma keeps
   "Select…" after the chips; code draws nothing there.
@@ -2844,6 +2891,48 @@ Reverses "Code has no picker" (Font tester: six presets) and "Code keeps Geist M
 
 - **Modal `top` removed** as planned (deprecated in 0.3.0): the prop, its development warning and the slot it rendered above the description are gone from `Modal`, `DialogShell` and `ModalContent`; Sheet's props no longer omit it. Content goes in `children`. Released as 0.4.0 together with the Sidebar, Breadcrumb, Progress Wizard and Button changes.
 - **File Upload title regular weight** (Godwin 2026-11-25): the `_uploader` title is Body/body-lg (was body-lg-bold), in Figma (the four `_uploader` variants; File-upload follows) and `file-upload.css`.
+
+### Popover rounder and higher (Godwin 2026-12-02)
+
+- Corners rad-lg (16, was rad-md 8), still `.bland-smooth`; shadow Elevation/neutral/far (was neutral/mid). It no longer shares Menu's look: surface and border tokens stay Menu's primitives. Figma first (both variants, set description), then popover.css.
+
+### Dropdown multi-select on one line (Godwin 2026-12-02)
+
+- **The field stays one line** (`input/*` tall): as many chips as fit, in the order they were picked, then a plain Chip "+N" (default type, the field's size, not cancellable) for the rest. No "+N" when every chip fits. Replaces the 2026-10-19 wrapping.
+- **Measuring** (`ChipRow` in `Dropdown.tsx`): every chip is rendered; the ones past the line get `data-overflow` (absolute, `visibility: hidden`, so they keep their width but leave the flow, the Tab order and the accessibility tree). A hidden "+N" chip with the largest count (`data-measure`) reserves its width. A ResizeObserver on the row, plus a change of values or size, works out the largest count that fits. The row never clips (`overflow` stays visible) so the chips' focus rings show whole.
+- **A lone chip too wide** for the row is squeezed (`data-squeeze`): its label ends in an ellipsis and "+N" stays whole beside it; it is measured at its full width (its label's scroll width), so widening the field brings chips back.
+- **"+N" is aria-hidden**: the trigger's name already reads every value (the visually hidden list). It sits under `pointer-events: none` like the rest of the row, so a press on it opens the menu; a hidden value is removed by unticking it there.
+- **Left padding**: while the chips come first in the row (no `icon`), `.bland-dropdown__main` starts space-sm (8) in, matching the chips' top inset on md and lg (sm's is 6, no token; 8 accepted). With an icon or no chips it stays space-md.
+- Figma: the three filled multi-select variants show chips + "+2" (lg: one chip + "+3"), main left padding bound to space-sm, the value text hidden, the Chips slot Fill; `_dropdown-trigger` and Dropdown descriptions say so.
+
+### Button Group (Godwin 2026-12-02)
+
+- **What:** shadcn's Button Group in Bland: Buttons and Icon Buttons attached into one control. For actions, not for picking one option (SegmentedBar, PillTabs). Godwin took the proposal as recommended.
+- **API:** `ButtonGroup` (`role="group"`, `aria-label` required by convention, `orientation` horizontal / vertical, `size` through the existing `ButtonSizeContext`) and `ButtonGroupSeparator`. Size per group, type per button (one type per group). No `ButtonGroupText` and no Text Input or Dropdown inside a group in version 1: input lg is 48 against button lg 56.
+- **Corners:** inner corners `rad-null`, outer ones the Button's rad-md, smoothed. Logical corner properties, so a right-to-left page mirrors.
+- **Seams:** stroke buttons share their edges. Each one after the first drops its start edge (top when vertical): its inset shadow is drawn as three one-sided insets, so one stroke (the earlier button's end edge) sits between two buttons. Filled and ghost buttons sit `space-3xs` (1) apart with the surface showing through; no new token. Mixing stroke with filled in one group is not designed (Figma has one Type per variant).
+- **Separator:** `ButtonGroupSeparator` / Figma `_button-group-separator`, a stroke-sm `Border/border-bold` line for ghost groups only, space-3xs from both buttons; decorative.
+- **Menu panels:** Menu keeps its hidden panel right after the trigger in the DOM, so the group's rules count Buttons with `:nth-child(1 of .bland-button)` / `:nth-last-child(1 of .bland-button)`, never `:first-child` / `:last-child`.
+- **States:** no press scale inside a group (it would open slivers at the seams). A keyboard-focused button gets `position: relative; z-index: 1` so the next button doesn't cover its ring.
+- **Nesting:** a group of groups sits `space-sm` apart, as shadcn's.
+- **Figma:** set Button Group (`7539:11201`) on the Buttons page under Icon Button: `Orientation` × `Size` × `Type` × `Buttons` 2/3/4 × `Split` (horizontal only), 144 variants of exposed Button / Icon Button instances (labels Archive, Report, Snooze, Share; split icon CaretDown). Inner corners bound to rad-null, the stroke type's inner start edges to stroke-none, gap space-none (stroke) or space-3xs. Vertical variants are as wide as their widest button with the buttons on Fill (Fill children in a hugging column collapsed to 1px once a separator joined them).
+
+### Avatar Group (Godwin 2026-12-02)
+
+- Proposal agreed as written ("Yes, as proposed"): `AvatarGroup` with `items` data, Avatar's sizes (default md), `stack` first (default) / last, `max` with a static "+N" read as "N more" (`moreLabel`), a list named with `aria-label`, each avatar named by its required `alt`, no hover lift and no Tooltip in version 1, no new tokens.
+- **Overlap** (space tokens, a negative `margin-inline-start` on every item after the first): xs space-xs 4, sm space-sm 8, md space-sm 8, lg space-md 12, xl space-md 12, 2xl space-lg 16, 3xl space-xl 24.
+- **Ring:** Indicator's ring, a spread `box-shadow` so it adds no size, stroke-sm on xs and sm, stroke-lg from md, color `var(--bland-avatar-group-ring, var(--surface-100))`. A group on another surface sets `--bland-avatar-group-ring` on an ancestor. The see-through cut-out was left out (Figma can't draw it cleanly).
+- **Stack:** the DOM is always reading order (screen readers read first to last). z-order comes from an inline `--_z` per item: first gives the first the highest, last the last. `isolation: isolate` on the list keeps those z-indexes inside it.
+- **"+N" on top, and a pill when it must be** (found while building Figma, 2026-12-02): with Stack first the "+N" sat under the last avatar and its "+" was hidden, and at xs "+3" is wider than the 16px circle. So the "+N" is always on top whatever `stack` is, and it is at least the avatar size wide, growing into a pill with side padding (xs space-2xs, sm and md space-xs, lg and xl space-sm, 2xl and 3xl space-md) when the count is wider. Surface-300 fill, text-subtle, the initials' text style per size. Its text is `aria-hidden`; a visually hidden `moreLabel(n)` is what screen readers hear.
+- `max` below 1 counts as 1; without `max` everyone shows and there is no "+N".
+- Figma: set `Avatar Group` (7546:1152) in a new doc frame on the Avatar page (7546:1021): Size × Stack (14 variants), `👀 Avatar 3/4/5`, `👀 More`, `✏️ More`. Avatars sit in a `people` frame with the negative gap typed in and `itemReverseZIndex` for Stack first; the "+N" sits after it on top.
+
+### Avatar initials scale with the circle; "+N" set apart on Stack first (Godwin 2026-12-03)
+
+- Godwin changed Figma, then asked for code to follow. Avatar initials: xs/sm body-sm-bold, md body-md-bold, lg body-lg-bold (unchanged), **xl title-lg, 2xl heading-sm, 3xl heading-md** (were body-lg-bold, title-md, title-lg). Avatar Group's "+N" uses the same styles.
+- Avatar Group, `stack="first"`: the "+N" overlaps the last avatar one space step less than the avatars overlap each other (xs space-2xs, sm/md space-xs, lg/xl space-sm, 2xl space-md, 3xl space-lg; `--_more-overlap`), so it never hides behind it. `stack="last"` keeps the full overlap.
+- Placeholder icon stroke (settled in Figma later the same day): stroke-md (1.5) on xs to lg, **stroke-lg (2) on xl, 2xl, 3xl**, in avatar.css over Icon's default stroke-md. Avatar Group's placeholder instances follow the main Avatar (their own stroke overrides were reset).
+- **Correction (Godwin 2026-12-03): the "+N" follows the stack.** With `stack="first"` it sits *under* the last avatar (z-order continues the stack), and its smaller overlap is what keeps it readable; with `stack="last"` it sits on top. This replaces the 2026-12-02 "+N always on top" rule. In code `--_z` for the "+N" is the next step of the stack (first: 1, below every avatar; last: highest).
 
 ## Agent skill structure (2026-12-03, Godwin)
 

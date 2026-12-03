@@ -16,7 +16,7 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   title?: ReactNode;
   /** The description. */
   children?: ReactNode;
-  /** One or two Buttons (primary, then secondary). They default to size sm in both orientations; a Button's own `size` wins. */
+  /** One or two Buttons: a primary, then a `stroke` Button whose emotion follows what it does (`brand`, `danger` for a destructive action), not the status. They default to size sm in both orientations; a Button's own `size` wins. */
   actions?: ReactNode;
   /** Shows a close button that calls this. The banner never hides itself. */
   onClose?: () => void;

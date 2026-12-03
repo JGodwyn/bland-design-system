@@ -7,6 +7,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | You need | Use |
 | --- | --- |
 | An action | `Button` (`emotion` brand, neutral, danger, success, warning; `type` primary, secondary, ghost, stroke); `IconButton` when there is no label |
+| Related actions side by side, or a split button (an action plus a caret Menu) | `ButtonGroup` |
 | A text link | `Link` |
 | A field | `TextInput`, `TextArea`, `SearchInput`, `NumericInputField` (codes), `Dropdown` (basic, filterable, multi-select), `DatePicker`, `DateRangePicker`, `TimePicker`, `Slider`, `FileUpload` |
 | On/off that applies at once | `Toggle`; in a form people submit, `Checkbox` |
@@ -25,7 +26,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | Navigation | `Sidebar` (no phone layout), `TabBar` (a bottom bar sized for phones), `Breadcrumb`, `SectionTabs`, `Pagination` |
 | Content switching | `SectionTabs`, `PillTabs`, `FileTabs`, `SegmentedBar`, `Accordion` |
 | Data | `Table` and its parts, `ListItem`, `PaginationTable` |
-| People and status | `Avatar`, `Badge`, `Indicator`, `Chip` |
+| People and status | `Avatar`, `AvatarGroup`, `Badge`, `Indicator`, `Chip` |
 | Nothing to show | `EmptyState` |
 | Code | `CodeSnippet`, `CodeText` |
 | Chat | `ChatBubble`, `ChatListItem`, `ChatNavbar`, `ChatMessageBar` |
@@ -37,6 +38,9 @@ Props for every component are in `components.md`, generated from the package. Th
 
 - **Variants are props** (`size`, `emotion`, `type`, `status`). Defaults are usually sm or md; check `components.md`. Never restyle a component's internals with class overrides.
 - **Button**: `type` is the visual type; the native button type is `htmlType` (default `button`, so it never submits a form by accident). `loading` keeps the label and ignores clicks. `xs` is below the comfortable touch target.
+- **ButtonGroup**: give it `aria-label`; set `size` on the group and the same `type` on every button. A split button is a Button, then an IconButton with `CaretDownIcon` inside a `Menu`. Ghost buttons need a `ButtonGroupSeparator` between them; stroke and filled ones don't. No TextInput or Dropdown inside a group yet. To pick one of several options, use SegmentedBar or PillTabs.
+- **AvatarGroup**: overlapping avatars for a team or the people on a doc. Pass `items` (`{ id, alt, src, initials }`, `alt` required), name the group with `aria-label`, `max` folds the rest into a "+N" read as "N more". `stack="first"` (default) or `"last"` only picks which avatar is on top. On a surface other than `--surface-100`, set `--bland-avatar-group-ring` to that surface token. Not interactive.
+- **Banner and Notification actions**: the primary Button, then a `type="stroke"` Button. A button's `emotion` follows what it does (`brand` by default, `danger` for a destructive action), not the message's status.
 - **Icons**: pass any SVG node to `icon`, `iconStart`, `iconEnd`, `leading` and the like; Bland sizes and colors it. Icons beside a label are decorative. Icon-only controls (`IconButton`, a Badge with only an icon) need `aria-label`.
 - **Link**: inside running text leave `size` off (it takes the text's font) and keep `underline="always"`. A link on its own gets a `size` and may use `underline="hover"`. `color="inherit"` for footers, legal text and brand fills. `target="_blank"` adds the external mark and a screen reader hint by itself.
 - **Routers**: Link, Breadcrumb, TabBar, Sidebar, Pagination, ListItem and Logo take `renderLink` to render the project's router link (keep the `className` it passes).
@@ -47,7 +51,7 @@ Props for every component are in `components.md`, generated from the package. Th
 - **Skeleton**: one `SkeletonGroup` per loading region carries `aria-busy` and the single "Loading" announcement; skeletons inside it are silent. `type` is the text style the real text uses, `shape="circle"` with the Avatar's `size`, `shape="rect"` with the image's height. Set `loading={false}` on the group and render the content when it arrives. Never put `aria-busy` or a Loading text on each skeleton.
 - **Spinner**: give `label` saying what is loading (`showLabel` to show it). `decorative` inside a loading Button or an `aria-busy` region.
 - **Tooltip**: wraps one focusable element that forwards `ref` (every Bland control does). Keep its content non-interactive.
-- **Table**: give it `aria-label` or `aria-labelledby`. It scrolls sideways inside itself when its columns don't fit.
+- **Table**: give it `aria-label` or `aria-labelledby`. It scrolls sideways inside itself when its columns don't fit. It draws its own tray (rounded corners, the header around the rows' card; `border` adds a thin border); inside a card or panel set `flush` so the rows run edge to edge.
 - **Sidebar**: the minimized rail opens over the page, past its own box, so no ancestor may clip it (`overflow: hidden`) narrower than `--sidebar-width`. For a product logo in the rail, pass `top` as `({ rail }) => (rail ? <Mark /> : <Logo />)`. It has no phone layout. `selectedStyle="raised"` for a white current row instead of the brand tint, `floating` to float it off the screen edges (it takes 8px more width), `border={false}` on a gray page.
 - **ChatBubble audio**: the project owns the `<audio>` element and its playback; the bubble only draws it (`playing`, `onPlayingChange`, `progress`, `duration`).
 - **Copy buttons** (CodeSnippet, CodeText) work on plain-http pages too.

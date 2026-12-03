@@ -1,6 +1,8 @@
 # Bland
 
-Godwin's design system: design tokens as CSS custom properties and React components built on them. One package, rebranded per project with a 13-step brand color (and neutrals tinted toward it), in light and dark.
+Design tokens as CSS custom properties and accessible React 19 components built on them. One package, rebranded per project from one color (13 brand steps, and neutrals tinted toward it), in light and dark. Docs and live examples at [blandui.com](https://blandui.com).
+
+Made by Godwin for client work, MIT licensed, free for yours.
 
 - Inter for text, Geist Mono for code, self-hosted; a project can set its own body, heading and code fonts (`--font-body`, `--font-heading`, `--font-code`).
 - Every component value is a token: rebranding or theming never touches component CSS.

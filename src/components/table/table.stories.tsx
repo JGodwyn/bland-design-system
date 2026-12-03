@@ -172,12 +172,13 @@ export default {
     'Name it with `aria-label` or `aria-labelledby`.',
     'Set `selectionMode` to add a checkbox or radio column for picking rows.',
     'Make a column sortable with `onSort` and `sort` on its header cell.',
+    'The header sits on a tray around the rows. Inside a card or panel, set `flush` for rows edge to edge.',
     'A table wider than its container scrolls sideways. Under long tables, use PaginationTable.',
   ],
   components: ['Table', 'TableHead', 'TableBody', 'TableRow', 'TableHeaderCell', 'TableCell', 'TableExpandCell', 'TableOptionCell'],
   demo: {
     component: 'Table',
-    args: { size: 'sm', selectionMode: 'none', sortable: false, option: false, avatars: true },
+    args: { size: 'sm', selectionMode: 'none', flush: false, border: false, sortable: false, option: false, avatars: true },
     controls: {
       sortable: { kind: 'boolean' },
       option: { kind: 'boolean' },
@@ -244,12 +245,38 @@ export default {
         </Table>
       </Group>
 
-      <Group label="Every row selected: select all is checked">
+      <Group label="Every row selected: select all is checked; the header keeps the tray's fill">
         <Table aria-label="All selected" selectionMode="multiple" defaultSelectedKeys={people.map((p) => p.key)}>
           <Head />
           <TableBody>
             {people.map((p) => (
               <TableRow key={p.key} rowKey={p.key} selectLabel={`Select ${p.name}`}>
+                <PersonCells person={p} />
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Group>
+
+      <Group label={<><code>border</code>: a border around the tray</>}>
+        <Table aria-label="Bordered people" border>
+          <Head />
+          <TableBody>
+            {people.map((p) => (
+              <TableRow key={p.key}>
+                <PersonCells person={p} />
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Group>
+
+      <Group label={<><code>flush</code>: no tray, the header takes the fill and a divider, for a table already in a card</>}>
+        <Table aria-label="Flush people" flush>
+          <Head />
+          <TableBody>
+            {people.map((p) => (
+              <TableRow key={p.key}>
                 <PersonCells person={p} />
               </TableRow>
             ))}

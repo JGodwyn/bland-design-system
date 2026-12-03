@@ -5,12 +5,12 @@ import { Banner, type BannerOrientation, type BannerStatus } from './Banner';
 
 const statuses: BannerStatus[] = ['info', 'danger', 'success', 'warning'];
 
-/** A primary Button, then a secondary one. No size: Banner's actions default to sm. */
+/** A primary Button, then a stroke one (its emotion follows what it does, not the status). No size: Banner's actions default to sm. */
 function actionsFor(_orientation: BannerOrientation, count: number) {
   return count === 0 ? undefined : (
     <>
       <Button>Update</Button>
-      {count > 1 && <Button type="secondary">Later</Button>}
+      {count > 1 && <Button type="stroke">Later</Button>}
     </>
   );
 }
@@ -35,7 +35,7 @@ export default {
     'A message that sits in the page layout, usually across the top of a page or section, and stays until it is dismissed or the condition clears.',
   usage: [
     '`status` sets the icon and its color. Turn on `colored` when the message needs more weight than the default neutral surface.',
-    'Add up to two `actions` (Buttons, primary first). Add `onClose` to let people dismiss it; a banner never hides itself.',
+    'Add up to two `actions`: a primary Button, then a `stroke` Button whose emotion follows what it does (`brand`, or `danger` for a destructive action), not the status. Add `onClose` to let people dismiss it; a banner never hides itself.',
     '`orientation="vertical"` gives the title its own line and puts the actions under the text.',
     'For a message that floats over the page, use Notification. For a short confirmation, use Toast.',
   ],

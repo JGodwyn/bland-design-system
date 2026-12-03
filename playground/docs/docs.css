@@ -816,13 +816,7 @@ code,
   color: var(--text-bold);
 }
 
-/* ---- Data tables in Bland's Table: props and tokens ---- */
-.docs-data {
-  border: var(--stroke-sm) solid var(--border-subtle);
-  overflow: hidden;
-  border-radius: var(--rad-lg);
-  corner-shape: superellipse(2);
-}
+/* ---- Data tables in Bland's Table: props and tokens, in the Table's default tray (no border of their own) ---- */
 /* Columns size to their content instead of sharing the width evenly (the cells' max-width: 0). */
 .docs-data .bland-table__header,
 .docs-data .bland-table__cell { max-width: none; }

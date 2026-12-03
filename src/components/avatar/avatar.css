@@ -108,16 +108,31 @@
   font: var(--type-body-sm-bold);
 }
 
-.bland-avatar:is([data-size="lg"], [data-size="xl"]) .bland-avatar__inner {
+.bland-avatar[data-size="lg"] .bland-avatar__inner {
   font: var(--type-body-lg-bold);
+  letter-spacing: var(--type-body-lg-bold-letter-spacing);
+}
+
+/* xl and up scale the initials with the circle (Godwin 2026-12-03). */
+.bland-avatar[data-size="xl"] .bland-avatar__inner {
+  font: var(--type-title-lg);
+  letter-spacing: var(--type-title-lg-letter-spacing);
 }
 
 .bland-avatar[data-size="2xl"] .bland-avatar__inner {
-  font: var(--type-title-md);
+  font: var(--type-heading-sm);
+  letter-spacing: var(--type-heading-sm-letter-spacing);
 }
 
 .bland-avatar[data-size="3xl"] .bland-avatar__inner {
-  font: var(--type-title-lg);
+  font: var(--type-heading-md);
+  letter-spacing: var(--type-heading-md-letter-spacing);
+}
+
+/* Placeholder icon: stroke-lg (2) from xl up, so the larger figure keeps its weight (Godwin 2026-12-03); xs to lg keep stroke-md. */
+.bland-avatar:is([data-size="xl"], [data-size="2xl"], [data-size="3xl"]) .bland-avatar__icon > svg[stroke]:not([stroke="none"]),
+.bland-avatar:is([data-size="xl"], [data-size="2xl"], [data-size="3xl"]) .bland-avatar__icon > svg [stroke]:not([stroke="none"]) {
+  stroke-width: var(--stroke-lg);
 }
 
 /* ---- Slots ---- */

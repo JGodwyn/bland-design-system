@@ -169,11 +169,18 @@ export default {
       </div>
 
       <div className="pg-stack">
-        <span className="pg-label"><code>icon</code>, <code>leading</code>, many chips (they wrap), a long value, no visible label</span>
+        <span className="pg-label"><code>icon</code>, <code>leading</code>, many chips (one line, then a +N chip), a long chip, a long value, no visible label</span>
         <div style={column}>
           <Dropdown label="Icon" icon={<UserIcon />} items={fruits} />
           <Dropdown label="Leading add-on" leading="Fruit" items={fruits} defaultValue="fig" />
-          <Dropdown type="multi-select" label="Many chips" items={fruits} defaultValue={['apple', 'banana', 'cherry', 'elderberry', 'fig']} />
+          <Dropdown type="multi-select" label="Many chips" items={fruits} defaultValue={['apple', 'banana', 'cherry', 'elderberry', 'fig']} data-testid="many-chips" />
+          <Dropdown
+            type="multi-select"
+            label="Long chip"
+            items={[{ id: 'long', label: 'A value much longer than the field is wide' }, ...fruits]}
+            defaultValue={['long', 'apple']}
+            data-testid="long-chip"
+          />
           <Dropdown label="Long value" items={[{ id: 'long', label: 'A value much longer than the field is wide' }]} defaultValue="long" />
           <Dropdown aria-label="No visible label" items={fruits} placeholder="No label: aria-label instead" />
         </div>
