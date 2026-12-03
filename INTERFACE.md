@@ -2949,3 +2949,8 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
 - Built at site build by `scripts/build-llms.ts` from the generator the agent skill uses (`scripts/skill/components.ts`), so the site's pages and the skill's `references/components/<Name>.md` are the same text for the same version.
 - `/llms.txt` keeps the hand-written summary from `site/public/llms.txt` on top, then a Components section (one line per component, linking its page) and an Agent skill section (skills sync, info, brand, stylelint). `/llms-full.txt` holds every page in one file. Pages at `/docs/components/<Name>.md`: the docs app uses hash routes, so that path is free.
 - `_headers`: the pages are `text/markdown; charset=utf-8`; the pages, llms.txt and llms-full.txt allow any origin, like the agent manifest.
+
+## Docs sidebar: raised selected row (2026-12-03, Godwin)
+
+- The docs site's nav (`.docs-nav-link`, its own markup drawn as Bland's `_sidebar-item` md) uses the Sidebar's raised selected style instead of the brand tint: `--sidebar-surface-selected-raised` (white in light, Neutral 800 in dark), `--text-bold`, `--icon-bold`, `--elevation-neutral-near`, bold label, no hover change (Sidebar `selectedStyle="raised"`).
+- Rows round at `--rad-md`, as the Sidebar's have since 2026-11-25 (the docs nav still had `--rad-sm`).

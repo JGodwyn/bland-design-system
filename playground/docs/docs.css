@@ -179,9 +179,9 @@
   font: var(--type-body-sm);
   color: var(--text-subtle);
 }
-/* Rows drawn as Bland's _sidebar-item, size md. */
+/* Rows drawn as Bland's _sidebar-item, size md, with the Sidebar's raised selected style (Godwin 2026-12-03). */
 .docs-nav-link {
-  --bland-radius: var(--rad-sm); /* drawn by .bland-smooth */
+  --bland-radius: var(--rad-md); /* drawn by .bland-smooth; the Sidebar's rows since 2026-11-25 */
   --bland-icon-size: var(--icon-md);
 
   display: flex;
@@ -202,16 +202,18 @@
   }
 }
 .docs-nav-link[aria-current="page"] {
-  background: var(--sidebar-surface-selected);
-  color: var(--sidebar-text-selected);
+  background: var(--sidebar-surface-selected-raised);
+  color: var(--text-bold);
   font: var(--type-body-lg-bold);
+  box-shadow: var(--elevation-neutral-near);
 }
 .docs-nav-link[aria-current="page"] .bland-icon {
-  color: var(--sidebar-icon-selected);
+  color: var(--icon-bold);
 }
+/* Raised has no hover change (Sidebar selectedStyle="raised"). */
 @media (hover: hover) and (pointer: fine) {
   .docs-nav-link[aria-current="page"]:hover {
-    background: var(--sidebar-surface-selected-hover);
+    background: var(--sidebar-surface-selected-raised);
   }
 }
 
