@@ -35,6 +35,16 @@ Peer dependencies are React and React DOM **19**: components take `ref` as a pla
 npm run typecheck && npm run lint:css && npm test && npm run test:package
 ```
 
+Save the release's manifest, the record the next release is compared with (`docs/manifest.md`), after `npm version` and before the release commit:
+
+```bash
+npm run manifest -- --save
+```
+
+It prints the change report; every line under `breaking` should be in the CHANGELOG entry with what to change. Commit `releases/<version>.json` with the release.
+
+After the release, rebuild the Design System artifact with `npm run design-system` and republish it (`docs/design-system.md`), so its tokens, previews and props match the published version.
+
 Move the CHANGELOG's "unreleased" heading to the version and date, then `npm version <patch|minor> --no-git-tag-version` for the next one (0.1.0 is set already), commit, and tag `v<version>`. Until 1.0, a minor may break an API; a patch never does (`CHANGELOG.md`).
 
 ## Deprecation (Godwin 2026-11-03)

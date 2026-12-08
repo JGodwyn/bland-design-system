@@ -2903,3 +2903,23 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 - Godwin: commit, push and prepare Bland. CHANGELOG "Unreleased" dated 0.5.0 (2026-12-03), the two entries that ask a project to change something moved first (skill path, Banner/Notification second Button), a Docs line for the raised sidebar row; `npm version minor`.
 - Checks: typecheck, lint:css, the five unit suites, audit (0 vulnerabilities); full browser suite 1613 passed, 2 failed (Section Tab underline in Chromium, feature row in WebKit), both load flakes (LEARNINGS.md); test:package passed (info, stylelint, skills sync in the installed app).
 - Tagged v0.5.0 and pushed. npm publish is Godwin's step.
+
+## Design System artifact (2026-12-08)
+
+- Asked for: the design system extracted from the repo as a claude.ai Design System artifact. Published "Bland", https://claude.ai/artifact/VTQyz76J5qmwSkuumaqE2S.
+- First build by hand: tokens.json (colors light/dark with brand and neutral aliases, type, spacing, radius, stroke, shadow, breakpoints), a bundle of the library, 59 component previews, READMEs and props, the brand book README, fonts, logos and icons as uploads.
+- Preview frame offers React 18; Bland needs 19. Dead end: React 18 from the frame. Fix: the bundle carries its own React and assigns `window.Bland`, the index lists no libraries.
+- Godwin asked why only 27 of 171 sizes were listed: the page caps a family at 60. Split the sizes into three sections (controls 58, components 55, panels 58).
+- Godwin asked for the grid and motion notes and for a script so it can be rebuilt each release: `scripts/design-system/` (build.ts, tokens.ts, previews.ts, content/), `npm run design-system`, output in `dist-design-system/` (gitignored), with `assets.json` reporting changed SVGs.
+- Logo SVGs rebuilt from Logo.tsx paths with token colors (5 new uploads; old ones left). README version line showed `-dirty` from the untracked script: dirty check narrowed to src, tokens and skill.
+- Checked: typecheck, every preview and the cover render with no errors in headless Chromium, the page in Chrome shows Size controls, Size components, Size panels, Page grid and Motion; a rebuild reports 0 changed assets. Live version 1796758117-f594.
+- Docs: `docs/design-system.md` (build and publish steps), a line in `docs/release.md`, CLAUDE.md repo list and command.
+
+## Release manifest and change report (2026-12-08)
+
+- Godwin asked whether the design-system extraction could serve other tools that track changes. Its output was shaped for the claude.ai page, so: a neutral manifest plus change report in the package, and the design-system build reads it.
+- `scripts/manifest/core.ts` (parse tokens.css light/dark skipping the prefers-color-scheme repeat, parse src/index.ts value exports, build, compare, pick a baseline) and `scripts/build-manifest.ts` (I/O). Icons hashed from their rendered SVG; components from props.json plus their own folder's source.
+- Baseline: `releases/<version>.json`, saved by hand at release. Picking rule handles three cases: unreleased work (same version, different content), the release build (same version, same content: compare with the one before, so `npm publish`'s prepack rebuild still ships the real report), a new version.
+- First record `releases/0.5.0.json` from the current tree (src and tokens unchanged since the 0.5.0 commit). 643 tokens, 114 exports, 71 components, 42 icons.
+- Design-system build: `assets.json` and its build-to-build sha compare retired; the SVGs to upload again come from changes.json (icons, and the logos when Logo or one of its four tokens changed).
+- Wired into `npm run build`, `npm run manifest`, `npm run test:manifest` (10 tests), package exports, the package smoke test's required files.

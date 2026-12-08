@@ -72,6 +72,8 @@ Until 0.6.0 the same skill is also at `dist/skill/`, the old path; copy from `di
 
 Every token also ships as data, with its light and dark value and a description of where to use it: `node_modules/bland-ui/dist/tokens.json` (`import tokens from 'bland-ui/tokens.json' with { type: 'json' }`). The same descriptions are comments in `tokens.css`.
 
+For tools that track Bland across versions, `bland-ui/manifest.json` lists every token, export, component prop and icon in this version with a fingerprint each, and `bland-ui/changes.json` says what was added, removed or changed since the release before, including anything that may break a project.
+
 ## Token lint (optional)
 
 Bland ships a [Stylelint](https://stylelint.io) config that holds your CSS to Bland's tokens: a hardcoded color, size, space, radius, shadow, type value, duration or easing is an error that names the token to use (`padding: 16px` → `var(--space-lg)`). It reads the tokens of the version you have installed.

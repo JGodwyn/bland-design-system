@@ -1,0 +1,32 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%}
+body{position:relative;width:960px;height:288px;background:var(--surface-100);overflow:hidden}
+svg{position:absolute;inset:0}
+.brand{fill:var(--brand-600)}.deep{fill:var(--brand-900)}.tint{fill:var(--brand-100)}.ink{fill:var(--surface-inverse)}.gray{fill:var(--neutral-200)}
+.md{rx:var(--rad-md)}.lg{rx:var(--rad-lg)}.xl{rx:var(--rad-xl)}.pill{rx:28px}
+.text{position:absolute;left:var(--space-2xl);bottom:var(--space-2xl);max-width:440px}
+h1{margin:0;font:600 120px/.92 var(--font-heading);letter-spacing:-0.02em;color:var(--text-bold)}
+p{margin:var(--space-md) 0 0;font:var(--type-body-md);font-size:14px;color:var(--text-subtle)}
+</style></head><body>
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+<!--
+  blocks: brand-600 (2x2 slab, a disc, a merged pair), brand-900, brand-100 (pill and tall tile), surface-inverse, neutral-200; cells space-5xl (56), gaps space-sm (8)
+  arrangement: a flush modular grid, 6 x 3 cells from x 536, the brand slab anchoring the left, merged two-wide tiles like a Button Group
+  pattern row: geometric, modular, dense UI; Bland is a component kit whose every corner is a smoothed radius, so tiles cut by its radius scale
+  scales: space-5xl cells, space-sm gaps, corners rad-md, rad-lg, rad-xl, pills and disc half the 56 side
+-->
+<rect class="brand xl" x="536" y="52" width="120" height="120"/>
+<rect class="ink lg" x="664" y="52" width="56" height="56"/>
+<rect class="tint pill" x="728" y="52" width="120" height="56"/>
+<rect class="gray md" x="856" y="52" width="56" height="56"/>
+<rect class="deep lg" x="664" y="116" width="120" height="56"/>
+<circle class="brand" cx="820" cy="144" r="28"/>
+<rect class="tint lg" x="856" y="116" width="56" height="120"/>
+<rect class="ink md" x="536" y="180" width="56" height="56"/>
+<rect class="gray md" x="600" y="180" width="120" height="56"/>
+<rect class="brand lg" x="728" y="180" width="120" height="56"/>
+</svg>
+<div class="text"><h1>Bland</h1><p>Design tokens and accessible React components, rebranded per project from one color, in light and dark.</p></div>
+</body></html>

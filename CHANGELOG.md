@@ -2,6 +2,10 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **New: `bland-ui/manifest.json` and `bland-ui/changes.json`.** The manifest lists everything a project can use from this version (every CSS token with its light and dark value and description, every export, each component's props, Bland's icons), each with a fingerprint. The change report says what was added, removed or changed since the release before, with a `breaking` list of anything a project may have to change for. For tools that track Bland across versions (CI, docs, plugins). Nothing to change in a project.
+
 ## 0.5.0 (2026-12-03)
 
 - **Agent skill: installs with `npx skills sync`.** The skill moved from `dist/skill/` to `dist/skills/bland-ui/`, where the shared [skills CLI](https://github.com/vercel-labs/skills) finds it: `npx skills sync -y` links it into `.agents/skills/` and each agent's own folder (Codex, Cursor, Copilot, Claude Code and others), and the link follows every upgrade of Bland. What to change: run `npx skills sync -y` instead of copying the folder, or copy from the new path. `dist/skill/` still holds a copy until 0.6.0.

@@ -69,6 +69,7 @@ Raw material for the agent skill: what an agent needs to know to build a project
 - Two actions in Banner and Notification: the primary Button, then a `type="stroke"` Button. A button's `emotion` says what it does, not what the message is about: `brand` by default, `danger` for a destructive action, even inside a success or warning message (Godwin 2026-12-02).
 - Disabled uses the disabled tokens, never opacity.
 - Left to right only: right-to-left (RTL) layouts are not supported yet (Godwin 2026-11-03). Don't promise an RTL page with Bland; Toggle and Slider are known not to mirror.
+- What changed in an upgrade, for a tool or agent (Godwin 2026-12-08): `bland-ui/changes.json` lists tokens, exports, props and icons added, removed or changed since the release before, and a `breaking` list; `bland-ui/manifest.json` is everything in the installed version (`docs/manifest.md`).
 - Deprecated names (`docs/release.md`, "Deprecation"): an old token name, prop or component keeps working for one minor version, with a console warning in development for props and components. When the CHANGELOG or a warning names a replacement, switch to it in the same upgrade; never add new uses of a deprecated name.
 - ChatBubble audio: the project owns the `<audio>` element and its playback; the bubble only draws it (`playing`, `onPlayingChange`, `progress`, `duration`). Wire play/pause and progress to the project's own player.
 

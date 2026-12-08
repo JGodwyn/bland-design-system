@@ -10,7 +10,7 @@ Bland is Godwin's personal design system: a Figma UI kit reused across client pr
 
 ```
 CLAUDE.md                 rules (this file)
-docs/                     long-form notes: components.md (how to build one), tokens.md, brand.md, lint.md, motion.md, grid.md, figma.md (keeping the Figma file), agent-skill.md
+docs/                     long-form notes: components.md (how to build one), tokens.md, brand.md, lint.md, motion.md, grid.md, figma.md (keeping the Figma file), agent-skill.md, manifest.md (release manifest and change report), design-system.md (the claude.ai artifact)
 tokens/figma/raw/         raw Figma export, verified by checksum (generated)
 tokens/tokens.json        resolved tokens with descriptions (generated)
 tokens/deprecated.json    old token names kept as aliases for one minor (by hand, docs/release.md)
@@ -25,6 +25,9 @@ scripts/tokens/           token build core (core.ts) and drift check logic (drif
 scripts/figma/            Plugin API scripts run through use_figma, plus the local checksum
 scripts/stylelint/        bland/use-tokens lint rule, fixtures and test
 scripts/release/          package smoke test (npm run test:package)
+scripts/manifest/         release manifest and change report logic (core.ts) and tests
+releases/                 each release's manifest, saved by hand at release (npm run manifest -- --save), what the next is compared with
+scripts/design-system/    builds the claude.ai Design System artifact into dist-design-system/ (npm run design-system; content/ by hand)
 docs/hosting/             inert host config examples for the docs site (docs/release.md)
 skill/                    the agent skill shipped in the package as dist/skills/bland-ui/ (SKILL.md, rules/, checklist.md and references/, by hand; references/components.md and references/components/<Name>.md are generated at build)
 evals/skill/              prompts and expectations for checking the agent skill with any agent (not shipped)
@@ -44,6 +47,8 @@ site/                     the public site's own files beside the docs (the landi
 - `npm run test:package`: packs Bland, installs the tarball into a throwaway Vite + React 19 app with a brand override, type-checks, builds and checks it in Chromium. Needs the network. Publishing: `docs/release.md` (`bland-ui` is on public npm since 2026-10-30).
 - `npm run docs:build`: the docs site as static files in `dist-docs/` (relative paths, hash routes: any host or subpath); `npm run docs:preview` serves it at http://localhost:5181. `npm run site:build`: the public site for Cloudflare Pages in `dist-site/`: the landing page at `/`, its `404.html`, and the docs under `/docs/`. `scripts/build-llms.ts` then adds the agent-readable component reference (Godwin 2026-12-03): `/llms.txt` (the hand-written `site/public/llms.txt` plus a Components list and the agent skill's commands), `/docs/components/<Name>.md` per component and `/llms-full.txt`, from the same generator as the skill (`scripts/skill/components.ts`).
 - `npm run typecheck`.
+- `npm run manifest` (Godwin 2026-12-08, part of `npm run build`): `dist/manifest.json` (every token, export, component prop and icon, fingerprinted) and `dist/changes.json` (what changed since the last `releases/<version>.json`, with a `breaking` list), shipped as `bland-ui/manifest.json` and `bland-ui/changes.json` for any tool; `-- --save` writes this version's record at release (`docs/manifest.md`, `docs/release.md`). `npm run test:manifest` runs its tests.
+- `npm run design-system` (Godwin 2026-12-08): rebuilds the [Bland Design System artifact](https://claude.ai/artifact/VTQyz76J5qmwSkuumaqE2S) (tokens with all 171 sizes, every component's preview, props and README, the grid, motion and skill rules, logos, icons, fonts) into `dist-design-system/`; which SVGs to upload again comes from the change report; an agent republishes it after each release (`docs/design-system.md`). Never edit the artifact by hand.
 - `bland-ui/stylelint` (Godwin 2026-12-03): the same `bland/use-tokens` rule for a project's CSS, with project wording; errors by default, `brand.css` skipped; `scripts/stylelint/project.js` bundled into `dist/stylelint.js` by `npm run lint:bundle` (part of `npm run build`), Stylelint an optional peer dependency (`docs/lint.md`, "For projects").
 - `npm run lint:css`: Stylelint on `src/components/**/*.css`; rejects any value that is not a `var(--…)` token (including durations, easings and `@media` widths) and names the token to use (`docs/lint.md`). `npm run test:lint` runs its fixtures.
 - `npm test`: Playwright against the docs site, in Chromium (screenshots of every story in both themes, axe, behaviour specs, docs smoke tests) and WebKit (axe and behaviour specs). `npm run test:firefox` runs the axe and behaviour specs in Firefox (its Playwright build does not start on macOS 27 yet, `LEARNINGS.md`). `npm run test:update` re-baselines screenshots after an intended visual change.

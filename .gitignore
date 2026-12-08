@@ -11,3 +11,4 @@ tokens/figma/drift/
 dist-docs/
 dist-site/
 .wrangler/
+dist-design-system/

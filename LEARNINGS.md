@@ -1100,3 +1100,14 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - Symptom: in a full `npm test` (1600+ tests in parallel), `accordion.spec.ts` "Enter and Space toggle it" and `sidebar.spec.ts` "the slots' rail versions sit in the middle of the rail" failed once; both passed 3 of 3 on a rerun of just those tests.
 - Same day, the 0.5.0 release run: `section-tab.spec.ts` "the brand underline sits on the divider" (Chromium) and `feature-row.spec.ts` "a tab row's selection sits on its tab in a card that was small when it was drawn" (WebKit, thumb 274px off) failed; the first passed 3 of 3 alone, the second failed 2 of 3 right after the suite and passed 6 of 6 a minute later, with no site or tab code changed since a passing run. Load-dependent timing: the thumb is measured while the card still settles.
 - Rule: rerun a lone failure with `--repeat-each=3` before treating it as a regression; if one of these keeps flaking, wait on the transition in the spec rather than raising timeouts.
+
+## Design System artifact (2026-12-08)
+
+- Symptom: Bland previews crash in the artifact's preview frame. Cause: the frame offers React 18 and Bland uses React 19 APIs. Rule: the design-system bundle ships its own React 19 on `window.Bland`; list no libraries in the index.
+- Symptom: only part of a token family shows on the page. Cause: the artifact lists at most 60 tokens per family (and 12 extra families). Rule: split big families into sections; `tokens.ts` throws past 60.
+- Symptom: logo screenshots blank in a Playwright check. Cause: `page.setContent` cannot load `file://` images. Rule: write the test page to a file and `goto` it.
+- Symptom: a publish warns the page saved a version since the read. Cause: the page saves its own version when it first opens a new one (generated cards). Rule: check what it replaced, then republish over it; it regenerates those cards.
+
+## Release manifest baseline (2026-12-08)
+
+- Symptom (avoided): a release's shipped changes.json would be empty. Cause: `npm publish` runs prepack, which rebuilds after `releases/<version>.json` is already saved, so the build compares the release with itself. Rule: a saved record of the same version with the same content means "this is the release build": compare with the release before (`pickBaseline`).

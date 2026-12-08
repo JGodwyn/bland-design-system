@@ -2954,3 +2954,14 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
 
 - The docs site's nav (`.docs-nav-link`, its own markup drawn as Bland's `_sidebar-item` md) uses the Sidebar's raised selected style instead of the brand tint: `--sidebar-surface-selected-raised` (white in light, Neutral 800 in dark), `--text-bold`, `--icon-bold`, `--elevation-neutral-near`, bold label, no hover change (Sidebar `selectedStyle="raised"`).
 - Rows round at `--rad-md`, as the Sidebar's have since 2026-11-25 (the docs nav still had `--rad-sm`).
+
+## Design System artifact (Godwin 2026-12-08)
+
+- Bland has a claude.ai Design System artifact, https://claude.ai/artifact/VTQyz76J5qmwSkuumaqE2S, built only by `npm run design-system` and republished after each release (`docs/design-system.md`). Page edits are overwritten.
+- Sizes are listed in full, in three sections by what they size. Motion, grid and the skill's rules are sections of their own.
+
+## Release manifest and change report (Godwin 2026-12-08)
+
+- `bland-ui/manifest.json` and `bland-ui/changes.json` ship in every build (`docs/manifest.md`): plain JSON for any tool, deterministic, `format: 1`. Tokens are CSS names with values as written in tokens.css (aliases stay `var(--…)`).
+- Each release's manifest is committed as `releases/<version>.json`; the change report compares with it. `breaking` lists removals without prior deprecation, removed exports and props, props newly required, removed options.
+- The Design System artifact build reads the change report instead of keeping its own record.

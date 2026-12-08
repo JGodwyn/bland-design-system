@@ -77,7 +77,7 @@ Each has a wrong and a right example in `rules/`.
 - **Motion**: tokens only, `--easing-out` for entering and leaving, at most `--duration-lg` for UI, a `prefers-reduced-motion` fallback, nothing animated on keyboard actions.
 - **Phones**: Bland's components fit 320px wide. Never let the page scroll sideways; give wide content (a Table, code) its own sideways scroll, and use `minmax(0, 1fr)` columns in CSS grid.
 - **Left to right only**: right-to-left layouts aren't supported yet.
-- **Deprecated names** keep working for one minor version, with a development warning for props. Switch to the named replacement; never add new uses of a deprecated name. The package's `CHANGELOG.md` says what changed in each version and what to change.
+- **Deprecated names** keep working for one minor version, with a development warning for props. Switch to the named replacement; never add new uses of a deprecated name. The package's `CHANGELOG.md` says what changed in each version and what to change; `bland-ui/changes.json` lists the same as data, with a `breaking` list.
 
 ## Docs
 
