@@ -2,7 +2,7 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
-## Unreleased
+## 0.5.1 (2026-12-12)
 
 - **Badge md: bigger icons.** Icons in `size="md"` Badges, icon-only ones included, are 16px (`--icon-sm`), up from 12px; the badge stays 20px tall. Nothing to change in a project.
 - **Fields without a border: `border={false}`.** TextInput, SearchInput, TextArea, NumericInputField, Dropdown, DatePicker, DateRangePicker, TimePicker and ChatMessageBar take a `border` prop (default `true`). Off, the field loses its resting and disabled border and its fill alone marks it, for a search in a header or toolbar or a field in a table cell. A `status` still draws its colored border, and the focus ring is unchanged. Keep a visible label. Nothing to change in a project.
