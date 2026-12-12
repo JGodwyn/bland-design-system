@@ -308,6 +308,11 @@
   --_icon: var(--icon-minimal);
 }
 
+/* border={false} (Godwin 2026-12-12): no resting or disabled border, the fill alone marks the field; a status keeps its colored border. */
+.bland-dropdown[data-border="none"]:is([data-status="default"], [data-disabled]) {
+  --_border: transparent;
+}
+
 .bland-dropdown[data-disabled] .bland-dropdown__field,
 .bland-dropdown[data-disabled] .bland-dropdown__toggle {
   cursor: not-allowed;

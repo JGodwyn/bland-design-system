@@ -37,6 +37,8 @@ interface DropdownBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaul
   size?: DropdownSize;
   /** The border, the helper text color and a status icon. danger also sets `aria-invalid`. */
   status?: DropdownStatus;
+  /** The resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks it; keep a visible label. A status still draws its colored border. Defaults to true. */
+  border?: boolean;
   /** Tied to the field. Leave it out and give an `aria-label`. */
   label?: ReactNode;
   /** Under the field and read with it (`aria-describedby`). */
@@ -124,6 +126,7 @@ function Field({ base, open, filled, labelProps, labelElement, helperProps, setF
     type,
     size = 'sm',
     status = 'default',
+    border = true,
     label,
     helperText,
     icon,
@@ -159,6 +162,7 @@ function Field({ base, open, filled, labelProps, labelElement, helperProps, setF
       data-type={type}
       data-size={size}
       data-status={status}
+      data-border={border ? undefined : 'none'}
       data-filled={filled || undefined}
       data-open={open || undefined}
       data-disabled={disabled || undefined}

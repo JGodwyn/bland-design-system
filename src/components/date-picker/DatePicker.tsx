@@ -24,6 +24,8 @@ export interface DatePickerBaseProps extends Omit<HTMLAttributes<HTMLDivElement>
   calendarSize?: CalendarSize;
   /** Sets the border, helper text color and status icon. A date out of bounds or unavailable turns the field to danger on its own. */
   status?: DatePickerStatus;
+  /** The resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks it; keep a visible label. A status still draws its colored border. Defaults to true. A range turns off both fields' borders. */
+  border?: boolean;
   /** Under the field and read with it. Put the error message here for danger. */
   helperText?: ReactNode;
   /** The earliest date that can be entered or picked, `"2024-01-01"`. */

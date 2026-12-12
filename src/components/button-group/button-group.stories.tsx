@@ -26,15 +26,18 @@ export default {
   components: ['ButtonGroup', 'ButtonGroupSeparator'],
   demo: {
     component: 'ButtonGroup',
-    args: { orientation: 'horizontal', size: 'md', type: 'stroke', split: false },
+    args: { orientation: 'horizontal', size: 'md', type: 'stroke', split: false, separator: true },
     controls: {
       type: { kind: 'select', options: ['primary', 'secondary', 'ghost', 'stroke'] },
       split: { kind: 'boolean' },
+      separator: { kind: 'boolean' },
     },
-    render: ({ type, split, ...args }) => (
+    render: ({ type, split, separator, ...args }) => (
       <ButtonGroup {...(args as object)} aria-label="Message actions">
         <Button type={type}>Archive</Button>
+        {type === 'ghost' && separator && <ButtonGroupSeparator />}
         <Button type={type}>Report</Button>
+        {type === 'ghost' && separator && <ButtonGroupSeparator />}
         {split ? (
           <Menu items={moreItems} aria-label="More actions" placement="bottom-end">
             <IconButton type={type} icon={<CaretDownIcon />} aria-label="More actions" />
@@ -44,7 +47,7 @@ export default {
         )}
       </ButtonGroup>
     ),
-    code: ({ type: _type, split: _split, ...args }) => args,
+    code: ({ type: _type, split: _split, separator: _separator, ...args }) => args,
   },
   render: () => (
     <>
@@ -85,6 +88,19 @@ export default {
       </div>
 
       <div className="pg-stack">
+        <span className="pg-label">A <code>ButtonGroupSeparator</code> is as long as the button's icon: <code>icon/xs</code>, <code>sm</code>, <code>md</code>, <code>lg</code></span>
+        {sizes.map((size) => (
+          <ButtonGroup key={size} size={size} aria-label={`Message actions (ghost, ${size})`}>
+            <Button type="ghost">Archive</Button>
+            <ButtonGroupSeparator />
+            <Button type="ghost">Report</Button>
+            <ButtonGroupSeparator />
+            <Button type="ghost">Snooze</Button>
+          </ButtonGroup>
+        ))}
+      </div>
+
+      <div className="pg-stack">
         <span className="pg-label"><code>orientation="vertical"</code>: the buttons take the widest one's width</span>
         <div className="pg-row" data-testid="vertical-row">
           <ButtonGroup orientation="vertical" aria-label="Zoom (vertical)">
@@ -100,6 +116,13 @@ export default {
             <Button>Newest first</Button>
             <Button>Oldest</Button>
             <Button>Name</Button>
+          </ButtonGroup>
+          <ButtonGroup orientation="vertical" size="sm" aria-label="Sort (vertical, ghost)">
+            <Button type="ghost">Newest first</Button>
+            <ButtonGroupSeparator />
+            <Button type="ghost">Oldest</Button>
+            <ButtonGroupSeparator />
+            <Button type="ghost">Name</Button>
           </ButtonGroup>
         </div>
       </div>
@@ -120,12 +143,13 @@ export default {
       </div>
 
       <div className="pg-stack">
-        <span className="pg-label"><code>disabled</code> buttons keep their place in the outline</span>
-        <div className="pg-row">
+        <span className="pg-label"><code>disabled</code> buttons dim their label and icon only; a stroke button keeps its border, so the outline stays whole</span>
+        <div className="pg-row" data-testid="disabled-row">
           <ButtonGroup aria-label="Message actions (disabled stroke)">
-            <Button type="stroke">Archive</Button>
-            <Button type="stroke" disabled>Report</Button>
-            <Button type="stroke">Snooze</Button>
+            <Button type="stroke" disabled>Archive</Button>
+            <Button type="stroke">Report</Button>
+            <Button type="stroke" disabled>Snooze</Button>
+            <Button type="stroke">Share</Button>
           </ButtonGroup>
           <ButtonGroup aria-label="Message actions (disabled primary)">
             <Button>Archive</Button>

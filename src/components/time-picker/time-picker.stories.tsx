@@ -38,8 +38,9 @@ export default {
   components: ['TimePicker'],
   demo: {
     component: 'TimePicker',
-    args: { size: 'sm', status: 'default', label: 'Label', helperText: '', hourCycle: '12', granularity: 'minute', disabled: false, readOnly: false },
+    args: { size: 'sm', status: 'default', label: 'Label', helperText: '', hourCycle: '12', granularity: 'minute', border: true, disabled: false, readOnly: false },
     controls: {
+      border: { kind: 'boolean' },
       label: { kind: 'text' },
       helperText: { kind: 'text' },
       hourCycle: { kind: 'select', options: ['12', '24'] },
@@ -85,6 +86,15 @@ export default {
             <TimePicker hourCycle={12} label="Opening" minValue="09:00" defaultValue="08:15" helperText="From 9:00 AM" />
             <Controlled />
           </div>
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: rest, filled, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <TimePicker border={false} hourCycle={24} label="No border" />
+            <TimePicker border={false} hourCycle={24} label="No border, filled" defaultValue="09:41" />
+            <TimePicker border={false} hourCycle={24} status="danger" label="No border, danger" defaultValue="09:41" helperText="Pick an hour after 10:00" />
+            <TimePicker border={false} hourCycle={24} label="No border, disabled" defaultValue="09:41" disabled />
         </div>
       </div>
     </>

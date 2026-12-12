@@ -36,8 +36,9 @@ export default {
   components: ['TextArea'],
   demo: {
     component: 'TextArea',
-    args: { label: 'Label', placeholder: 'Placeholder', helperText: 'Helper text', status: 'default', rows: 4, resizable: true, disabled: false },
+    args: { label: 'Label', placeholder: 'Placeholder', helperText: 'Helper text', status: 'default', rows: 4, resizable: true, border: true, disabled: false },
     controls: {
+      border: { kind: 'boolean' },
       label: { kind: 'text' },
       placeholder: { kind: 'text' },
       helperText: { kind: 'text' },
@@ -96,6 +97,15 @@ export default {
             <TextArea label="Invalid" status="danger" helperText="Required" data-testid="invalid" rows={2} />
           </div>
           <Controlled />
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: rest, filled, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <TextArea border={false} label="No border" placeholder="Placeholder" helperText="Helper text" />
+            <TextArea border={false} label="No border, filled" defaultValue="User input" />
+            <TextArea border={false} status="danger" label="No border, danger" defaultValue="User input" helperText="Too long" />
+            <TextArea border={false} label="No border, disabled" defaultValue="User input" disabled />
         </div>
       </div>
     </>

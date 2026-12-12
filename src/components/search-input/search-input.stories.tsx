@@ -37,8 +37,8 @@ export default {
   components: ['SearchInput'],
   demo: {
     component: 'SearchInput',
-    args: { placeholder: 'Search here', size: 'sm', clearable: true, disabled: false, defaultValue: '' },
-    controls: { placeholder: { kind: 'text' }, defaultValue: { kind: 'text' }, disabled: { kind: 'boolean' }, clearLabel: false },
+    args: { placeholder: 'Search here', size: 'sm', clearable: true, border: true, disabled: false, defaultValue: '' },
+    controls: { border: { kind: 'boolean' }, placeholder: { kind: 'text' }, defaultValue: { kind: 'text' }, disabled: { kind: 'boolean' }, clearLabel: false },
     // The key remounts the field when defaultValue changes in the controls.
     render: (args) => (
       <div style={column}>
@@ -77,6 +77,14 @@ export default {
             <SearchInput placeholder="Search here" clearable aria-label="Shrink to fit" data-testid="shrink-to-fit" />
           </div>
           <Controlled />
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: in a header or toolbar, the fill alone marks the field</span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <SearchInput border={false} placeholder="Search here" />
+            <SearchInput border={false} placeholder="Search here" defaultValue="Design tokens" clearable />
+            <SearchInput border={false} placeholder="Search here" disabled />
         </div>
       </div>
     </>

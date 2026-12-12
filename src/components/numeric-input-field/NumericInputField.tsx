@@ -21,6 +21,8 @@ export interface NumericInputFieldProps extends Omit<HTMLAttributes<HTMLDivEleme
   size?: NumericInputFieldSize;
   /** Every box's border and the helper text color. danger also sets `aria-invalid`. */
   status?: NumericInputFieldStatus;
+  /** Every box's resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks the boxes; keep a visible label. A status still draws its colored border. Defaults to true. */
+  border?: boolean;
   /** Number of boxes: 4 or 6. */
   length?: 4 | 6;
   /** Names the group of boxes. Leave it out and give the field an `aria-label`. */
@@ -67,6 +69,7 @@ const toBoxes = (value: string, length: number) => Array.from({ length }, (_, i)
 export function NumericInputField({
   size = 'sm',
   status = 'default',
+  border = true,
   length = 4,
   label,
   helperText,
@@ -163,6 +166,7 @@ export function NumericInputField({
       className={`bland-numeric-input-field${className ? ` ${className}` : ''}`}
       data-size={size}
       data-status={status}
+      data-border={border ? undefined : 'none'}
     >
       {hasLabel && (
         <span className="bland-numeric-input-field__label" id={labelId}>

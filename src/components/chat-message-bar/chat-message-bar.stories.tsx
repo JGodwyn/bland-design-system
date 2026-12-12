@@ -88,8 +88,9 @@ export default {
   components: ['ChatMessageBar'],
   demo: {
     component: 'ChatMessageBar',
-    args: { defaultValue: '', replying: true, recording: false, disabled: false },
+    args: { defaultValue: '', replying: true, recording: false, border: true, disabled: false },
     controls: {
+      border: { kind: 'boolean' },
       defaultValue: false,
       value: false,
       recordingTime: false,
@@ -173,6 +174,13 @@ export default {
           <Frame>
             <ChatMessageBar {...tools} reply={reply} onReplyClose={() => {}} />
           </Frame>
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: on its own panel, the fill alone marks the field</span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <ChatMessageBar {...tools} border={false} />
+            <ChatMessageBar {...tools} border={false} defaultValue="Hello" reply={reply} onReplyClose={() => {}} />
         </div>
       </div>
     </>

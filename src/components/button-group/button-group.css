@@ -17,6 +17,9 @@
  * - Other buttons sit space-3xs apart, so the surface shows through as the separator.
  * - No press scale inside a group (it would open slivers at the seams); a focused button rises above its
  *   neighbours so its ring is not covered.
+ * - A disabled button changes only its label and icon: a stroke button keeps its border, so the outline stays
+ *   one colour (Godwin 2026-12-12).
+ * - The separator is as long as the button's icon (icon/xs, sm, md, lg), centred, not the full height.
  */
 
 .bland-button-group {
@@ -95,6 +98,10 @@
   transform: none;
 }
 
+.bland-button-group > .bland-button[data-type="stroke"]:is(:disabled, [aria-disabled="true"]) {
+  --_border: var(--_e-border);
+}
+
 .bland-button-group > .bland-button:focus-visible {
   position: relative;
   z-index: 1;
@@ -102,16 +109,27 @@
 
 /* ---- Separator: a line for ghost buttons, which have no edge of their own ---- */
 
+/* As long as the icon of the button before it (Godwin 2026-12-12), skipping a Menu's panel after its trigger. */
 .bland-button-group__separator {
+  --_length: var(--icon-md);
+
   flex: none;
-  align-self: stretch;
+  align-self: center;
   inline-size: var(--stroke-sm);
+  block-size: var(--_length);
   margin-inline-start: var(--space-3xs);
   background-color: var(--border-bold);
 }
 
+.bland-button[data-size="xs"] + .bland-button-group__separator,
+.bland-button[data-size="xs"] + .bland-floating + .bland-button-group__separator { --_length: var(--icon-xs); }
+.bland-button[data-size="sm"] + .bland-button-group__separator,
+.bland-button[data-size="sm"] + .bland-floating + .bland-button-group__separator { --_length: var(--icon-sm); }
+.bland-button[data-size="lg"] + .bland-button-group__separator,
+.bland-button[data-size="lg"] + .bland-floating + .bland-button-group__separator { --_length: var(--icon-lg); }
+
 .bland-button-group[data-orientation="vertical"] > .bland-button-group__separator {
-  inline-size: auto;
+  inline-size: var(--_length);
   block-size: var(--stroke-sm);
   margin-inline-start: var(--space-none);
   margin-block-start: var(--space-3xs);

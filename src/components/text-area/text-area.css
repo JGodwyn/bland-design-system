@@ -147,6 +147,11 @@
   --_placeholder: var(--text-minimal);
 }
 
+/* border={false} (Godwin 2026-12-12): no resting or disabled border, the fill alone marks the field; a status keeps its colored border. */
+.bland-text-area[data-border="none"]:is([data-status="default"], :has(.bland-text-area__input:disabled)) {
+  --_border: transparent;
+}
+
 .bland-text-area:has(.bland-text-area__input:disabled) :is(.bland-text-area__field, .bland-text-area__resizer) {
   cursor: not-allowed;
 }

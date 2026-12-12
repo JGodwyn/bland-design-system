@@ -93,6 +93,8 @@ export interface ChatMessageBarProps extends Omit<HTMLAttributes<HTMLDivElement>
   onRecordCancel?: () => void;
   /** The send button while recording. */
   onRecordSend?: () => void;
+  /** The field's resting border. Turn it off (`border={false}`) where the bar sits on its own panel and the fill alone marks the field. Defaults to true. */
+  border?: boolean;
   /** Turns the whole bar off. */
   disabled?: boolean;
   /** The words read for the field and buttons. */
@@ -126,6 +128,7 @@ export function ChatMessageBar({
   onRecordCancel,
   onRecordSend,
   disabled = false,
+  border = true,
   labels,
   textareaProps,
   textareaRef,
@@ -181,6 +184,7 @@ export function ChatMessageBar({
       className={`bland-chat-message-bar${className ? ` ${className}` : ''}`}
       data-state={recording ? 'recording-audio' : filled ? 'filled' : 'rest'}
       data-disabled={disabled || undefined}
+      data-border={border ? undefined : 'none'}
     >
       <div className="bland-chat-message-bar__main">
         {reply && (

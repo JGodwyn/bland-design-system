@@ -1111,3 +1111,15 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 ## Release manifest baseline (2026-12-08)
 
 - Symptom (avoided): a release's shipped changes.json would be empty. Cause: `npm publish` runs prepack, which rebuilds after `releases/<version>.json` is already saved, so the build compares the release with itself. Rule: a saved record of the same version with the same content means "this is the release build": compare with the release before (`pickBaseline`).
+
+### Figma: an override equal to the rest value does not survive a nested variant swap (2026-12-12, Button Group)
+
+- Symptom: stroke buttons in Button Group were given their rest border as an override, so a designer's State=disabled would keep it; in an instance of the group the disabled button still turned `border-subtle`.
+- Cause: the override equals the main component's value, so Figma does not record it on the nested instance; the swap takes the disabled variant's stroke.
+- Rule: a nested instance cannot be made to keep a property across a variant swap from inside its parent component. Put the rule in the set description (or change the inner component) instead.
+
+### Port 5180 held by another project (2026-12-12)
+
+- Symptom: every Playwright story test timed out waiting for `frame-<theme>`; the page at localhost:5180 was titled "Masero".
+- Cause: another project's Vite server was on 5180, and `reuseExistingServer: true` reused it.
+- Rule: check `lsof -iTCP:5180 -sTCP:LISTEN` and the process's cwd before trusting a test timeout; don't kill another project's server: run Playwright with a config whose baseURL and webServer use a free port.

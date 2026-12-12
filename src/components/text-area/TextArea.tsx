@@ -20,6 +20,8 @@ export type TextAreaStatus = TextInputStatus;
 export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** The border and the helper text color. danger also sets `aria-invalid`. */
   status?: TextAreaStatus;
+  /** The resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks it; keep a visible label. A status still draws its colored border. Defaults to true. */
+  border?: boolean;
   /** A `<label>` tied to the text area. Leave it out and give it an `aria-label`. */
   label?: ReactNode;
   /** Under the field and read with it (`aria-describedby`). */
@@ -45,6 +47,7 @@ function assign<T>(ref: Ref<T> | undefined, el: T | null) {
  */
 export function TextArea({
   status = 'default',
+  border = true,
   label,
   helperText,
   rows = 4,
@@ -131,6 +134,7 @@ export function TextArea({
     <div
       className={`bland-text-area${className ? ` ${className}` : ''}`}
       data-status={status}
+      data-border={border ? undefined : 'none'}
       style={{ '--_rows': rows } as CSSProperties}
     >
       {label != null && label !== false && (

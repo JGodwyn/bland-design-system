@@ -55,6 +55,7 @@ function DateRangePickerInner({
   size = 'sm',
   calendarSize = 'md',
   status = 'default',
+  border = true,
   helperText,
   value,
   defaultValue,
@@ -159,6 +160,7 @@ function DateRangePickerInner({
         <FieldShell
           size={size}
           status={invalid}
+          border={border}
           label={startLabel}
           labelProps={{ id: startLabelId }}
           boxRef={mergeRefs<HTMLDivElement>(fieldRef, (el: HTMLDivElement | null) => setAnchor(el))}
@@ -171,6 +173,7 @@ function DateRangePickerInner({
         <FieldShell
           size={size}
           status={invalid}
+          border={border}
           label={endLabel}
           labelProps={{ id: endLabelId }}
           disabled={disabled}

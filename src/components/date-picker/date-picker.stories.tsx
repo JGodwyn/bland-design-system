@@ -43,8 +43,9 @@ export default {
   components: ['DatePicker'],
   demo: {
     component: 'DatePicker',
-    args: { size: 'sm', calendarSize: 'md', status: 'default', label: 'Label', helperText: '', locale: 'en-GB', confirm: false, disabled: false, readOnly: false },
+    args: { size: 'sm', calendarSize: 'md', status: 'default', label: 'Label', helperText: '', locale: 'en-GB', confirm: false, border: true, disabled: false, readOnly: false },
     controls: {
+      border: { kind: 'boolean' },
       label: { kind: 'text' },
       helperText: { kind: 'text' },
       locale: { kind: 'select', options: ['en-GB', 'en-US', 'nl-NL', 'de-DE', 'ja-JP'] },
@@ -101,6 +102,15 @@ export default {
             <DatePicker locale="nl-NL" label="nl-NL: dd-mm-jjjj" defaultValue="2024-11-09" />
             <Controlled />
           </div>
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: rest, filled, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <DatePicker border={false} locale="en-GB" label="No border" />
+            <DatePicker border={false} locale="en-GB" label="No border, filled" defaultValue="2024-11-20" />
+            <DatePicker border={false} locale="en-GB" status="danger" label="No border, danger" defaultValue="2024-11-20" helperText="Pick a weekday" />
+            <DatePicker border={false} locale="en-GB" label="No border, disabled" defaultValue="2024-11-20" disabled />
         </div>
       </div>
     </>

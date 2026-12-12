@@ -44,6 +44,7 @@
 
 .bland-badge[data-size="md"] {
   --_size: var(--badge-md);
+  --bland-icon-size: var(--icon-sm);
 
   gap: var(--space-xs);
   font: var(--type-body-md);

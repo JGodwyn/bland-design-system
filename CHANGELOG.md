@@ -4,6 +4,9 @@ Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor vers
 
 ## Unreleased
 
+- **Badge md: bigger icons.** Icons in `size="md"` Badges, icon-only ones included, are 16px (`--icon-sm`), up from 12px; the badge stays 20px tall. Nothing to change in a project.
+- **Fields without a border: `border={false}`.** TextInput, SearchInput, TextArea, NumericInputField, Dropdown, DatePicker, DateRangePicker, TimePicker and ChatMessageBar take a `border` prop (default `true`). Off, the field loses its resting and disabled border and its fill alone marks it, for a search in a header or toolbar or a field in a table cell. A `status` still draws its colored border, and the focus ring is unchanged. Keep a visible label. Nothing to change in a project.
+- **Button Group: a shorter separator and whole outlines when disabled.** `ButtonGroupSeparator` is now as long as the buttons' icon (12, 16, 20, 24px for xs, sm, md, lg) and centred on them, instead of the full button height. A disabled stroke button inside a group keeps its border, so the outline stays one colour; only its label and icon dim. A disabled stroke Button on its own is unchanged. Nothing to change in a project.
 - **New: `bland-ui/manifest.json` and `bland-ui/changes.json`.** The manifest lists everything a project can use from this version (every CSS token with its light and dark value and description, every export, each component's props, Bland's icons), each with a fingerprint. The change report says what was added, removed or changed since the release before, with a `breaking` list of anything a project may have to change for. For tools that track Bland across versions (CI, docs, plugins). Nothing to change in a project.
 
 ## 0.5.0 (2026-12-03)

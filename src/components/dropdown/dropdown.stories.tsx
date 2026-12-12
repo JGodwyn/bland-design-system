@@ -77,11 +77,12 @@ export default {
       size: 'sm',
       status: 'default',
       menuSize: 'md',
-      disabled: false,
+      border: true, disabled: false,
       icon: 'none',
       leading: '',
     },
     controls: {
+      border: { kind: 'boolean' },
       type: { kind: 'select', options: types },
       label: { kind: 'text' },
       helperText: { kind: 'text' },
@@ -189,6 +190,16 @@ export default {
       <div className="pg-stack">
         <span className="pg-label">Try it</span>
         <Controlled />
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: basic, filterable, multi-select, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <Dropdown border={false} label="No border" items={fruits} />
+            <Dropdown border={false} type="filterable" label="No border, filterable" items={fruits} />
+            <Dropdown border={false} type="multi-select" label="No border, multi-select" items={fruits} defaultValue={['apple', 'banana']} />
+            <Dropdown border={false} status="danger" label="No border, danger" items={fruits} helperText="Pick a fruit" />
+            <Dropdown border={false} label="No border, disabled" items={fruits} disabled />
+        </div>
       </div>
     </>
   ),

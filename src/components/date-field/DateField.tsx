@@ -24,6 +24,8 @@ const statusIcons = {
 export interface FieldShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   size: DateFieldSize;
   status: DateFieldStatus;
+  /** The resting border; false hides it unless a status shows. */
+  border?: boolean;
   label?: ReactNode;
   helperText?: ReactNode;
   labelProps?: HTMLAttributes<HTMLElement>;
@@ -47,6 +49,7 @@ export interface FieldShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
 export function FieldShell({
   size,
   status,
+  border = true,
   label,
   helperText,
   labelProps,
@@ -81,6 +84,7 @@ export function FieldShell({
       className={`bland-text-input bland-date-field${className ? ` ${className}` : ''}`}
       data-size={size}
       data-status={status}
+      data-border={border ? undefined : 'none'}
       data-filled={filled || undefined}
       data-disabled={disabled || undefined}
     >

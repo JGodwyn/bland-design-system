@@ -49,7 +49,7 @@ export default {
       helperText: 'Helper text',
       size: 'sm',
       status: 'default',
-      disabled: false,
+      border: true, disabled: false,
       iconStart: 'none',
       iconEnd: 'none',
       altText: '',
@@ -57,6 +57,7 @@ export default {
       trailing: '',
     },
     controls: {
+      border: { kind: 'boolean' },
       label: { kind: 'text' },
       placeholder: { kind: 'text' },
       helperText: { kind: 'text' },
@@ -155,6 +156,17 @@ export default {
             defaultValue="A value much longer than the field is wide"
             helperText="Helper text wraps under the field when it is longer than the field"
           />
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: rest, filled, each <code>status</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <TextInput border={false} label="No border" placeholder="Placeholder" helperText="Helper text" />
+            <TextInput border={false} label="No border, filled" defaultValue="User input" />
+            {statuses.filter((s) => s !== 'default').map((status) => (
+              <TextInput key={status} border={false} status={status} label={`No border, ${status}`} defaultValue="User input" helperText={helper[status]} />
+            ))}
+            <TextInput border={false} label="No border, disabled" defaultValue="User input" disabled />
         </div>
       </div>
     </>

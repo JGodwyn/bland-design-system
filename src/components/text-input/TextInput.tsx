@@ -21,6 +21,8 @@ export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   size?: TextInputSize;
   /** The border, the helper text color and a status icon. danger also sets `aria-invalid`. */
   status?: TextInputStatus;
+  /** The resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks it; keep a visible label. A status still draws its colored border. Defaults to true. */
+  border?: boolean;
   /** A `<label>` tied to the input. Leave it out and give the input an `aria-label`. */
   label?: ReactNode;
   /** Under the field and read with the input (`aria-describedby`). Put the error message here for danger. */
@@ -59,6 +61,7 @@ function assign<T>(ref: Ref<T> | undefined, el: T | null) {
 export function InputField({
   size = 'sm',
   status = 'default',
+  border = true,
   label,
   helperText,
   iconStart,
@@ -113,6 +116,7 @@ export function InputField({
       className={`bland-text-input${className ? ` ${className}` : ''}`}
       data-size={size}
       data-status={status}
+      data-border={border ? undefined : 'none'}
       data-filled={filled || undefined}
     >
       {label != null && label !== false && (

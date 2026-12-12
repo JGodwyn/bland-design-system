@@ -1,4 +1,5 @@
-// Behaviour of Button Group: corners, shared stroke edges, the gap between filled buttons, size, the split button's Menu.
+// Behaviour of Button Group: corners, shared stroke edges, the gap between filled buttons, size, the split button's Menu,
+// separator length and disabled borders.
 import { expect, test, type Locator } from '@playwright/test';
 import { openStory } from './stories';
 
@@ -55,4 +56,27 @@ test('the split button opens its Menu', async ({ page }) => {
   const trigger = page.getByRole('group', { name: 'Send (stroke)' }).getByRole('button', { name: 'More send options (stroke)' });
   await trigger.click();
   await expect(page.getByRole('menuitem', { name: 'Schedule send' })).toBeVisible();
+});
+
+test('a separator is as long as the button icon and centred on the buttons', async ({ page }) => {
+  const lengths = { xs: 12, sm: 16, md: 20, lg: 24 };
+  for (const [size, length] of Object.entries(lengths)) {
+    const group = page.getByRole('group', { name: `Message actions (ghost, ${size})` });
+    const separator = group.locator('.bland-button-group__separator').first();
+    const [line, button] = [(await separator.boundingBox())!, (await group.locator('.bland-button').first().boundingBox())!];
+    expect(line.height).toBe(length);
+    expect(line.width).toBe(1);
+    expect(line.y + line.height / 2).toBe(button.y + button.height / 2);
+  }
+  const vertical = (await page.getByRole('group', { name: 'Sort (vertical, ghost)' }).locator('.bland-button-group__separator').first().boundingBox())!;
+  expect([vertical.width, vertical.height]).toEqual([16, 1]);
+});
+
+test('a disabled stroke button keeps its border; only its label dims', async ({ page }) => {
+  const buttons = page.getByRole('group', { name: 'Message actions (disabled stroke)' }).locator('.bland-button');
+  const color = (i: number) => buttons.nth(i).evaluate((el) => getComputedStyle(el).boxShadow.match(/rgba?\([^)]*\)|oklch\([^)]*\)|color\([^)]*\)/)?.[0]);
+  expect(await color(0)).toBe(await color(1)); // disabled first button, enabled second
+  expect(await color(2)).toBe(await color(3));
+  const label = (i: number) => buttons.nth(i).evaluate((el) => getComputedStyle(el).color);
+  expect(await label(0)).not.toBe(await label(1));
 });

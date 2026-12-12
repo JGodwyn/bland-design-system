@@ -37,8 +37,9 @@ export default {
   components: ['DateRangePicker'],
   demo: {
     component: 'DateRangePicker',
-    args: { size: 'sm', calendarSize: 'md', status: 'default', startLabel: 'Start date', endLabel: 'End date', helperText: '', locale: 'en-GB', confirm: false, disabled: false },
+    args: { size: 'sm', calendarSize: 'md', status: 'default', startLabel: 'Start date', endLabel: 'End date', helperText: '', locale: 'en-GB', confirm: false, border: true, disabled: false },
     controls: {
+      border: { kind: 'boolean' },
       startLabel: { kind: 'text' },
       endLabel: { kind: 'text' },
       helperText: { kind: 'text' },
@@ -89,6 +90,12 @@ export default {
           <DateRangePicker locale="en-GB" aria-label="Reversed" helperText="The end comes before the start" defaultValue={{ start: '2024-11-20', end: '2024-11-09' }} />
           <DateRangePicker locale="en-GB" aria-label="Disabled" disabled helperText="Bookings are closed" defaultValue={stay} />
           <Controlled />
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: both fields lose their border</span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <DateRangePicker border={false} locale="en-GB" aria-label="No border" defaultValue={stay} />
         </div>
       </div>
     </>

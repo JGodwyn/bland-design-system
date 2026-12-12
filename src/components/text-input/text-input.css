@@ -2,7 +2,7 @@
  * Text Input (Figma: Text-input page, set "Text Input", add-ons "_leading-input" and "_trailing-input").
  * Search Input reuses this field.
  *
- *   <div class="bland-text-input" data-size="sm" data-status="default" data-filled>
+ *   <div class="bland-text-input" data-size="sm" data-status="default" [data-border="none"] data-filled>
  *     <label class="bland-text-input__label">Label</label>
  *     <div class="bland-text-input__field bland-focus-ring bland-smooth">        Figma field / inner-border
  *       <span class="bland-text-input__addon" data-side="start">…<span class="bland-text-input__divider"></span></span>
@@ -204,6 +204,11 @@
 
 .bland-text-input:is([data-disabled], :has(.bland-text-input__input:disabled)) .bland-text-input__field {
   cursor: not-allowed;
+}
+
+/* border={false} (Godwin 2026-12-12): no resting or disabled border, the fill alone marks the field; a status keeps its colored border. */
+.bland-text-input[data-border="none"]:is([data-status="default"], [data-disabled], :has(.bland-text-input__input:disabled)) {
+  --_border: transparent;
 }
 
 .bland-text-input__input:disabled {

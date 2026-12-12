@@ -38,8 +38,9 @@ export default {
   components: ['NumericInputField'],
   demo: {
     component: 'NumericInputField',
-    args: { label: 'Verification code', helperText: helper.default, size: 'sm', status: 'default', length: 4, disabled: false, defaultValue: '' },
+    args: { label: 'Verification code', helperText: helper.default, size: 'sm', status: 'default', length: 4, border: true, disabled: false, defaultValue: '' },
     controls: {
+      border: { kind: 'boolean' },
       label: { kind: 'text' },
       helperText: { kind: 'text' },
       placeholder: { kind: 'text' },
@@ -90,6 +91,15 @@ export default {
         <div className="pg-row" style={{ alignItems: 'flex-start' }}>
           <NumericInputField label="Uncontrolled" helperText="Check your messages" data-testid="uncontrolled" name="otp" />
           <Controlled />
+        </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label"><code>border={'{false}'}</code>: rest, partly filled, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
+        <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
+            <NumericInputField border={false} label="No border" placeholder="0" />
+            <NumericInputField border={false} aria-label="No border, partly filled" defaultValue="27" />
+            <NumericInputField border={false} status="danger" label="No border, danger" defaultValue="2741" helperText="That code is wrong" />
+            <NumericInputField border={false} aria-label="No border, disabled" defaultValue="27" disabled />
         </div>
       </div>
     </>

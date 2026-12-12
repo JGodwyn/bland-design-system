@@ -15,6 +15,8 @@ export interface TimePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'd
   size?: TimePickerSize;
   /** Sets the border, helper text color and status icon. A time out of bounds turns the field to danger on its own. */
   status?: TimePickerStatus;
+  /** The resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks it; keep a visible label. A status still draws its colored border. Defaults to true. */
+  border?: boolean;
   /** The field's label. Leave it out and give an `aria-label`. */
   label?: ReactNode;
   /** Under the field and read with it. */

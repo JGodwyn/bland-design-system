@@ -123,6 +123,11 @@
   --_label: var(--text-subtle);
 }
 
+/* border={false} (Godwin 2026-12-12): no resting or disabled border, the fill alone marks each box; a status keeps its colored border. */
+.bland-numeric-input-field[data-border="none"]:is([data-status="default"], :has(.bland-numeric-input-field__box:disabled)) {
+  --_border: transparent;
+}
+
 .bland-numeric-input-field__box:disabled {
   color: var(--text-minimal);
   cursor: not-allowed;

@@ -262,3 +262,8 @@
     transform: none;
   }
 }
+
+/* border={false} (Godwin 2026-12-12): no resting or disabled border on the field, its fill alone marks it. */
+.bland-chat-message-bar[data-border="none"] .bland-chat-message-bar__field {
+  box-shadow: none;
+}
