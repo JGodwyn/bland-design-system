@@ -31,8 +31,29 @@ export default {
   usage: [
     'Pass `items` with an `href` each; `renderLink` renders your router\'s links.',
     'Set `indicator` on an item for new activity.',
-    'On larger screens, use Sidebar.',
   ],
+  whenToUse: [
+    'A mobile app has two to five main places.',
+    'People move between them all the time with one thumb.',
+  ],
+  whenNotToUse: [
+    'On a larger screen, use Sidebar.',
+    'For the sections of one page, use SectionTabs.',
+    'For an action, use Button.',
+  ],
+  variants: {
+    props: { hideLabel: [false, true] },
+    render: ({ hideLabel }) => (
+      <>
+        <div style={{ width: 384, maxWidth: '100%' }} {...prevent}>
+          <TabBar aria-label="Three places" items={all.slice(0, 3).map((i) => ({ ...i, hideLabel }))} />
+        </div>
+        <div style={{ width: 384, maxWidth: '100%' }} {...prevent}>
+          <TabBar aria-label="Five places" defaultCurrent="inbox" items={all.map((i) => ({ ...i, hideLabel }))} />
+        </div>
+      </>
+    ),
+  },
   components: ['TabBar'],
   demo: {
     component: 'TabBar',

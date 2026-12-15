@@ -1,5 +1,8 @@
 // The docs site: every page opens without errors, the theme switch works, demo controls drive the demo,
 // the code view shows a whole file, and the search finds pages.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { pickOption, storyIds } from './stories';
 
@@ -12,7 +15,7 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-for (const path of ['', 'brand', ...stylePages.map((p) => `styles/${p}`), ...storyIds.map((id) => `components/${id}`)]) {
+for (const path of ['', 'installation', 'brand', 'changelog', ...stylePages.map((p) => `styles/${p}`), ...storyIds.map((id) => `components/${id}`)]) {
   test(`docs page /${path} opens without errors`, async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(`/#/${path}`);
@@ -26,14 +29,12 @@ test('the theme switch follows the system until one is picked, then remembers it
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/#/styles/colors');
   const html = page.locator('html');
-  const theme = page.getByRole('radiogroup', { name: 'Theme' });
   await expect(html).not.toHaveAttribute('data-theme');
-  await expect(theme.getByRole('radio', { name: 'Dark' })).toBeChecked();
-  await theme.getByRole('radio', { name: 'Light' }).check({ force: true }); // the radio is visually hidden under its label
+  await page.getByRole('button', { name: 'Switch to light' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect(theme.getByRole('radio', { name: 'Light' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Switch to dark' })).toBeVisible();
 });
 
 test('demo controls change the component and the code snippet', async ({ page }) => {
@@ -43,7 +44,7 @@ test('demo controls change the component and the code snippet', async ({ page })
   await pickOption(page, 'emotion', 'danger');
   await expect(demo).toHaveAttribute('data-emotion', 'danger');
   await expect(page.locator('.docs-example-code')).toContainText('emotion="danger"');
-  await page.getByLabel('label', { exact: true }).fill('Delete file');
+  await page.locator('#ctl-children').fill('Delete file');
   await expect(demo).toContainText('Delete file');
 });
 
@@ -61,14 +62,14 @@ test('search opens with the shortcut, finds pages and other mentions, and goes t
   const dialog = page.getByRole('dialog', { name: 'Search Bland' });
   await expect(dialog).toBeVisible();
   const field = dialog.getByRole('combobox', { name: 'Search Bland' });
-  // It opens resting on the first result, Brand theme; the arrows move the highlight, focus stays in the field.
+  // It opens resting on the first result, Theming; the arrows move the highlight, focus stays in the field.
   await expect(field).toBeFocused();
-  await expect(dialog.getByRole('option', { selected: true })).toHaveText('Brand theme');
+  await expect(dialog.getByRole('option', { selected: true })).toHaveText('Theming');
   await field.press('ArrowDown');
   await expect(dialog.getByRole('option', { selected: true })).toHaveText('Colors');
   await expect(field).toBeFocused();
   await field.fill('brand');
-  await expect(dialog.getByRole('option', { name: 'Brand theme', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('option', { name: /^Theming/ })).toBeVisible(); // found by its description
   await field.fill('numeric');
   await expect(dialog.getByRole('option', { name: 'Numeric Input Field', exact: true })).toBeVisible();
   await field.fill('surface-100');
@@ -81,12 +82,30 @@ test('search opens with the shortcut, finds pages and other mentions, and goes t
   await expect(dialog).toBeHidden();
 });
 
-test('the previous and next buttons walk the sidebar order', async ({ page }) => {
+test('the previous and next links at the foot walk the sidebar order', async ({ page }) => {
   await page.goto('/#/components/alert');
-  await page.getByRole('button', { name: 'Next: Avatar' }).click();
+  await page.getByRole('link', { name: 'Next Avatar', exact: true }).click();
   await expect(page.locator('.docs-page-header h1')).toHaveText('Avatar');
-  await page.getByRole('button', { name: 'Previous: Alert' }).click();
+  await page.getByRole('link', { name: 'Previous Alert', exact: true }).click();
   await expect(page.locator('.docs-page-header h1')).toHaveText('Alert');
+
+  // Joined: one shared edge.
+  const [prev, next] = [(await page.locator('.docs-pager-link').first().boundingBox())!, (await page.locator('.docs-pager-link').last().boundingBox())!];
+  expect(next.x).toBe(prev.x + prev.width - 1);
+  expect(next.y).toBe(prev.y);
+  await page.goto('/#/');
+  await expect(page.locator('.docs-pager-link')).toHaveText(['Previous This is the first page', 'Next Installation']);
+  await expect(page.getByRole('link', { name: 'Previous This is the first page' })).toBeDisabled();
+  await page.goto(`/#/components/${storyIds.at(-1)}`);
+  await expect(page.locator('.docs-pager-link').last()).toHaveText('Next This is the last page');
+
+  // A page too short to fill the window has them at its bottom, with nothing to scroll.
+  await page.setViewportSize({ width: 1440, height: 5000 });
+  await page.goto('/#/styles/stroke');
+  await expect(page.locator('.docs-page-header h1')).toHaveText('Stroke');
+  const foot = (await page.locator('.docs-pager').boundingBox())!;
+  expect(foot.y + foot.height).toBe(5000 - 64);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(5000);
 });
 
 test('the toolbar stays at the top, and the contents rail scrolls a section to just under it', async ({ page }) => {
@@ -95,8 +114,247 @@ test('the toolbar stays at the top, and the contents rail scrolls a section to j
   const toolbar = page.locator('.docs-toolbar');
   await page.getByRole('navigation', { name: 'On this page' }).getByRole('button', { name: 'Button props', exact: true }).click();
   await expect(toolbar).toHaveAttribute('data-stuck');
-  await expect.poll(async () => Math.round((await page.locator('#props-Button').boundingBox())!.y)).toBe(80);
-  expect((await toolbar.boundingBox())!.y).toBe(0);
+  await expect.poll(async () => Math.round((await page.locator('#props-Button').boundingBox())!.y)).toBe(112);
+  expect((await toolbar.boundingBox())!.y).toBe(16); // inside the page's frame
+});
+
+test('the page sits in a frame with the sidebar color around it, which stays put while the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/components/button');
+  const frame = () =>
+    page.locator('.docs').evaluate((el) => {
+      const s = getComputedStyle(el, '::after');
+      return { position: s.position, top: s.top, right: s.right, bottom: s.bottom, left: s.left, surround: s.boxShadow.includes(getComputedStyle(document.querySelector('.docs-sidebar')!).backgroundColor) };
+    });
+  expect(await frame()).toEqual({ position: 'fixed', top: '16px', right: '16px', bottom: '16px', left: '256px', surround: true });
+  // It never takes a press, and the sidebar is above it.
+  await page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'Introduction' }).click();
+  await expect(page.locator('.docs-page-header h1')).toHaveText('Bland design system');
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect(await page.locator('.docs').evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none');
+});
+
+test('the Introduction counts and links every foundation and component', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.docs-stat').last()).toHaveText(`${storyIds.length}Components`);
+  await expect(page.locator('#components .docs-tile')).toHaveCount(storyIds.length);
+  await page.locator('#foundations').getByRole('link', { name: 'Colors' }).click();
+  await expect(page.locator('.docs-page-header h1')).toHaveText('Colors');
+});
+
+test('the Installation page opens from the sidebar, between Introduction and Theming', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Docs' });
+  expect((await nav.getByRole('link').allTextContents()).slice(0, 3)).toEqual(['Introduction', 'Installation', 'Theming']);
+  await nav.getByRole('link', { name: 'Installation' }).click();
+  await expect(page).toHaveURL(/#\/installation$/);
+  await expect(page.locator('.docs-page-header h1')).toHaveText('Installation');
+  await expect(page.getByRole('link', { name: 'Previous Introduction', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Next Theming', exact: true })).toBeVisible();
+});
+
+test('one package manager and one framework pick change the whole Installation page', async ({ page }) => {
+  await page.goto('/#/installation');
+  const install = page.locator('#install-the-package');
+  const brand = page.locator('#add-your-brand');
+  await expect(install).toContainText('npm install bland-ui');
+  await install.getByRole('tab', { name: 'pnpm' }).click();
+  await expect(install).toContainText('pnpm add bland-ui');
+  await expect(brand).toContainText('pnpm exec bland-ui brand "#7c3aed" --fix --out src/brand.css');
+  await expect(page.locator('#set-up-your-ai-agent')).toContainText('pnpm dlx skills sync -y');
+  await brand.getByRole('tab', { name: 'Bun' }).click(); // from any command, not just the first
+  await expect(install).toContainText('bun add bland-ui');
+
+  const styles = page.locator('#load-the-styles');
+  // Both versions of a file are as tall, so what is below stays put when the framework changes.
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  await styles.getByRole('tab', { name: 'app/layout.tsx' }).click();
+  await expect(styles).toContainText('RootLayout');
+  await expect(page.locator('#use-a-component pre')).toContainText('function Page()');
+  await expect(brand).toContainText('--out app/brand.css');
+  expect(await height()).toBe(before);
+});
+
+test('Copy for AI agent copies the whole Installation page as Markdown', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/installation');
+  await page.getByRole('button', { name: 'Copy for AI agent' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeAttached();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^# Install Bland in a project\n/);
+  // Every section, every package manager and both frameworks, whatever the page shows.
+  for (const title of await page.locator('.docs-section > h2').allTextContents()) expect(text).toContain(`\n## ${title}\n`);
+  for (const line of ['npm install bland-ui', 'pnpm add bland-ui', 'yarn add bland-ui', 'bun add bland-ui', '`src/main.tsx`:', '`app/layout.tsx`:', 'function Page()']) expect(text).toContain(line);
+  expect(text).not.toContain('FOLDER');
+  expect(text).not.toContain('](#');
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the Installation page has no axe violations (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/#/installation');
+    await expect(page.locator('.docs-page-header h1')).toHaveText('Installation');
+    expect((await new AxeBuilder({ page }).include('.docs-content').analyze()).violations).toEqual([]);
+  });
+}
+
+/** Every released version in CHANGELOG.md with its date, newest first: what the Changelog page has to show. */
+const releases = [...readFileSync(resolve(import.meta.dirname, '../CHANGELOG.md'), 'utf8').matchAll(/^## (\S+) \((\d{4}-\d{2}-\d{2})\)/gm)].map((m) => ({ version: m[1]!, date: m[2]! }));
+const releaseDates = [...new Set(releases.map((r) => r.date))];
+const versionsOn = (date: string) => releases.filter((r) => r.date === date).map((r) => `${r.version} (${r.date})`);
+/** The releases the cards on the page belong to, each once. */
+const shownVersions = async (page: Page) => [...new Set(await page.locator('.docs-log-card-head > span').allTextContents())];
+
+test('the Changelog opens from the sidebar, after Theming, on the latest release', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Docs' });
+  expect((await nav.getByRole('link').allTextContents()).slice(2, 4)).toEqual(['Theming', 'Changelog']);
+  await nav.getByRole('link', { name: 'Changelog' }).click();
+  await expect(page).toHaveURL(/#\/changelog$/);
+  await expect(page.locator('.docs-page-header h1')).toHaveText('Changelog');
+  await expect(page.getByRole('link', { name: 'Previous Theming', exact: true })).toBeVisible();
+  await expect(page.locator('.docs-log .bland-banner')).toContainText('Bland follows semantic versioning');
+  await expect(page.locator('.docs-log-date[aria-current="page"] time')).toHaveAttribute('datetime', releaseDates[0]!);
+  expect(await shownVersions(page)).toEqual(versionsOn(releaseDates[0]!));
+  // No Markdown marks are left in the text, and Unreleased stays off the page.
+  expect(await page.locator('.docs-log').innerText()).not.toMatch(/\*\*|`|Unreleased/);
+});
+
+test('every released version in CHANGELOG.md is on its date', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/changelog');
+  const seen: string[] = [];
+  for (const year of [...new Set(releaseDates.map((d) => d.slice(0, 4)))]) {
+    if (!releaseDates[0]!.startsWith(year)) await page.getByRole('button', { name: `Previous year: ${year}` }).click();
+    for (const date of releaseDates.filter((d) => d.startsWith(year))) {
+      const link = page.locator('.docs-log-date', { has: page.locator(`time[datetime="${date}"]`) });
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(page).toHaveURL(new RegExp(`#/changelog/${date}$`));
+      const versions = await shownVersions(page);
+      expect(versions).toEqual(versionsOn(date));
+      // The line that closes a release needing no edits is not an entry.
+      await expect(page.locator('.docs-log-card-box').getByText(/^Nothing (else )?to change in a project\.$/)).toHaveCount(0);
+      seen.push(...versions);
+    }
+  }
+  expect(seen).toEqual(releases.map((r) => `${r.version} (${r.date})`));
+});
+
+test('the Changelog dates work from the keyboard and the address, and stay in view while the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('/#/changelog/2026-11-21');
+  expect(await shownVersions(page)).toEqual(versionsOn('2026-11-21'));
+  const dates = page.getByRole('navigation', { name: 'Release dates' });
+  const top = (await dates.boundingBox())!.y;
+  await page.mouse.move(900, 400);
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800);
+  expect((await dates.boundingBox())!.y).toBeCloseTo(top, 0);
+  // Another date starts at the top, with focus still on it.
+  const link = dates.getByRole('link', { name: '20th Nov' });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await expect(link).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await shownVersions(page)).toEqual(versionsOn('2026-11-20'));
+});
+
+test('picking a Changelog date with the pointer moves the tint and resizes both dates; the keyboard and reduced motion change at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/changelog');
+  const link = (name: string) => page.locator('.docs-log-date', { hasText: name });
+  // The animations the pick starts, by what they move. Slowed down, so they are still there to read.
+  await page.evaluate(() => document.documentElement.style.setProperty('--duration-lg', '5000ms'));
+  const moves = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => !(a instanceof CSSTransition) && (a.effect as KeyframeEffect).target?.closest('.docs-log-list'))
+        .map((a) => {
+          const effect = a.effect as KeyframeEffect;
+          return { what: (effect.target as HTMLElement).dataset.move!, scale: parseFloat(String(effect.getKeyframes()[0]!.scale)) };
+        }),
+    );
+  await link('21st Nov').click();
+  await expect(link('21st Nov')).toHaveAttribute('aria-current', 'page');
+  const running = Object.fromEntries((await moves()).map((m) => [m.what, m.scale]));
+  expect(running.tint).toBeDefined();
+  expect(running['2026-11-21']).toBeLessThan(1); // grows into its size
+  expect(running['2026-12-12']).toBeGreaterThan(1); // shrinks into its size
+  expect(running['2026-11-25']).toBe(1); // only shifts
+  await link('20th Nov').press('Enter');
+  await expect(link('20th Nov')).toHaveAttribute('aria-current', 'page');
+  expect(await moves()).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await link('12th Dec').click();
+  await expect(link('12th Dec')).toHaveAttribute('aria-current', 'page');
+  expect(await moves()).toEqual([]);
+});
+
+test('the Changelog note closes, hands focus on, and stays closed on the next visit', async ({ page }) => {
+  await page.goto('/#/changelog');
+  const note = page.locator('.docs-log .bland-banner');
+  await expect(note).toHaveAttribute('data-colored', 'true');
+  await note.getByRole('button', { name: 'Dismiss' }).press('Enter');
+  await expect(note).toHaveCount(0);
+  await expect(page.locator('.docs-log-date[aria-current]')).toBeFocused();
+  await page.reload();
+  await expect(page.locator('.docs-log-card').first()).toBeVisible();
+  await expect(note).toHaveCount(0);
+});
+
+test('on a short screen the Changelog dates scroll to the picked one', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 420 });
+  await page.goto('/#/changelog/2026-10-30');
+  await expect(page.locator('.docs-log-date[aria-current]')).toBeInViewport({ ratio: 0.9 }); // a whole pixel of scroll can cut a part of one
+});
+
+test('with releases in two years the Changelog switches between them, and shows nested text', async ({ page }) => {
+  // CHANGELOG.md has one year so far, so the page gets a made-up file.
+  const file = '# Changelog\n\nIntro.\n\n## Unreleased\n\n- **Secret.** Soon.\n\n## 0.7.0 (2027-01-02)\n\n- **New.** Text\n  goes on.\n  - nested `one`\n- Plain entry.\n\n## 0.6.0 (2026-12-31)\n\n- **Old thing.** Text.\n';
+  await page.route(/CHANGELOG\.md\?.*raw/, (route) => route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(file)}` }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/changelog');
+  await expect(page.locator('.docs-log-date')).toHaveText(['2nd Jan']);
+  await expect(page.locator('.docs-log-card h2')).toHaveText(['New', 'Note']);
+  await expect(page.locator('.docs-log-card').first()).toContainText('Text goes on.');
+  await expect(page.locator('.docs-log-card li')).toHaveText(['nested one']);
+  await expect(page.getByRole('button', { name: 'Next year' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous year: 2026' }).click();
+  await expect(page.locator('.docs-log-date')).toHaveText(['31st Dec']);
+  await expect(page.locator('.docs-log-card h2')).toHaveText(['Old thing']);
+  await expect(page.getByRole('button', { name: 'Previous year' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next year: 2027' }).click();
+  await expect(page.locator('.docs-log-date')).toHaveText(['2nd Jan']);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the Changelog has no axe violations (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#/changelog/2026-11-21');
+      await expect(page.locator('.docs-page-header h1')).toHaveText('Changelog');
+      expect((await new AxeBuilder({ page }).include('.docs-content').analyze()).violations).toEqual([]);
+    }
+  });
+}
+
+test('a two-option row turns its icon once per press, and keeps it still from the keyboard', async ({ page }) => {
+  await page.goto('/#/components/link');
+  const row = page.locator('#ctl-underline');
+  const icon = row.locator('.docs-row-swap');
+  await row.click();
+  await expect(row).toContainText('hover');
+  await expect(icon).toHaveCSS('rotate', '360deg');
+  await row.press('Enter');
+  await expect(row).toContainText('always');
+  await expect(icon).toHaveCSS('rotate', '360deg');
 });
 
 test('every component page shows a props table with rows', async ({ page }) => {
@@ -111,7 +369,7 @@ test('the playground previews focus and zooms with its buttons and the +, - and 
   const demo = page.locator('.docs-demo-stage .bland-button');
   const outline = () => demo.evaluate((e) => getComputedStyle(e).outlineStyle);
   expect(await outline()).toBe('none');
-  await page.getByLabel('focused').check();
+  await page.locator('#ctl-focused').check();
   expect(await outline()).toBe('solid');
 
   const level = page.locator('.docs-zoom-level');
@@ -169,11 +427,108 @@ test('focused is offered only for components that take keyboard focus', async ({
   // A Chip only takes focus through its remove button.
   await page.goto('/#/components/chip');
   await expect(focused).toHaveCount(0);
-  await page.getByLabel('onRemove').check();
+  await page.locator('#ctl-onRemove').check();
   await expect(focused).toBeVisible();
   await focused.check();
-  await page.getByLabel('onRemove').uncheck();
+  await page.locator('#ctl-onRemove').uncheck();
   await expect(focused).toHaveCount(0);
+});
+
+test('the panel changes the demo, one option list opens at a time, Reset undoes it', async ({ page }) => {
+  await page.goto('/#/components/notification');
+  const demo = page.locator('.docs-demo-stage .bland-notification');
+  const status = page.locator('#ctl-status');
+  await status.click();
+  await expect(status).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#ctl-position').click();
+  await expect(status).toHaveAttribute('aria-expanded', 'false');
+  await status.click();
+  await page.getByRole('button', { name: 'danger', exact: true }).click();
+  await expect(demo).toHaveAttribute('data-status', 'danger');
+  await expect(status).toBeFocused();
+  await expect(page.locator('.docs-example-code code')).toContainText("status: 'danger'");
+
+  // Keyboard: Enter opens, Escape closes and keeps focus on the row.
+  await page.keyboard.press('Enter');
+  await expect(status).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(status).toHaveAttribute('aria-expanded', 'false');
+  await expect(status).toBeFocused();
+
+  await page.getByRole('button', { name: 'Reset props' }).click();
+  await expect(demo).toHaveAttribute('data-status', 'info');
+});
+
+test('prop names in the props tables are whole, on one line', async ({ page }) => {
+  for (const id of ['chip', 'calendar', 'modal', 'sidebar', 'table', 'dropdown']) {
+    await page.goto(`/#/components/${id}`);
+    const bad = await page.locator('.docs-prop-name code').evaluateAll((els) =>
+      els
+        .filter((el) => {
+          const name = el.getBoundingClientRect();
+          const label = el.closest('.bland-table__label')!.getBoundingClientRect();
+          return name.right > label.right + 0.5 || name.height > 28;
+        })
+        .map((el) => el.textContent),
+    );
+    expect(bad).toEqual([]);
+  }
+});
+
+test('the Variants box shows at most two previews, and its pickers change both', async ({ page }) => {
+  await page.goto('/#/components/notification');
+  const shown = page.locator('#variants .bland-notification');
+  await expect(shown).toHaveCount(2);
+  await page.getByRole('button', { name: 'colored true' }).click();
+  await page.getByRole('menuitemradio', { name: 'false' }).click();
+  for (const n of await shown.all()) await expect(n).toHaveAttribute('data-colored', 'false');
+});
+
+test('a prop with two options swaps on a press, with nothing to open', async ({ page }) => {
+  await page.goto('/#/components/notification');
+  const demo = page.locator('.docs-demo-stage .bland-notification');
+  const row = page.locator('#ctl-orientation');
+  await expect(row).not.toHaveAttribute('aria-expanded');
+  await expect(demo).toHaveAttribute('data-orientation', 'vertical');
+  await row.click();
+  await expect(demo).toHaveAttribute('data-orientation', 'horizontal');
+  await expect(row).toHaveText('orientationhorizontal');
+  await page.keyboard.press('Enter');
+  await expect(demo).toHaveAttribute('data-orientation', 'vertical');
+});
+
+for (const id of storyIds) {
+  test(`${id}: the Variants box holds at most two previews and stays inside the page, and the page passes axe`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/#/components/${id}`);
+    const box = page.locator('.docs-variants-box');
+    await expect(box).toBeVisible();
+    const previews = await box.evaluate((el) => {
+      const kids = [...el.children];
+      const row = kids.length === 1 && kids[0]!.matches('.pg-row, .pg-stack') ? [...kids[0]!.children] : kids;
+      return row.filter((kid) => !kid.matches('[popover]')).length; // a Tooltip's own popover is not a preview
+    });
+    expect(previews).toBeLessThanOrEqual(2);
+    expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await expect(page.locator('.docs-when-card')).toHaveCount(2); // when to use, when not to
+    // Contrast leaves out what a11y.spec.ts exempts: disabled text and the success label, white in light on purpose.
+    const all = await new AxeBuilder({ page }).include('.docs-main').disableRules(['color-contrast']).analyze();
+    const contrast = new AxeBuilder({ page }).include('.docs-main').withRules(['color-contrast']);
+    for (const exempt of ['.bland-menu__item[data-disabled]', '.bland-badge[data-emotion="success"][data-type="primary"]']) contrast.exclude(exempt);
+    const violations = [...all.violations, ...(await contrast.analyze()).violations];
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  });
+}
+
+test('the component page passes axe in dark, with an option list open', async ({ page }) => {
+  for (const colorScheme of ['dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/#/components/notification');
+    await page.locator('#ctl-status').click();
+    const { violations } = await new AxeBuilder({ page }).include('.docs-main').analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  }
 });
 
 test('zooming never changes the size of the playground', async ({ page }) => {
@@ -375,9 +730,9 @@ test('the brand page shows the chart palette in both themes, takes your own pick
   const reset = page.getByRole('button', { name: 'Use Bland’s picks' });
   await expect(reset).toBeDisabled();
   // The swatch shows the color for the page's theme.
-  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).check({ force: true });
+  await page.getByRole('button', { name: 'Switch to dark' }).click();
   await expect(item(1)).toContainText('#659CFF');
-  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).check({ force: true });
+  await page.getByRole('button', { name: 'Switch to light' }).click();
   await expect(item(1)).toContainText('#0062FF');
 
   // Your own color keeps its place; its check speaks plainly, and Fix color names the color it moves to.
@@ -725,14 +1080,31 @@ const sidewaysScroll = (page: Page) => page.evaluate(() => document.documentElem
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 320, height: 700 }, hasTouch: true });
 
-  for (const path of ['', 'brand', ...stylePages.map((p) => `styles/${p}`), ...storyIds.map((id) => `components/${id}`)]) {
+  for (const path of ['', 'installation', 'brand', 'changelog', ...stylePages.map((p) => `styles/${p}`), ...storyIds.map((id) => `components/${id}`)]) {
     test(`/${path} never scrolls sideways`, async ({ page }) => {
       await page.goto(`/#/${path}`);
       await expect(page.locator('.docs-page-header h1')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(await sidewaysScroll(page)).toBe(0);
+      // The page clips what runs past it, so the title, its button and the links at the foot are checked on their own.
+      for (const part of await page.locator('.docs-title-row > *, .docs-pager-link').filter({ visible: true }).all()) {
+        const box = (await part.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(320);
+      }
     });
   }
+
+  test('picking a Changelog date keeps the row of dates in place, and the picked date in view', async ({ page }) => {
+    await page.goto('/#/changelog');
+    const dates = page.getByRole('navigation', { name: 'Release dates' });
+    const link = dates.getByRole('link', { name: '21st Nov' });
+    await link.scrollIntoViewIfNeeded();
+    const before = (await dates.boundingBox())!.y;
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(link).toBeInViewport({ ratio: 1 });
+    expect((await dates.boundingBox())!.y).toBeCloseTo(before, 0);
+  });
 
   test('the Fonts tab fits the screen, with a long font picked and a font list open', async ({ page }) => {
     await page.goto('/#/brand');
@@ -780,7 +1152,7 @@ test.describe('on a phone', () => {
     await expect.poll(hidden).toBe(true);
     await page.mouse.wheel(0, -100);
     await expect.poll(hidden).toBe(false);
-    await expect(page.getByRole('radiogroup', { name: 'Theme' })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Switch to dark' })).toBeInViewport();
     // Near the top it always shows.
     await page.mouse.wheel(0, 600);
     await expect.poll(hidden).toBe(true);
@@ -859,7 +1231,7 @@ test.describe('on a phone', () => {
 
   test('after a tap on the theme switch the bar still slides away on scroll', async ({ page }) => {
     await page.goto('/#/components/button');
-    await page.locator('.docs-theme label').filter({ hasText: 'Dark' }).tap(); // focus stays on its radio
+    await page.locator('.docs-theme').tap(); // focus stays on it
     await page.mouse.wheel(0, 600);
     await expect.poll(async () => (await page.locator('.docs-toolbar').evaluate((el) => getComputedStyle(el).translate))).not.toBe('none');
   });

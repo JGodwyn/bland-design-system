@@ -22,6 +22,10 @@ import './brand.css';          // the project's brand override, always last
 
 Components: `import { Button, TextInput } from 'bland-ui'`.
 
+A new Vite or Next.js project comes with its own page styles (`index.css` and `App.css`, or `globals.css`) that restyle the page over Bland's: remove them. `npx bland-ui info` names the file while they are there.
+
+In Next.js (App Router) the stylesheets go in `app/layout.tsx`. Bland is already marked as client code, so a server page can import and show its components as they are. A file that passes event handlers or uses state, `useToaster()` included, starts with `'use client'`, as any React code does.
+
 ## Light and dark
 
 - With nothing set, the theme follows the system (`prefers-color-scheme`).
@@ -47,7 +51,7 @@ Bland ships blue. A project's brand is 13 `--brand-*` steps and 13 `--neutral-*`
    - A chart series in a set color: `--chart 3=#16a34a`.
    - Run it again with all the options whenever one changes: it rewrites the whole file.
    - Only a color name ("orange", "our green")? Ask for the hex, or find it in the project (an existing brand.css, the logo's SVG, a style guide) and say which one you used.
-2. **The user pastes CSS from the Brand theme page** (https://blandui.com/docs/#/brand, "Copy CSS"): put it in `brand.css` exactly as given, replacing what was there. Don't reformat it, round values or change a step. Make sure `brand.css` is imported last.
+2. **The user pastes CSS from the Theming page** (https://blandui.com/docs/#/brand, "Copy CSS"): put it in `brand.css` exactly as given, replacing what was there. Don't reformat it, round values or change a step. Make sure `brand.css` is imported last.
 
 After a hand edit to the colors (one the user asks for), re-check the file: `npx bland-ui brand check src/brand.css`.
 
@@ -97,8 +101,8 @@ To change fonts in one area only, set `--font-body` / `--font-heading` on an ele
 
 ## Extra colors
 
-Up to three more colors for the project's own UI (charts, illustrations, a section, a tag), made with the brand command (`--extra name=#hex`) or on the Brand theme page (Extra colors). Bland's components never use them. Each gets 13 steps (`--accent-0` … `--accent-1000`) and six roles that switch in dark mode: `--accent-surface`, `-surface-strong` (the one that carries white text), `-surface-light`, `-text`, `-icon`, `-border`. Use the roles; the raw steps look the same in both modes and are only for something meant to look identical in light and dark.
+Up to three more colors for the project's own UI (charts, illustrations, a section, a tag), made with the brand command (`--extra name=#hex`) or on the Theming page (Extra colors). Bland's components never use them. Each gets 13 steps (`--accent-0` … `--accent-1000`) and six roles that switch in dark mode: `--accent-surface`, `-surface-strong` (the one that carries white text), `-surface-light`, `-text`, `-icon`, `-border`. Use the roles; the raw steps look the same in both modes and are only for something meant to look identical in light and dark.
 
 ## Charts
 
-Series use `--chart-1` … `--chart-8` in order (series 1 is the brand), never cycled; there are eight. They switch in dark mode and hold 3:1 against `--surface-100`. Meaning (good, bad) uses the danger, success and warning tokens instead. To give a series a specific color, use `--chart N=#hex` with the brand command (or pick it on the Brand theme page) rather than editing `--chart-N` by hand, so it gets a dark value and a contrast check. Bland's components never use chart tokens.
+Series use `--chart-1` … `--chart-8` in order (series 1 is the brand), never cycled; there are eight. They switch in dark mode and hold 3:1 against `--surface-100`. Meaning (good, bad) uses the danger, success and warning tokens instead. To give a series a specific color, use `--chart N=#hex` with the brand command (or pick it on the Theming page) rather than editing `--chart-N` by hand, so it gets a dark value and a contrast check. Bland's components never use chart tokens.

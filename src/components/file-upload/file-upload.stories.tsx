@@ -119,6 +119,23 @@ export default {
     '`onRemove` gets the file\'s id when people remove it or cancel its upload.',
     'Say which file types and sizes work in `fileTypes`.',
   ],
+  whenToUse: [
+    'People add one or more files from their device.',
+    'They need to see how each upload is going, and take a file out again.',
+  ],
+  whenNotToUse: [
+    'To change a single picture, such as an avatar, a Button that opens the file picker is enough.',
+    'For files that are already in your app, use ListItem rows.',
+  ],
+  variants: {
+    props: { description: [false, true], disabled: [false, true] },
+    height: 680,
+    render: ({ description, disabled }) => (
+      <div style={frame}>
+        <FileUpload title="Upload files" description={description ? 'They show on your profile once we have checked them.' : undefined} fileTypes="SVG, PNG, JPG, or GIF" multiple disabled={disabled} files={rows} onRemove={() => {}} />
+      </div>
+    ),
+  },
   components: ['FileUpload'],
   demo: {
     component: 'FileUpload',

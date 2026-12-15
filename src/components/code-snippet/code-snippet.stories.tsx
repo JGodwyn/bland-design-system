@@ -159,9 +159,32 @@ export default {
     'Bland ships no syntax highlighter: pass `highlight` to color the code with Prism, Shiki, highlight.js or your own.',
     'Long code collapses behind Show more. Turn that off with `collapsible={false}`, or use `fullscreen` when the snippet fills a panel of its own.',
   ],
+  whenToUse: [
+    'People read or copy code, a command or a file.',
+    'The same code exists in several languages or files.',
+  ],
+  whenNotToUse: [
+    'For a name or a value inside a sentence, use CodeText.',
+    'For text people edit, use TextArea.',
+  ],
+  variants: {
+    props: { switcher: ['dropdown', 'tabs', 'pills'], lineNumbers: [true, false] },
+    height: 560,
+    render: ({ switcher, lineNumbers }) => (
+      <>
+        <Frame>
+          <CodeSnippet code={{ javascript, python: python.split('\n').slice(0, 13).join('\n') }} languages={tabLanguages} switcher={switcher} lineNumbers={lineNumbers} highlight={demoHighlight} />
+        </Frame>
+        <p style={{ margin: 0, font: 'var(--type-body-lg)', color: 'var(--text-subtle)' }}>
+          In a sentence, use <CodeText size="lg">CodeText</CodeText> instead.
+        </p>
+      </>
+    ),
+  },
   components: ['CodeSnippet', 'CodeText'],
   demo: {
     component: 'CodeSnippet',
+    height: 544,
     args: {
       tabs: true,
       switcher: 'dropdown',

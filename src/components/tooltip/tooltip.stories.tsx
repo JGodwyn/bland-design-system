@@ -29,9 +29,30 @@ export default {
   usage: [
     'Wrap one focusable element, such as an IconButton, and pass the hint in `text`.',
     'Keep it to a line or two. Never put links or buttons in a tooltip: it can\'t take focus.',
-    'Don\'t hide information people need in a tooltip; touch screens can\'t hover.',
     '`placement` picks the side (`top-start` by default); it flips when there isn\'t room.',
   ],
+  whenToUse: [
+    'A button shows only an icon and people may not know what it does.',
+    'A keyboard shortcut or a few extra words help, but nobody needs them.',
+  ],
+  whenNotToUse: [
+    'For information people need, put it on the page: touch screens can\'t hover.',
+    'For links, buttons or a form in a panel, use Popover.',
+    'For an error or a hint on a field, use its `helperText`.',
+  ],
+  variants: {
+    props: { placement: ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end', 'left', 'right'] },
+    render: ({ placement }) => (
+      <div className="pg-row">
+        <Tooltip text="Add project" placement={placement}>
+          <IconButton type="stroke" icon={<PlusIcon />} aria-label="Add project" />
+        </Tooltip>
+        <Tooltip text="Copies the link to this page" placement={placement} extra={extras.shortcut}>
+          <Button type="stroke">Copy link</Button>
+        </Tooltip>
+      </div>
+    ),
+  },
   components: ['Tooltip'],
   demo: {
     component: 'Tooltip',

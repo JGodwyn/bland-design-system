@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { Story } from '../../../playground/story';
 import photo from '../../../playground/assets/chat-photo.svg';
 import { ChatBubble, type ChatBubbleProps, type ChatBubbleType, type ChatBubbleWho } from './ChatBubble';
@@ -61,6 +61,25 @@ export default {
     'Quote the message being answered with `reply`.',
     'Your app plays the audio: Bland draws the player and reports presses through `onPlayingChange`.',
   ],
+  whenToUse: [
+    'People talk to each other, or to support, in a conversation.',
+    'A message needs its sender, time and delivery status.',
+  ],
+  whenNotToUse: [
+    'For comments under a page or a document, use ListItem rows.',
+    'For the list of conversations, use ChatListItem.',
+    'For a message from your app, use Notification or Banner.',
+  ],
+  variants: {
+    props: { type: ['text', 'audio', 'document', 'typing'], replying: [false, true] },
+    height: 480,
+    render: ({ type, replying }) => (
+      <Log label="Example messages">
+        <Fragment key="receiver">{example(type, 'receiver', replying ? { reply } : {})}</Fragment>
+        <Fragment key="sender">{example(type, 'sender', { status: 'seen', ...(replying && { reply }) })}</Fragment>
+      </Log>
+    ),
+  },
   components: ['ChatBubble'],
   demo: {
     component: 'ChatBubble',

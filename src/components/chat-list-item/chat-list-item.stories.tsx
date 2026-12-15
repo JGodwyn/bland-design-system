@@ -46,6 +46,23 @@ export default {
     '`type="receiver"` when the last message came from the other person (it can show `unread`); `sender` when it came from you (it shows the delivery `status`).',
     'Put rows in a `<ul>`. They sit edge to edge, so the focus ring is drawn inside the row.',
   ],
+  whenToUse: [
+    'People pick a conversation from a list, such as an inbox.',
+    'Each row needs the last message and whether it was read.',
+  ],
+  whenNotToUse: [
+    'For any other list of people or things, use ListItem.',
+    'For the messages themselves, use ChatBubble.',
+  ],
+  variants: {
+    props: { type: ['receiver', 'sender'] },
+    render: ({ type }) => (
+      <Chats label="Example chats">
+        <ChatListItem name="Jane Doe" date="09:41" message="See you tomorrow" avatar={avatar} type={type} unread status="delivered" onClick={() => {}} />
+        <ChatListItem name="Ada Lovelace" date="Monday" message="The notes are in the doc" avatar={<Avatar size="lg" initials="AL" />} type={type} status="seen" onClick={() => {}} />
+      </Chats>
+    ),
+  },
   components: ['ChatListItem'],
   demo: {
     component: 'ChatListItem',

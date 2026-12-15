@@ -2952,3 +2952,148 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 
 1. Reviewed the day's uncommitted work (fields `border`, Badge md icons, Button Group separator and disabled): logs, map rows, skill notes and CHANGELOG all present; typecheck, lint, lint/manifest/info tests, full Playwright (two known flaky tests passed on rerun) and the package test passed. Committed as 64aae0c, leaving `.pw-5181.config.ts` and `docs/case-study-brief.md` untracked.
 2. `npm version patch` to 0.5.1, CHANGELOG dated, `npm run manifest -- --save` (0 breaking), package test on 0.5.1, commit, tag `v0.5.1`, push. Then the Design System artifact and the Build Tracker.
+
+## Figma Bridge as the default way into Figma (2026-12-15, Godwin)
+
+- Godwin's Figma subscription lapsed, so he extended his Figma Bridge plugin (0.3.0) to run scripts. Checked it read-only on the Ahia file (layers, variables, image export); its 14 tests pass. No edit or undo tried in Figma yet.
+- Made it the default in `CLAUDE.md`, `docs/figma.md` ("Reaching Figma"), `docs/tokens.md` and `docs/components.md`, with the MCP to return when he subscribes again.
+- `dump-tokens.js` and `drift-check.js` fall back to the known file key (`LEARNINGS.md`). Not run against the Bland file yet: it was not open in Figma.
+
+## Text Input helper text to body-md, in Figma (2026-12-15, Godwin)
+
+- First edit of this file through Figma Bridge, kept to one set on purpose. Text Input (156:3352): the `Helper text` layer in all 48 variants went from `Body/body-sm` (12/16) to `Body/body-md` (14/20). Colors stay bound per status.
+- Helper text is hidden by default, so the set's layout and image are identical before and after. Of 75 instances, 6 show it (5 on the Text-input page, 1 on the Cover) and follow; the sm stickersheet row and the Cover checked by image export, nothing collides.
+- Not changed: Text Area, Numeric Input Field, Dropdown trigger and the date pickers' own helper text (still body-sm), and code (`.bland-text-input__helper` is still `--type-body-sm`), so Figma and code differ until Godwin decides.
+
+### Helper text to body-md on every field, Figma and code (2026-12-15, Godwin: "Yes, both")
+
+- Figma, through Figma Bridge: Text Area (166:4992, 16), Numeric Input Field (168:5383, 48), `_dropdown-trigger` (562:29520, 96). Date pickers, Slider and Pagination-table nest Text Input and followed.
+- Text Area and the dropdown trigger show helper text by default, so each variant grew 4px: rows moved down to keep their gaps (16 and 24), set frames (and the dropdown's section) grown to match. Text Area's variants are fixed height, so 172 became 176 or its field would have shrunk to 120.
+- Code: `font` on the helper in text-input, text-area, numeric-input-field, dropdown and date-range-picker CSS (the last also its letter spacing). DatePicker and TimePicker use text-input.css.
+- Progress-bar (and File Upload's row, which nests it) left at body-sm.
+- Tests: typecheck and lint:css clean. Full `npm test`: 1618 passed, 17 failed: 16 field screenshots taller by 4px a helper line (re-baselined, then visual and dropdown specs 124 passed), and the WebKit accordion height test (`accordion.spec.ts:142`), which this change does not touch and which then passed 10 of 10 alone: a timing miss.
+
+## Notification: close above with a countdown, Figma trial (2026-12-15)
+
+- Read "Change this first (detach to edit)" (`7732:177622`, Notification page) through Figma Bridge: one Notification instance, horizontal, info, not colored.
+- Godwin asked for the X above the notification, a stroke around it that doubles as a countdown (the notification closes when it completes), and rounder corners, on that copy only. Detached it and edited the copy; the component set and the code are unchanged.
+- Trial: wrapper `7733:177705` (vertical, space-sm) with the close on top, at the end: control/sm circle, surface-raised, Elevation/neutral/mid, X at icon/sm, a stroke-lg border-subtle track and an icon-brand arc drawn at 65%. Card corners rad-md to rad-lg. The arc is an ellipse's `arcData`, so its thickness is a ratio and can't bind to stroke-lg.
+- Godwin approved the look and asked for the far elevation: card and close button now use Elevation/neutral/far, still on the copy only.
+- Main component and code not started.
+
+### Applied to the Notification set in Figma (2026-12-15, Godwin: "Yes, apply it")
+
+- All 16 variants of `223:903`, through Figma Bridge. The variant root is now a bare column (space-sm) as wide as notification/width: the `close` frame on top, at the end, then a `card` frame that took over the old root's fill, border, padding and text, with rad-lg and the far elevation of its family. Component properties kept, close off hugs to the card alone (checked on a throwaway instance).
+- Close: control/sm circle in the card's own surface and elevation, X at icon/sm, stroke-lg border-subtle track, arc in the status's `Icon/icon-*` at 65%.
+- The set grew to 992, its page frame and the trial frame below moved to suit; the three tilted Cover copies were repositioned so their cards stay exactly where they were. Set description rewritten.
+- Slips fixed on the way: `createFrame()` counts strokes in layout (cards 50 instead of 48), and Figma shifts rotated instances by itself when their main grows (`LEARNINGS.md`).
+- Light and dark checked by image. Code not started: until then Figma and `Notification` differ.
+- Godwin's two fixes, same day: (1) the variant roots still carried the old style's two raw drop shadows beside the card's own; cleared on all 16, the five instances checked. (2) The close button is the same on every variant: surface-raised, Elevation/neutral/far, icon-subtle arc, instead of the card's tint and the status color. Set description updated.
+- Next round (Godwin): the arc is surface-600 with rounded ends (radius 2, bound to rad-xs), and the vertical card's padding went from space-lg to space-md, matching horizontal (cards 84 to 76). Page refitted, Cover cards unmoved. `Surface/surface-600`'s Figma description no longer says reserved, so the next token sync brings that one text change.
+- Then (Godwin): vertical variants, the gap between the text and the actions went from space-lg to space-md. Horizontal stays space-sm (beside the text).
+
+## Notification in code: close above, countdown, stacking Toaster (2026-12-15, Godwin)
+
+- Asked for: animate in from a direction, stack like Sonner, count down only while the user is on the active screen, and a way to show one on the screen from the docs.
+- `Notification.tsx` and its CSS rebuilt from the Figma set (card + round close + ring). `Toaster.tsx` rewritten around the same API: measured sizes, `position`, `from`, `limit`, `notify()`, window focus, keyboard focus hand-over. No new dependency; Sonner was the model, not the code.
+- Docs: Show on screen in the playground, position / from / countdown controls, `demo.snippet` for a whole code block.
+- Fixed on the way: an older, taller card would not shrink to the front one; a side entrance at the top edge drifted diagonally (`LEARNINGS.md`).
+- Checked: entry and exit traced frame by frame in five directions, light, dark and 360px wide; specs in Chromium and WebKit (568 passed across toast, notification, banner, alert, axe, docs and the landing page); the two Notification screenshots re-baselined, all 112 others unchanged. Tried in Godwin's Chrome. Firefox not run (its Playwright build does not start here).
+
+### Notification follow-ups (2026-12-15, Godwin)
+
+- "One seems to take much longer than the others": measured 4 shown as 9.3 / 5 / 5 / 5 seconds and 6 as 10.6 / 10 / 9.3 / 5 / 5 / 5. Ones past `limit` had their time stopped. It now runs on: 5.0 for every one, with 3, 4 and 6 shown.
+- Added `closePlacement`, space-lg start padding without an icon, and a sm stroke Show on screen button; the playground's preview no longer closes.
+- Then `closePlacement` `start` and `end`, beside the card (Godwin: left and right too). Checked at 1280 and 360 wide, at rest and spread out.
+
+## Table: a border around the rows (2026-12-15, Godwin)
+
+- Godwin saw the row lines in the Figma `Table` set use another token than `_table-cell`. Cause: the 2026-12-02 override to `Table/surface-header-rest`, made while `border-subtle` vanished on Neutral800 dark cells; the cells turned white 6% in the same round, so it was no longer needed.
+- His mockup `7736:180812`, read through Figma Bridge: the body frame with a stroke-sm `border-subtle` inside stroke counted in layout, one cell line already switched to `border-subtle` by hand.
+- Code first, to check dark: outer cells get real borders, the lines go back to `border-subtle`. Then all six variants of `7531:2079` (body stroke, 24 cell lines each), the set's description, and 14 more on the page frame. The mockup is untouched. No token changed.
+- Table spec: row heights updated (first and last a stroke more), a border test in each theme. Table screenshots re-baselined.
+- `Close placement` added to the Figma set (`223:903`) through Figma Bridge: the 16 variants became `top-end`, 112 cloned for the other seven placements with their property references set again (a clone loses them). Beside the card, the root hugs and the card is bound to `notification/width`. Nine placed instances compared before and after: unchanged. Set widened to 896, page frame resized, the stacked mock-up `Frame 1` moved to the left of the page frame. Description updated. Checked on a temporary instance in light and dark, then removed.
+
+## Dropdown caret flips (2026-12-15, side session)
+
+- Found the carets that open a list: Dropdown (flipped at once), Code snippet's language button and the docs color picker (never turned). One internal `DropdownCaret` replaces all three.
+- First a clockwise turn timed as the menu; Godwin wanted a flip, so `rotate: x 180deg`; then smoother: compared every easing token by the drawn height per frame, easing/ease over duration/lg was the most even. Checked in Chrome frame by frame.
+- Tests: the flip on a press, at once from the keyboard, for each type; reduced motion; the Code snippet caret. Chromium and WebKit pass. Still screenshots are unchanged. Not committed.
+
+## Docs site: redesigned component page, Notification first (2026-12-15, Godwin)
+
+- Asked for: the new Figma page (`7739:189444`) on the Notification docs first, to look at before the rest. Read through Figma Bridge (tree, bindings, exports).
+- `ComponentPageNext.tsx` + `component-page-next.css`, used when a story sets `variants`; every other page is untouched. New story fields: `variants`, `whenToUse`, `whenNotToUse`. `render` stays the screenshot fixture.
+- Told new from leftover in the mock by layer ids: the one-button theme switch is new; its search field, sidebar without Brand theme and plain contents list are older copies, so the live ones stayed.
+- Fixed on the way: the zoom level button's name lacked its visible text (axe); the phone preview was wider than its stage.
+- Checked: light, dark, 1536, 820 and 360 wide. Docs, notification and axe specs in Chromium (notification in WebKit too). Firefox does not start here. Not committed.
+- Round 2 (Godwin): container padding space-xs to space-sm with rad-xl outside, the softer dots back, code words in Code text everywhere on the page (the Notification and Toaster prop descriptions too), and the props panel pushes up on load.
+- Round 3 (Godwin): no scrollbars on the panel and preview, wrapped rows top aligned, the Variants menus hug their options, less page padding (article 720 to 880, title 128 to 96 from the top, 64 under the last table).
+- Round 4 (Godwin): page padding halfway (article 800, title 112), Variants box taller (480 here, 400 by default), its menus a fixed 128 without the check, the panel in twice as fast with a fade.
+- Round 5 (Godwin): the panel's list ends space-md from the bottom, as its sides (Figma 48).
+- Round 6 (Godwin): the panel on surface-raised, then the page rolled out to all 57 components. Each story got `variants` (two previews at most), `whenToUse` and `whenNotToUse`; "for X, use Y" lines moved from `usage` to the latter. The old page, its CSS and the per-story switch are gone (`demo.tsx` holds the shared stage, controls and props tables). Overview, Brand theme and the foundations took the same frame; Motion's table got narrower samples so Use stays readable at 800.
+- Asked mid-way: option hover is `surface-alpha-hover` (it already was, checked in both themes); props with two options swap on a press instead of opening.
+- Checked round 6: every page at 1536 (light), 360 wide, eight in dark, and every Variants option for a box that grows. Full suite 1698 passed; 57 of the 58 failures were a wrong selector in the new per-page test, the other a WebKit flake (section-tab, 3 clean repeats). After the fixes: docs, a11y, screenshots and scroll-area in Chromium, 469 passed. The new test found the Scroll area demo out of keyboard reach (fixed). Not committed.
+- Round 7 (Godwin): code casing in the panel and pickers, ArrowsClockwise (exported from Figma `6080:105479`) on swap rows, and prop names cut short in the props tables (`children` beside Required on Chip): looked at uiarc.dev, then wider Prop column, smaller code, Required allowed under the name. Measured all 57 pages: no code runs past its column.
+
+## Chip: count and close closer together (2026-12-15, side session)
+
+- Godwin's ask, with a lg chip holding a count and a close box: less space between the two. He gave no number; used the space the close box keeps from the chip's end edge (2, 2, 4; was 8 at every size).
+- Read the Figma set (`542:25533`) through Figma Bridge: `Type` is default, cancellable or countable, never both, so nothing to change there.
+- A negative start margin on a close box that follows a count, in tokens; the label, leading and end spaces are untouched. The focus ring covers 2px of the count box's edge, not its digits.
+- The story's size rows now end with a chip that has both. Its two screenshots needed `--update-snapshots=all`: the new chips are under the diff tolerance, so a plain run passed without them. A new spec measures the spaces at every size (failed at 8 first).
+- Checked in light and dark in Chrome; typecheck, CSS lint, every screenshot and axe check in Chromium, Chip and Dropdown specs in Chromium and WebKit pass. Not committed.
+- Random test failures led to a real jump in the playground while its panel slides in: `overflow: hidden` to `clip` (`LEARNINGS.md`).
+
+## Docs Introduction, page frame and spinning swap icon (2026-12-15)
+
+- Read the updated Figma frame through Figma Bridge and uiarc.dev's introduction page; Figma's text is uiarc's, used as a placeholder.
+- `Overview.tsx` became `Introduction.tsx`, with new content and trays. The frame is a fixed layer, so window scrolling, the contents rail and the sticky bar kept working; their offsets moved by space-lg.
+- Viewed at 1536 (light, dark), 900 and 360 wide.
+- The frame narrows the page by space-lg, so Progress wizard's demo overflowed its preview at 1280 and axe flagged it: an overflowing preview is now a Tab stop (arrow keys scroll it), on every component page.
+
+## Docs Installation page (2026-12-15, side session)
+
+- Read uiarc.dev's installation page for its coverage and order, then ran every step with `bland-ui` 0.5.1 in throwaway apps in the scratchpad.
+- **Vite 8 starter:** install, styles, component, brand command, `info`, Stylelint, production build: all work. **Next.js 16.5 starter (App Router):** builds with Turbopack and webpack once the importing file has `'use client'`; the date components also need `<Suspense>` (`LEARNINGS.md`).
+- **Commands per package manager:** `bland-ui brand`, `bland-ui info`, `skills sync` and Stylelint run through pnpm 12 (`pnpm exec`, `pnpm dlx`), Bun 1.4 (`bunx`) and Yarn 4 with `nodeLinker: node-modules` (`yarn`, `yarn dlx`). Yarn 4's default Plug'n'Play runs `brand` and Stylelint, but `info` and `skills sync` don't find Bland. Yarn 1 runs `info`; it has no `dlx`. Not run: the `@latest` upgrade line from an older version.
+- Built `Installation.tsx`, wired it into the page list, route, sidebar and search, shortened the Introduction's "Use it in a project", added it to `llms.txt` and `README.md`. README also named `styles.css` in `dist/`, where the file is `index.css`; fixed.
+- WebKit, by hand: picking Next.js lower on the page moved it 40px, because `'use client'` made one file two lines longer. Both versions are now the same length, with a test.
+- Viewed at 1440 light and dark, and 360 wide. The docs spec runs in Chromium only (`playwright.config.ts`); the page was opened in WebKit by script. Not committed.
+
+## Docs Changelog page (2026-12-15, side session)
+
+- Read the frame through Figma Bridge (PNG, bindings, the icon), read only. The note is a Banner in Figma, not an Alert.
+- Built `releases.ts` (the parser), `Changelog.tsx` and `changelog.css`; wired the page into the list, route, sidebar, search and `llms.txt`. First named the parser `changelog.ts`, which clashed with `Changelog.tsx` (`LEARNINGS.md`).
+- Scrolling to the top now follows the page, not the route, in `DocsApp.tsx`, because the Changelog's dates are routes of one page.
+- Positions match the frame within 1px at 1536. Viewed at 1536 light and dark, 900, 360 light and dark; measured at 1280 and 1920. In WebKit by script: picking a date, and the rail staying put while the page scrolls.
+- `tests/docs.spec.ts`: every version in `CHANGELOG.md` on its date, keyboard, address, axe in both themes at two widths, phone, and a made-up two-year file for the year switcher and nested text. The docs spec passes in Chromium (255), typecheck is clean, `site:build` works and its page opens. Not committed.
+- Godwin's review, same day: a plain Banner, more space under the year and between cards, and the move from one date to the next. The move measures each date and the tint before and after and animates `translate` and `scale` between them, so nothing re-flows per frame. Viewed part way through in Chromium and WebKit, on desktop and phone; docs spec passes (257). Then left out the five notes that say only "Nothing to change in a project.". Then back to the colored Banner, with a close button that is remembered.
+
+### Installation page: Copy for AI agent, versions, fixable problems (2026-12-15, same session)
+
+- Moved the page's content to `installationSteps.ts` and added the copy button and `/docs/installation.md`; ran `npm run site:build` to check the file and the `llms.txt` link.
+- Versions: installed every published version (0.1.0 to 0.5.1) with pnpm 12, Bun 1.4 and Yarn 4; each gave the version asked for. A release a few hours old (tried with `next@canary`): Bun and Yarn 4.9 took it at once, pnpm took the one before unless asked by number (`LEARNINGS.md`). Added to Common problems.
+- Tried the two Next.js fixes in the throwaway app, not in Bland: `'use client'` at the top of `dist/index.js` let a page without it build (Turbopack and webpack), and a DatePicker wrapped in its own `<Suspense>` built too. Not done in the package: Godwin's call.
+- Docs spec: 256 passed in Chromium. Not committed.
+
+- Round 2 (Godwin): the copy button became an icon button beside the pager, with a tooltip, and the sidebar icon DownloadSimple (was Package). On a 320 screen the title and three buttons ran 12px off the edge, unseen by the sideways scroll test because the page clips it: the buttons now drop under a title that leaves no room, and the phone test checks their edge on every page. 257 docs tests passed in Chromium.
+
+### The four fixable install problems, fixed in the package (2026-12-15, same session)
+
+- `'use client'` banner, `<Suspense>` inside the four date components, and `bland-ui info`: starter CSS, Yarn without `node_modules`, Bland installed in a folder above. Three new tests failed first, then passed.
+- Packed with `npm pack` and installed from the tarball. Next.js 16.5: a server page with every date component builds with Turbopack and webpack, has no console errors in Chromium, and takes a typed date. All 57 component stories, from source, prerender in it too. Yarn 4 without `node_modules`: `yarn bland-ui info` finds Bland. Vite: builds, and `info` names the starter's CSS.
+- Starter CSS signatures checked against real starters: create-vite 5 to 8 and the latest, create-next-app 15 and latest, with and without Tailwind.
+- Installation page, README, skill setup notes and CHANGELOG (Unreleased) updated. Not published, not committed.
+- Full run after the fixes: 1781 passed, 15 skipped (Chromium and WebKit); package smoke test, `info` tests, typecheck and CSS lint pass.
+
+## Docs: previous and next links at the foot (2026-12-15)
+
+- Measured uiarc.dev's links (two 72 high boxes, 10 apart, stacked on a phone), then built one `Pager` in `parts.tsx`, shown by `DocsApp` on every page, and removed the title's button group. Changelog's lines up with its article.
+- Asked mid-way: no scrollbar on Theming's color steps (`scrollbar={false}`).
+- Second round (Godwin): more space above the links, softer borders, a disabled side instead of a missing one, and pinned to the bottom of short pages (`.docs-main` now carries the padding and stretches `.docs-content`).
+
+## 0.6.0 release (2026-12-15, hub session)
+
+- Reviewed everything waiting since 0.5.1. A minor, not a patch: Notification's new close button changes its height and which class carries the card's CSS.
+- Removed the `dist/skill/` copy, as 0.5.0 announced: `scripts/build-skill.ts`, `package-smoke.ts`, README, CHANGELOG.

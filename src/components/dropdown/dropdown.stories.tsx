@@ -13,7 +13,7 @@ const helper: Record<DropdownStatus, string> = {
   warning: 'Delivery may be late',
 };
 const column: CSSProperties = { display: 'grid', gap: 16, width: '100%', maxWidth: 288 };
-const stage: CSSProperties = { display: 'grid', placeItems: 'start', minHeight: 320, minWidth: 280 };
+const stage: CSSProperties = { display: 'grid', placeItems: 'center', minWidth: 280 };
 
 const fruits: DropdownItem[] = [
   { id: 'apple', label: 'Apple' },
@@ -64,8 +64,33 @@ export default {
     '`type`: `basic` picks one option, `filterable` lets people type to narrow a long list, `multi-select` picks several and shows them as chips.',
     'Give it a `label`, and put help or an error in `helperText` with `status`.',
     'Keep options short and in a predictable order, such as alphabetical.',
-    'For a list of actions rather than values, use Menu.',
   ],
+  whenToUse: [
+    'A form asks for one option, or several, out of more than about five.',
+    'The list is long and people know what they look for (`type="filterable"`).',
+  ],
+  whenNotToUse: [
+    'For a few options, use RadioGroup or SegmentedBar, so people see them all.',
+    'For a list of actions, use Menu.',
+    'For free text, use TextInput.',
+  ],
+  variants: {
+    props: { type: ['basic', 'filterable', 'multi-select'], size: ['sm', 'md', 'lg'], status: ['default', 'danger', 'success', 'warning'] },
+    render: ({ type, size, status }) => (
+      <>
+        <div style={column}>
+          <Dropdown key={type} type={type} size={size} status={status} label="Country" helperText={helper[status as DropdownStatus]} items={countries} />
+        </div>
+        <div style={column}>
+          {type === 'multi-select' ? (
+            <Dropdown key={type} type="multi-select" size={size} status={status} label="Fruit" items={fruits} defaultValue={['apple', 'cherry']} />
+          ) : (
+            <Dropdown key={type} type={type} size={size} status={status} label="Fruit" items={fruits} defaultValue="apple" />
+          )}
+        </div>
+      </>
+    ),
+  },
   components: ['Dropdown'],
   demo: {
     component: 'Dropdown',

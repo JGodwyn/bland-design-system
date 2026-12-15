@@ -1,6 +1,6 @@
 # Release
 
-How Bland goes live: the package and the docs site. The package is on public npm as `bland-ui` (0.1.0 on 2026-10-30, 0.1.1 prepared 2026-10-31); the site is live at https://blandui.com since 2026-11-17 (Cloudflare Pages, below). The `brand` command is not in the package: projects copy their `brand.css` from the docs site's Brand theme page, or run `npm run brand` in a clone of this repo.
+How Bland goes live: the package and the docs site. The package is on public npm as `bland-ui` (0.1.0 on 2026-10-30, 0.1.1 prepared 2026-10-31); the site is live at https://blandui.com since 2026-11-17 (Cloudflare Pages, below). The `brand` command is not in the package: projects copy their `brand.css` from the docs site's Theming page, or run `npm run brand` in a clone of this repo.
 
 ## What is ready
 
@@ -109,7 +109,7 @@ A project installs it with `npm install github:JGodwyn/bland-design-system#v0.1.
 
 `npm run docs:build` writes a static site to `dist-docs/`. Asset paths are relative (`base: './'`) and every route is a hash (`#/components/button`), so it works at a domain root or under a subpath with no rewrites or 404 page. Checked 2026-10-27 from a plain static server under `/bland-design-system/` (the GitHub Pages path): pages, fonts, images, no failed requests.
 
-The site is the whole playground, Brand theme page included; anything hosted publicly shows every component and token. Host configs are kept as inert examples in `docs/hosting/`: copy one into place to use it.
+The site is the whole playground, Theming page included; anything hosted publicly shows every component and token. Host configs are kept as inert examples in `docs/hosting/`: copy one into place to use it.
 
 ### Cloudflare Pages (Godwin's pick, 2026-10-29)
 
@@ -183,5 +183,5 @@ It then rebuilds and deploys on every push to `main`.
 
 ## Not in 0.1.0
 
-- The brand tool (`npm run brand`) lives in this repo, not the package: a project runs it from a Bland checkout or uses the docs site's Brand theme page. Shipping it as a `bin` is a later call.
+- The brand tool (`npm run brand`) lives in this repo, not the package: a project runs it from a Bland checkout or uses the docs site's Theming page. Shipping it as a `bin` is a later call.
 - No CI runs the tests on push; `npm test` needs Chromium and the docs server.

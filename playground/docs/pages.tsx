@@ -5,9 +5,11 @@ import { Icon } from '../../src/components/icon/Icon';
 import { componentDocs, stories, stylePages, tokens, type DocsPage, type StylePageId } from './data';
 import {
   ArrowsOutCardinalIcon,
+  ClockCounterClockwiseIcon,
   ColumnsIcon,
   CornersOutIcon,
   DevicesIcon,
+  DownloadSimpleIcon,
   PaletteIcon,
   RectangleDashedIcon,
   RulerIcon,
@@ -45,19 +47,33 @@ export function storyDescription(id: string) {
   return story.description ?? (primary ? (componentDocs[primary]?.description ?? '') : '');
 }
 
-export const overviewPage: DocsPage = {
+export const introductionPage: DocsPage = {
   href: '#/',
-  title: 'Overview',
-  kind: 'overview',
-  description: 'Bland is a reusable UI kit: light and dark themes, a brand color you set per project, Inter and Geist Mono, and components built only on tokens.',
+  title: 'Introduction',
+  kind: 'introduction',
+  description: 'What Bland is, how it is organized, how to read a component page, and how to install it in a project or set up an AI agent.',
   icon: WarehouseIcon,
+};
+export const installationPage: DocsPage = {
+  href: '#/installation',
+  title: 'Installation',
+  kind: 'installation',
+  description: 'How to install Bland in a project with npm, pnpm, Yarn or Bun: load the styles in Vite or Next.js, use a component, add your brand, set up dark mode and an AI agent, check the setup, fix common problems and upgrade.',
+  icon: DownloadSimpleIcon,
 };
 export const brandPage: DocsPage = {
   href: '#/brand',
-  title: 'Brand theme',
+  title: 'Theming',
   kind: 'brand',
   description: 'Make Bland your project’s own: brand colors from one color with a contrast check, extra and chart colors, and fonts for body, headings and code, tried across this site and copied as one CSS file.',
   icon: PaletteIcon,
+};
+export const changelogPage: DocsPage = {
+  href: '#/changelog',
+  title: 'Changelog',
+  kind: 'changelog',
+  description: 'What changed in each version of Bland, by release date: new components and props, changed looks, removed names, and what a project has to change.',
+  icon: ClockCounterClockwiseIcon,
 };
 export const stylePageList: DocsPage[] = stylePages.map((p) => ({
   href: `#/styles/${p.id}`,
@@ -72,7 +88,7 @@ export const componentPageList: DocsPage[] = stories.map((s) => ({
   kind: 'component',
   description: plain(storyDescription(s.id)),
 }));
-export const docsPages = [overviewPage, brandPage, ...stylePageList, ...componentPageList];
+export const docsPages = [introductionPage, installationPage, brandPage, changelogPage, ...stylePageList, ...componentPageList];
 
 export const PageIcon = ({ page }: { page: DocsPage }) =>
   page.icon ? (
@@ -118,7 +134,7 @@ export function search(query: string): SearchResults {
     };
   }
   const titled = (list: DocsPage[]) => list.filter((p) => all(p.title)).map((page) => ({ href: page.href, title: page.title, page }));
-  const foundations = titled([overviewPage, brandPage, ...stylePageList]);
+  const foundations = titled([introductionPage, installationPage, brandPage, changelogPage, ...stylePageList]);
   const components = titled(componentPageList);
   const shown = new Set([...foundations, ...components].map((h) => h.href));
 

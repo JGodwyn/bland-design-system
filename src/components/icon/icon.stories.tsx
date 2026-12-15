@@ -23,6 +23,28 @@ export default {
     'The icon takes the color of the text around it.',
     'Give it a `label` only when it carries meaning on its own. Without one it is hidden from screen readers.',
   ],
+  whenToUse: [
+    'An icon stands on its own in a layout you build, outside a component.',
+    'It needs one of the four icon sizes, or a `label` for screen readers.',
+  ],
+  whenNotToUse: [
+    'For an icon inside a Bland component, pass the SVG to the component\'s icon prop: it sizes it.',
+    'For an icon people press, use IconButton.',
+    'For a drawing or an illustration, use a plain SVG.',
+  ],
+  variants: {
+    props: { size: ['lg', 'md', 'sm', 'xs'] },
+    render: ({ size }) => (
+      <div className="pg-row" style={{ gap: 'var(--space-2xl)' }}>
+        <Icon size={size}>
+          <CheckIcon />
+        </Icon>
+        <Icon size={size} style={{ color: 'var(--icon-success)' }}>
+          <FilledDot />
+        </Icon>
+      </div>
+    ),
+  },
   components: ['Icon'],
   demo: {
     component: 'Icon',

@@ -11,8 +11,6 @@ import { cell, componentPages } from './skill/components';
 const root = resolve(import.meta.dirname, '..');
 const src = join(root, 'skill');
 const out = join(root, 'dist/skills/bland-ui');
-// The old path, deprecated in 0.5.0 and kept as a copy for one minor version (docs/release.md, "Deprecation").
-const oldOut = join(root, 'dist/skill');
 const version: string = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 
 const { pages, missing } = componentPages(root, version);
@@ -43,7 +41,5 @@ mkdirSync(join(out, 'references'), { recursive: true });
 writeFileSync(join(out, 'references/components.md'), indexMd);
 mkdirSync(join(out, 'references/components'), { recursive: true });
 for (const page of pages) writeFileSync(join(out, `references/components/${page.name}.md`), page.md);
-rmSync(oldOut, { recursive: true, force: true });
-cpSync(out, oldOut, { recursive: true });
 
-console.log(`skill: dist/skills/bland-ui (and the deprecated dist/skill) for bland-ui ${version}, ${pages.length} components in references/components/` + (missing.length ? `; no props found for ${missing.join(', ')}` : ''));
+console.log(`skill: dist/skills/bland-ui for bland-ui ${version}, ${pages.length} components in references/components/` + (missing.length ? `; no props found for ${missing.join(', ')}` : ''));

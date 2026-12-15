@@ -24,7 +24,7 @@
  * The tray (Figma set "Table", Godwin 2026-12-02, after the Ahia table): the <table> is filled with
  * Table/surface-header-rest with rad-md corners, a stroke-sm border-subtle border only with `border`. The header row sits on
  * it with no fill and no divider; the body is a white card space-xs in from the sides and bottom and space-xs
- * under the header, its corners rounded on the corner cells, with no divider under the last row. `flush`
+ * under the header, with a stroke-sm border-subtle border and the same line between rows, its corners rounded on the corner cells. `flush`
  * (code only) drops the tray: the header takes the fill and the stroke-sm divider again, for a table that
  * already sits in a card.
  */
@@ -126,16 +126,30 @@
 }
 
 /*
- * The body card: rows split by a stroke-sm line in the tray's color, so the tray shows between them like a
- * gap (Godwin 2026-12-02: border-subtle vanished on the dark cells); none under the last row. Corner cells
- * rounded (smoothed like .bland-smooth). Flush keeps the stroke-xs border-subtle divider.
+ * The body card (Figma "body" in the set Table): a stroke-sm border-subtle border around the rows and the same
+ * line between them (Godwin 2026-12-15; the lines were the tray's color), none under the last row, which has the
+ * border. The border is real, on the outer cells, so the card is two strokes taller than its rows, as in Figma.
+ * Corner cells rounded (smoothed like .bland-smooth). Flush keeps the stroke-xs divider and has no border.
  */
 .bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {
-  box-shadow: inset 0 calc(var(--stroke-sm) * -1) 0 var(--table-surface-header-rest);
+  box-shadow: inset 0 calc(var(--stroke-sm) * -1) 0 var(--border-subtle);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row:first-child > .bland-table__cell {
+  border-block-start: var(--stroke-sm) solid var(--border-subtle);
 }
 
 .bland-table:not([data-flush]) .bland-table__body > .bland-table__row:last-child > .bland-table__cell {
+  border-block-end: var(--stroke-sm) solid var(--border-subtle);
   box-shadow: none;
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell:first-child {
+  border-inline-start: var(--stroke-sm) solid var(--border-subtle);
+}
+
+.bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell:last-child {
+  border-inline-end: var(--stroke-sm) solid var(--border-subtle);
 }
 
 .bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {

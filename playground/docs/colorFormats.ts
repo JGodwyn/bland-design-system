@@ -1,4 +1,4 @@
-// Color math for the Brand theme page's picker: HSV for the picker's own controls, and the formats its field
+// Color math for the Theming page's picker: HSV for the picker's own controls, and the formats its field
 // reads and writes (HEX, RGB, HSL, OKLCH). Pure, so it can be tested without the page.
 import { fromOklch, toOklch } from '../../scripts/brand/core';
 

@@ -14,8 +14,29 @@ export default {
     '`status` sets the icon and text color: `info`, `danger`, `success` or `warning`, or `neutral` for a quiet note that needs no color, such as a hint under a field.',
     '`size="sm"` sets smaller text and icon, for dense layouts and small fields.',
     'Link it to the field it describes with `aria-describedby`, so screen readers read the two together.',
-    'For a message about a whole page or section, use Banner. For feedback after an action, use Toast or Notification.',
   ],
+  whenToUse: [
+    'A message belongs to one field or element and can sit right next to it.',
+    'A quiet hint needs an icon but no surface of its own (`status="neutral"`).',
+  ],
+  whenNotToUse: [
+    'For a message about a whole page or section, use Banner.',
+    'For a short confirmation after an action, use Toast.',
+    'For a message with a title, a time or actions, use Notification.',
+  ],
+  variants: {
+    props: { size: ['md', 'sm'], icon: [true, false] },
+    render: ({ size, icon }) => (
+      <>
+        <Alert status="danger" size={size} icon={icon}>
+          Enter an email address like name@example.com
+        </Alert>
+        <Alert status="success" size={size} icon={icon}>
+          This username is free
+        </Alert>
+      </>
+    ),
+  },
   components: ['Alert'],
   demo: {
     component: 'Alert',

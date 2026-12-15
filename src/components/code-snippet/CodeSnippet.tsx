@@ -1,10 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
-import { CaretDownIcon, CheckIcon, CopyIcon, EyeClosedIcon, EyeIcon } from '../../icons';
+import { CheckIcon, CopyIcon, EyeClosedIcon, EyeIcon } from '../../icons';
 import { Button } from '../button/Button';
 import { IconButton } from '../button/IconButton';
 import { FileTabs } from '../file-tab/FileTabs';
 import { Icon } from '../icon/Icon';
 import { Menu } from '../menu/Menu';
+import { DropdownCaret } from '../overlay/DropdownCaret';
 import { tokenPx } from '../overlay/floating';
 import { PillTabs } from '../pill-tab/PillTabs';
 import { ScrollArea } from '../scroll-area/ScrollArea';
@@ -174,6 +175,7 @@ export function CodeSnippet({
   // The toggle only shows when the code is taller than the collapsed height.
   const bodyRef = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   // A scroll area with nothing focusable inside still has to be reachable by keyboard (as Table's), so each
   // scrolling element takes focus while it overflows.
   const fileKey = current?.id;
@@ -232,6 +234,8 @@ export function CodeSnippet({
         selectionMode="single"
         selectedKeys={[lang.id]}
         onSelectionChange={(ids) => ids[0] && setLangId(ids[0])}
+        open={langOpen}
+        onOpenChange={setLangOpen}
         placement="bottom-end"
         className="bland-code-snippet__menu"
         aria-label={languageLabel}
@@ -242,9 +246,7 @@ export function CodeSnippet({
           aria-label={`${languageLabel}: ${label(lang)}`}
         >
           {label(lang)}
-          <Icon className="bland-code-snippet__caret">
-            <CaretDownIcon />
-          </Icon>
+          <DropdownCaret open={langOpen} className="bland-code-snippet__caret" />
         </button>
       </Menu>
     );

@@ -37,8 +37,29 @@ export default {
     '`status` sets the icon and its color. Turn on `colored` when the message needs more weight than the default neutral surface.',
     'Add up to two `actions`: a primary Button, then a `stroke` Button whose emotion follows what it does (`brand`, or `danger` for a destructive action), not the status. Add `onClose` to let people dismiss it; a banner never hides itself.',
     '`orientation="vertical"` gives the title its own line and puts the actions under the text.',
-    'For a message that floats over the page, use Notification. For a short confirmation, use Toast.',
   ],
+  whenToUse: [
+    'A message is about the whole page or section, such as planned maintenance or a failed payment.',
+    'It should stay in place until people close it or the cause is gone.',
+  ],
+  whenNotToUse: [
+    'For a message that floats over the page and leaves on its own, use Notification.',
+    'For a short confirmation, use Toast.',
+    'For feedback on one field or element, use Alert.',
+  ],
+  variants: {
+    props: { colored: [false, true], orientation: ['vertical', 'horizontal'] },
+    render: ({ colored, orientation }) => (
+      <div style={{ width: 480, maxWidth: '100%', display: 'grid', gap: 'var(--space-xl)' }}>
+        <Banner status="info" colored={colored} orientation={orientation} title="Version 4 is out" actions={actionsFor(orientation, 2)} onClose={() => {}}>
+          Update to get the new reports.
+        </Banner>
+        <Banner status="danger" colored={colored} orientation={orientation} title="Your last payment failed" onClose={() => {}}>
+          Check your card to keep your plan.
+        </Banner>
+      </div>
+    ),
+  },
   components: ['Banner'],
   demo: {
     component: 'Banner',

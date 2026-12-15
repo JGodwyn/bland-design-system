@@ -21,8 +21,37 @@ export default {
     'Name the group with `aria-label` (`role="group"` is set for you).',
     'For a split button, put an IconButton with `CaretDownIcon` inside a Menu as the last item.',
     'Ghost buttons have no edge, so put a `ButtonGroupSeparator` between them; stroke and filled buttons need none.',
-    'To pick one option out of several, use SegmentedBar or PillTabs instead.',
   ],
+  whenToUse: [
+    'Two to four actions work on the same thing and belong together.',
+    'One action is the usual choice and a few related ones sit behind a caret (a split button).',
+  ],
+  whenNotToUse: [
+    'To pick one option out of several, use SegmentedBar or PillTabs.',
+    'For a main action and a way out, such as Save and Cancel, use separate Buttons.',
+    'For more than four actions, use Menu.',
+  ],
+  variants: {
+    props: { type: ['stroke', 'primary', 'secondary', 'ghost'], size: ['md', 'lg', 'sm', 'xs'] },
+    render: ({ type, size }) => (
+      <>
+        <ButtonGroup size={size} aria-label="Message actions">
+          <Button type={type}>Archive</Button>
+          {type === 'ghost' && <ButtonGroupSeparator />}
+          <Button type={type}>Report</Button>
+          {type === 'ghost' && <ButtonGroupSeparator />}
+          <Button type={type}>Snooze</Button>
+        </ButtonGroup>
+        <ButtonGroup size={size} aria-label="Send">
+          <Button type={type}>Send</Button>
+          {type === 'ghost' && <ButtonGroupSeparator />}
+          <Menu items={moreItems} aria-label="More ways to send" placement="bottom-end">
+            <IconButton type={type} icon={<CaretDownIcon />} aria-label="More ways to send" />
+          </Menu>
+        </ButtonGroup>
+      </>
+    ),
+  },
   components: ['ButtonGroup', 'ButtonGroupSeparator'],
   demo: {
     component: 'ButtonGroup',

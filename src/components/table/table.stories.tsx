@@ -175,6 +175,30 @@ export default {
     'The header sits on a tray around the rows. Inside a card or panel, set `flush` for rows edge to edge.',
     'A table wider than its container scrolls sideways. Under long tables, use PaginationTable.',
   ],
+  whenToUse: [
+    'People compare things that share the same details, such as orders or members.',
+    'They sort the data, or pick rows to act on.',
+  ],
+  whenNotToUse: [
+    'For things with a title and a description, use ListItem rows.',
+    'For placing content on a page, use the grid or plain CSS.',
+    'For a few numbers worth seeing first, show them as large figures.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], selectionMode: ['none', 'multiple', 'single'], border: [false, true] },
+    render: ({ size, selectionMode, border }) => (
+      <Table key={selectionMode} size={size} selectionMode={selectionMode} border={border} defaultSelectedKeys={selectionMode === 'none' ? undefined : ['ada']} aria-label="Example people">
+        <Head />
+        <TableBody>
+          {people.map((p) => (
+            <TableRow key={p.key} rowKey={p.key} selectLabel={`Select ${p.name}`}>
+              <PersonCells person={p} size={size} />
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    ),
+  },
   components: ['Table', 'TableHead', 'TableBody', 'TableRow', 'TableHeaderCell', 'TableCell', 'TableExpandCell', 'TableOptionCell'],
   demo: {
     component: 'Table',
@@ -183,6 +207,7 @@ export default {
       sortable: { kind: 'boolean' },
       option: { kind: 'boolean' },
       avatars: { kind: 'boolean' },
+      className: false,
       selectAllLabel: false,
       selectedKeys: false,
       defaultSelectedKeys: false,
@@ -190,6 +215,7 @@ export default {
     render: ({ sortable, option, avatars, ...args }) => {
       const size = (args.size ?? 'sm') as TableSize;
       return (
+        <div style={{ width: 'min(560px, 100cqi)' }}>
         <Table {...(args as Omit<TableProps, 'children'>)} aria-label="People" key={String(args.selectionMode)}>
           <TableHead>
             <TableRow>
@@ -211,6 +237,7 @@ export default {
             ))}
           </TableBody>
         </Table>
+        </div>
       );
     },
     code: ({ sortable, option, avatars, ...args }) => ({ ...args, 'aria-label': 'People' }),

@@ -14,10 +14,11 @@ import {
   type AriaListBoxOptions,
 } from 'react-aria';
 import { useComboBoxState, useSelectState, type Key, type ListState, type Node } from 'react-stately';
-import { CaretDownIcon, CheckCircleIcon, WarningCircleIcon, WarningOctagonIcon, XCircleIcon } from '../../icons';
+import { CheckCircleIcon, WarningCircleIcon, WarningOctagonIcon, XCircleIcon } from '../../icons';
 import { Chip } from '../chip/Chip';
 import { Icon } from '../icon/Icon';
 import { disabledKeysOf, MenuRow, renderItem, type MenuItemData, type MenuSize } from '../menu/items';
+import { DropdownCaret } from '../overlay/DropdownCaret';
 import { FloatingPanel } from '../overlay/FloatingPanel';
 import { ScrollArea } from '../scroll-area/ScrollArea';
 import '../overlay/floating-panel.css';
@@ -199,11 +200,7 @@ function Field({ base, open, filled, labelProps, labelElement, helperProps, setF
   );
 }
 
-const Chevron = () => (
-  <Icon className="bland-dropdown__chevron">
-    <CaretDownIcon />
-  </Icon>
-);
+const Chevron = (props: { open: boolean; keyboard?: boolean }) => <DropdownCaret {...props} className="bland-dropdown__chevron" />;
 
 /**
  * A field that opens a menu of options to pick from. Figma `Type`: `basic` (one option, from a button),
@@ -302,7 +299,7 @@ function SelectDropdown(props: DropdownProps) {
           aria-invalid={status === 'danger' || undefined}
         />
       }
-      chevron={<Chevron />}
+      chevron={<Chevron open={state.isOpen} />}
       hidden={<HiddenSelect state={state} triggerRef={buttonRef} label={label} name={name} isDisabled={disabled} />}
       popover={
         <FloatingPanel
@@ -476,6 +473,8 @@ function FilterableDropdown(props: DropdownSingleProps) {
   const { buttonProps: toggleProps } = useButton(buttonProps, buttonRef);
   const [field, setField] = useState<HTMLDivElement | null>(null);
   const filled = state.inputValue !== '';
+  // For the caret: the keyboard always goes through the input, the pointer through the toggle or the options.
+  const [keyboard, setKeyboard] = useState(false);
 
   const clear = () => {
     state.setInputValue('');
@@ -518,8 +517,8 @@ function FilterableDropdown(props: DropdownSingleProps) {
         ) : null
       }
       chevron={
-        <button {...toggleProps} ref={buttonRef} className="bland-dropdown__toggle">
-          <Chevron />
+        <button {...toggleProps} ref={buttonRef} className="bland-dropdown__toggle" onPointerDownCapture={() => setKeyboard(false)}>
+          <Chevron open={state.isOpen} keyboard={keyboard} />
         </button>
       }
       popover={
@@ -533,7 +532,7 @@ function FilterableDropdown(props: DropdownSingleProps) {
           dismissable={false}
           onClose={state.close}
         >
-          <div className="bland-menu bland-smooth" data-size={menuSize}>
+          <div className="bland-menu bland-smooth" data-size={menuSize} onPointerDownCapture={() => setKeyboard(false)}>
             <ListBox listProps={listBoxProps} state={state} size={menuSize} mark="check" listRef={listBoxRef} />
           </div>
         </FloatingPanel>
@@ -541,6 +540,7 @@ function FilterableDropdown(props: DropdownSingleProps) {
     >
       <input
         {...inputProps}
+        onKeyDownCapture={() => setKeyboard(true)}
         ref={mergeRefs(inputRef, ref as Ref<HTMLInputElement>)}
         className="bland-dropdown__input"
         aria-invalid={status === 'danger' || undefined}

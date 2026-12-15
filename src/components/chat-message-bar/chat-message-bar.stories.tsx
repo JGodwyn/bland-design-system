@@ -85,6 +85,27 @@ export default {
     'Show the message being answered with `reply`, and let people drop it with `onReplyClose`.',
     'Each field button (`onEmoji`, `onSticker`, `onAttach`) shows only when you pass its handler.',
   ],
+  whenToUse: [
+    'People write messages in a chat.',
+    'They may also reply to a message, add files or record a voice note.',
+  ],
+  whenNotToUse: [
+    'For a comment or a description in a form, use TextArea.',
+    'For a single line of text, use TextInput.',
+  ],
+  variants: {
+    props: { border: [true, false], disabled: [false, true] },
+    render: ({ border, disabled }) => (
+      <>
+        <Frame>
+          <ChatMessageBar {...tools} border={border} disabled={disabled} reply={reply} onReplyClose={() => {}} />
+        </Frame>
+        <Frame>
+          <ChatMessageBar {...tools} border={border} disabled={disabled} recording recordingTime="0:12" onRecordCancel={() => {}} onRecordSend={() => {}} />
+        </Frame>
+      </>
+    ),
+  },
   components: ['ChatMessageBar'],
   demo: {
     component: 'ChatMessageBar',

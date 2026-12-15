@@ -106,7 +106,7 @@ function ColorsPage() {
         note={
           <>
             The 13 steps every brand-colored token is built on. A project swaps in its own brand by overriding them; make a set from one color on the{' '}
-            <a href="#/brand">Brand theme</a> page. Components never use the steps directly.
+            <a href="#/brand">Theming</a> page. Components never use the steps directly.
           </>
         }
       >
@@ -124,7 +124,7 @@ function ColorsPage() {
 function TypographyPage() {
   const styles = inCollection('Text styles').filter((t) => t.type === 'FONT');
   const parts = inCollection('Text styles').filter((t) => t.type !== 'FONT');
-  // Each style's value as the page computes it, so it names the fonts picked on the Brand theme page.
+  // Each style's value as the page computes it, so it names the fonts picked on the Theming page.
   const live = useLiveValue();
   return (
     <>

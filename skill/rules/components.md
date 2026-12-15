@@ -233,6 +233,19 @@ const { toast } = useToaster();
 toast('Changes saved.', { status: 'success' });
 ```
 
+For a title, a timestamp or actions, show a Notification from the same hook. Don't place one with your own fixed wrapper or timer: the `Toaster` moves it in, stacks it, announces it and counts it down.
+
+```tsx
+const { notify } = useToaster();
+notify('The file is in the bin for 30 days.', {
+  title: 'File deleted',
+  orientation: 'vertical',
+  actions: (dismiss) => <Button onClick={dismiss}>Undo</Button>,
+});
+```
+
+`position` and `from` on the `Toaster` set where the stack sits and the direction it moves in from. The time only runs while someone is on the page. Pass `duration: null` when the person has to act on the message. `closePlacement` moves the close button, or hides it with `none`; with both, give the notification an action that closes it.
+
 ## Loading regions: one `SkeletonGroup`
 
 **Wrong:**

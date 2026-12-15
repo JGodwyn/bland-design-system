@@ -17,8 +17,29 @@ export default {
     '`emotion` sets the color family. `type` sets the weight: `primary` is a solid fill, `secondary` a soft tint, `outline` a border only.',
     'Keep labels to a word or two.',
     'An icon-only badge needs an `aria-label`. It starts at size `md`, where the icon is large enough to read.',
-    'For a dot or count on an avatar or icon, use Indicator. For a filter people press, use Pill; for a removable value, use Chip.',
   ],
+  whenToUse: [
+    'Something has a status or a category worth seeing at a glance, such as Active or New.',
+    'The label is a word or two and nobody needs to press it.',
+  ],
+  whenNotToUse: [
+    'For a dot or a count on an avatar or icon, use Indicator.',
+    'For a filter people turn on and off, use Pill.',
+    'For a value people can remove, use Chip.',
+  ],
+  variants: {
+    props: { type: ['secondary', 'primary', 'outline'], size: ['md', 'lg', 'xl', 'sm'] },
+    render: ({ type, size }) => (
+      <div className="pg-row">
+        <Badge type={type} size={size} emotion="success" iconStart={<CheckIcon />}>
+          Active
+        </Badge>
+        <Badge type={type} size={size} emotion="danger">
+          Payment failed
+        </Badge>
+      </div>
+    ),
+  },
   components: ['Badge'],
   demo: {
     component: 'Badge',

@@ -39,6 +39,25 @@ export default {
     '`mark={false}` shows the wordmark alone; any image or SVG in `mark` replaces Bland\'s logomark.',
     'The wordmark is a drawing of the word Bland. A product with another name draws its own logo.',
   ],
+  whenToUse: [
+    'A page or an app shows that it is made by Bland, usually in the top bar, the sidebar or the footer.',
+    'It is the way back to the home page (`href`).',
+  ],
+  whenNotToUse: [
+    'For your own product, draw its logo: the wordmark here always reads Bland.',
+    'For a person or a company in a list, use Avatar.',
+  ],
+  variants: {
+    props: { size: ['lg', 'sm'], mono: [false, true] },
+    render: ({ size, mono }) => (
+      <>
+        <Logo size={size} mono={mono} />
+        <Backdrop color="on-color">
+          <Logo size={size} mono color="on-color" />
+        </Backdrop>
+      </>
+    ),
+  },
   components: ['Logo'],
   demo: {
     component: 'Logo',

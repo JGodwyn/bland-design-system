@@ -4,10 +4,12 @@
 //                                   listing every component's page and an Agent skill section
 //   /docs/components/<Name>.md      one page per component: description and every prop, the same text as the
 //                                   agent skill's references/components/<Name>.md (scripts/skill/components.ts)
+//   /docs/installation.md           the Installation page's steps (playground/docs/installationSteps.ts)
 //   /llms-full.txt                  every component page in one file
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { installationMarkdown } from '../playground/docs/installationSteps';
 import { cell, componentPages } from './skill/components';
 
 const root = resolve(import.meta.dirname, '..');
@@ -20,6 +22,7 @@ if (pages.length < 50 || !pages.some((p) => p.name === 'Button')) throw new Erro
 
 mkdirSync(join(out, 'docs/components'), { recursive: true });
 for (const page of pages) writeFileSync(join(out, `docs/components/${page.name}.md`), page.md);
+writeFileSync(join(out, 'docs/installation.md'), installationMarkdown());
 
 let llms = readFileSync(llmsFile, 'utf8').trimEnd();
 llms += `

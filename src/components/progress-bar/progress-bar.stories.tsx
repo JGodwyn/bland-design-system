@@ -27,8 +27,25 @@ export default {
     'Pass `value` from 0 to 100, or set your own `min` and `max`.',
     'Set `status` to `success` or `danger` when the task ends.',
     'Give it a `label`, or an `aria-label`. Add `onCancel` when people can stop the task.',
+  ],
+  whenToUse: [
+    'A task takes a while and you know how far along it is, such as an upload or an import.',
+    'People may want to stop it (`onCancel`).',
+  ],
+  whenNotToUse: [
+    'When you don\'t know how long it takes, use Spinner.',
+    'While a page or a card loads, use Skeleton.',
     'For the steps of a flow, use ProgressWizard.',
   ],
+  variants: {
+    props: { size: ['sm', 'md'], status: ['default', 'success', 'danger'] },
+    render: ({ size, status }) => (
+      <>
+        <ProgressBar label="Uploading photos" size={size} status={status} value={status === 'success' ? 100 : 40} />
+        <ProgressBar label="Importing contacts" size={size} status={status} value={status === 'success' ? 100 : 80} helperText={status === 'danger' ? 'The connection was lost' : '1,240 of 1,550 rows'} onCancel={() => {}} />
+      </>
+    ),
+  },
   components: ['ProgressBar'],
   demo: {
     component: 'ProgressBar',

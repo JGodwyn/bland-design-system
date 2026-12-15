@@ -67,8 +67,11 @@ test('the selected file tab takes the snippet fill (surface-raised), in dark too
 test('the dropdown switcher picks a language from a Menu', async ({ page }) => {
   const snippet = page.getByTestId('controlled');
   const trigger = snippet.getByRole('button', { name: 'Language: python' });
+  const caret = snippet.locator('.bland-code-snippet__caret');
   await trigger.click();
+  await expect(caret).toHaveCSS('rotate', 'x 180deg'); // turned over while the menu is open
   await page.getByRole('menuitemradio', { name: 'javascript' }).click();
+  await expect(caret).toHaveCSS('rotate', 'none');
   await expect(snippet.getByRole('button', { name: 'Language: javascript' })).toBeVisible();
   await expect(snippet.locator('code')).toContainText('updateQuantity(change)');
   await expect(page.getByTestId('controlled-state')).toHaveText('javascript collapsed');

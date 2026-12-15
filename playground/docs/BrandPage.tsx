@@ -1,4 +1,4 @@
-// The Brand theme page (Figma 6773:21840): npm run brand in the browser. Pick a color, see the 13 brand steps it
+// The Theming page (Figma 6773:21840): npm run brand in the browser. Pick a color, see the 13 brand steps it
 // makes (the color lands on the step its lightness belongs on) and the 13 neutral steps tinted toward it (or pure
 // gray), check them, preview them on components in both themes, apply them to the whole site, or go back to
 // Bland's blue.
@@ -146,7 +146,7 @@ export function BrandPage() {
 
   return (
     <>
-      <PageHeader title="Brand theme" href={brandPage.href}>
+      <PageHeader title="Theming" href={brandPage.href}>
         <p>
           Make Bland your project’s own. Pick a brand color and Bland makes the 13 shades its components use and checks that text on them stays readable; add extra
           colors for your own UI and charts; choose the fonts for body text, headings and code. Preview it all in both themes, try it across this whole site, then copy one
@@ -158,7 +158,7 @@ export function BrandPage() {
       {/* Figma 6806:6170: the tools sit in tabs; the preview shows under How to use only. */}
       <section className="docs-section docs-brand-tabs" id="colors" data-toc="Colors" aria-label="Colors">
         <SectionTabs
-          aria-label="Brand theme"
+          aria-label="Theming"
           value={tab}
           onValueChange={setTab}
           items={[
@@ -865,7 +865,7 @@ function Swatch({ color, children, ref }: { color: string; children: ReactNode; 
 
 function ScaleRow({ label, scale }: { label: string; scale: Scale }) {
   return (
-    <ScrollArea axis="x" className="docs-brand-scale" viewportProps={{ role: 'group', 'aria-label': label } as HTMLAttributes<HTMLDivElement>}>
+    <ScrollArea axis="x" scrollbar={false} className="docs-brand-scale" viewportProps={{ role: 'group', 'aria-label': label } as HTMLAttributes<HTMLDivElement>}>
       <ol>
         {STEPS.map((s) => (
           <li key={s}>

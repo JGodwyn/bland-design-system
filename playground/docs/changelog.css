@@ -1,0 +1,224 @@
+/*
+ * The Changelog page (Changelog.tsx; Figma 7753:231341). The page around it is docs.css.
+ * Phone and tablet, which Figma doesn't draw: the dates are a row between the note and the cards.
+ */
+.docs-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+}
+.docs-log-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* ---- Dates ---- */
+.docs-log-dates {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+.docs-log-year {
+  --bland-radius: var(--rad-md);
+
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xs);
+  background: var(--surface-alpha);
+  color: var(--text-bold);
+  font: var(--type-body-lg-bold);
+}
+.docs-log-year > span {
+  min-width: 56px; /* Figma's; no token */
+  text-align: center;
+}
+/* Icon Button xs with Figma's fill, corners and icon/sm caret at stroke-md. */
+.docs-log-year .bland-icon-button.bland-button {
+  --bland-radius: var(--rad-sm);
+  --bland-icon-size: var(--icon-sm);
+}
+.docs-log-year .bland-icon-button.bland-button:not(:hover, :active) {
+  background-color: var(--surface-alpha);
+}
+.docs-log-year .bland-icon-button.bland-button .bland-icon > svg[stroke] {
+  stroke-width: var(--stroke-md);
+}
+.docs-log-scroll {
+  align-self: stretch;
+  min-width: 0;
+}
+.docs-log-list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate; /* the tint goes under every date, also the ones it passes */
+}
+.docs-log-list > li {
+  position: relative;
+}
+.docs-log-date {
+  display: block;
+  border-radius: var(--rad-xs);
+  color: var(--text-subtle);
+  font: var(--type-body-lg);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-xs) var(--easing-ease);
+}
+.docs-log-date.bland-focus-ring:focus-visible {
+  outline-offset: calc(-1 * var(--stroke-lg)); /* inside, so the scroll area doesn't cut it */
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-log-date:hover {
+    color: var(--text-bold);
+  }
+}
+.docs-log-date > time {
+  display: inline-block; /* so it can move and scale (Changelog.tsx) */
+}
+/* The picked date: larger, on a brand tint that fades out over fade/md at both sides. */
+.docs-log-tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to right, transparent, var(--surface-brand-light) var(--fade-md), var(--surface-brand-light) calc(100% - var(--fade-md)), transparent);
+}
+.docs-log-date[aria-current] {
+  padding: var(--space-xs) var(--fade-md);
+  color: var(--text-brand);
+  font: var(--type-title-lg);
+}
+
+/* ---- Cards: a surface-200 tray, its title on the tray and the text in a bordered box ---- */
+.docs-log-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl); /* Figma's space-md read as one block (Godwin 2026-12-15) */
+  min-width: 0;
+}
+.docs-log-card {
+  padding: var(--space-xs);
+  background: var(--surface-200);
+}
+.docs-log-card-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--surface-100);
+  border: var(--stroke-sm) solid var(--border-bold);
+}
+.docs-log-card,
+.docs-log-card-box {
+  border-radius: var(--rad-lg);
+  corner-shape: superellipse(2);
+}
+@supports (corner-shape: superellipse(2)) {
+  .docs-log-card,
+  .docs-log-card-box {
+    border-radius: calc(2 * var(--rad-lg)); /* twice the radius, as .bland-smooth draws it */
+  }
+}
+.docs-log-card-head {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-bold);
+  font: var(--type-body-lg);
+}
+.docs-log-card-head > h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--type-body-lg-bold);
+  overflow-wrap: anywhere;
+}
+.docs-log-card-box > :is(p, ul) {
+  margin: 0;
+  color: var(--text-bold);
+  font: var(--type-body-lg);
+  overflow-wrap: anywhere;
+}
+.docs-log-card-box > ul {
+  padding-inline-start: var(--space-xl);
+}
+.docs-log-card-box strong {
+  font: var(--type-body-lg-bold);
+}
+
+@media (min-width: 768px) {
+  .docs-log-card-head {
+    flex-direction: row;
+    gap: var(--space-sm);
+  }
+  .docs-log-card-head > span {
+    flex: none;
+  }
+  .docs-log-dates {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-xl);
+  }
+  .docs-log-scroll {
+    flex: 1;
+    align-self: auto;
+  }
+}
+
+/* Desktop: the dates are a rail on the left that stays put while the article scrolls. */
+@media (min-width: 1280px) {
+  /* There is no contents rail: its empty column gives way first, so the article keeps Figma's 720 down to 1280. */
+  .docs:has(.docs-log) {
+    grid-template-columns: var(--sidebar-width) minmax(1008px, 1fr) minmax(0, var(--sidebar-width));
+  }
+  .docs-content:has(> .docs-log) {
+    max-width: 1040px; /* the 200 rail, the gap and the article's 800 */
+  }
+  .docs-log {
+    grid-template-columns: 200px minmax(0, 1fr); /* Figma's rail; no token */
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-3xl);
+  }
+  .docs-log-intro,
+  .docs-log-cards {
+    grid-column: 2;
+  }
+  .docs-log-dates {
+    --_top: calc(var(--control-sm) + var(--space-2xl) + 2 * var(--space-lg) + var(--space-4xl)); /* where it starts, level with the title */
+
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: var(--_top);
+    flex-direction: column;
+    gap: var(--space-3xl); /* the year stands well clear of the dates (Godwin 2026-12-15; Figma 8) */
+    max-height: calc(100vh - var(--_top) - var(--space-2xl));
+  }
+  .docs-log-scroll {
+    flex: 0 1 auto;
+    align-self: stretch;
+    min-height: 0;
+    max-height: 400px; /* Figma's, then the list scrolls; no token */
+  }
+  .docs-log-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-sm);
+    width: auto;
+  }
+  /* The previous and next links line up with the article, not the dates. */
+  .docs-content:has(> .docs-log) > .docs-pager {
+    margin-inline-start: calc(200px + var(--space-3xl));
+  }
+}

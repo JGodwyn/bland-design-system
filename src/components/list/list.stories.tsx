@@ -75,6 +75,36 @@ export default {
     'When the trailing slot holds its own control, such as a Toggle, leave out `href` and `onClick`, so one control never sits inside another.',
     'The description stays on one line; `lines="3+"` lets it wrap. `flush` drops the resting fill for rows inside a card.',
   ],
+  whenToUse: [
+    'People scan or pick from similar things, such as contacts, settings or search results.',
+    'Each row holds a title and maybe a description, an avatar or a control.',
+  ],
+  whenNotToUse: [
+    'For data people compare across columns, use Table.',
+    'For actions behind a button, use Menu.',
+    'For conversations, use ChatListItem.',
+  ],
+  variants: {
+    props: { lines: ['2', '1', '3+'], flush: [false, true] },
+    render: ({ lines, flush }) => {
+      const about = (text: string) => (lines === '1' ? undefined : text);
+      const wraps = lines === '3+' ? '3+' : '2';
+      return (
+        <Rows label="Example rows">
+          <ListItem
+            title="Ada Lovelace"
+            description={about('Owner, joined in March and runs the design team')}
+            lines={wraps}
+            flush={flush}
+            leading={<Avatar initials="AL" size={lines === '1' ? 'sm' : 'lg'} />}
+            trailing={<Icon><CaretRightIcon /></Icon>}
+            onClick={() => {}}
+          />
+          <ListItem title="Email updates" description={about('One message a week, sent on Monday morning')} lines={wraps} flush={flush} trailing={<Toggle aria-label="Email updates" defaultChecked />} />
+        </Rows>
+      );
+    },
+  },
   components: ['ListItem'],
   demo: {
     component: 'ListItem',

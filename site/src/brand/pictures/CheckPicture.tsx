@@ -1,4 +1,4 @@
-// Step 2, the contrast check, as a small copy of what the Brand theme page does when you change the color
+// Step 2, the contrast check, as a small copy of what the Theming page does when you change the color
 // (playground/docs/BrandPage.tsx, Contrast; Godwin 2026-11-11: "mirror, however minified, what happens on the Brand
 // theme page"). The color card goes from Bland's blue to #e11d74 and its shades follow; the page's "Contrast
 // warning" Banner folds in with Fix contrast and Show breakdown; the breakdown opens on the one real miss the brand

@@ -94,6 +94,30 @@ export default {
     'Pick the heading level with `titleAs` (`h2` by default) to fit the page\'s outline.',
     'Bland ships no illustration: pass your own in `illustration`, or leave it out.',
   ],
+  whenToUse: [
+    'A list, table, panel or page has nothing in it yet.',
+    'A search or a filter found nothing.',
+  ],
+  whenNotToUse: [
+    'While content is loading, use Skeleton or Spinner.',
+    'When something went wrong on a page that still has content, use Banner.',
+  ],
+  variants: {
+    props: { size: ['sm', 'lg'], illustration: [true, false], actions: [true, false] },
+    height: 480,
+    render: ({ size, illustration, actions }) => (
+      <Frame size={size}>
+        <EmptyState
+          size={size}
+          titleAs="h3"
+          title="No projects yet"
+          description="Create your first project, or import one you already have."
+          illustration={illustration ? <PackageArt size={size} /> : undefined}
+          actions={actions ? actionSets.two : undefined}
+        />
+      </Frame>
+    ),
+  },
   components: ['EmptyState'],
   demo: {
     component: 'EmptyState',

@@ -1,4 +1,4 @@
-// Figma Plugin API script, run through the Figma MCP `use_figma` tool (read-only).
+// Figma Plugin API script, run with `figma-bridge run` or the Figma MCP `use_figma` tool (read-only).
 // Returns { count, hash } of the variables in the same compact format as dump-tokens.js.
 // Compare with `npx tsx scripts/figma/checksum.ts`: equal hashes mean the repo matches Figma.
 

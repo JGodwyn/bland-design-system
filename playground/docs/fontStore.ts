@@ -1,4 +1,4 @@
-// The fonts picked on the Brand theme page's Fonts tab, applied to the whole docs site: --font-body, --font-heading
+// The fonts picked on the Theming page's Fonts tab, applied to the whole docs site: --font-body, --font-heading
 // and --font-code set on <html>, where tokens.css computes every --type-* text style, so every page follows. Body and
 // heading pick from six self-hosted presets, code from four monospace ones (Fontsource packages, the same files a
 // project installs), so the docs site never calls a font host. A font's stylesheets load only once it is picked;

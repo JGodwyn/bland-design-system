@@ -31,8 +31,28 @@ export default {
     'Give it a `label`, and put help or an error in `helperText`.',
     'When the text is invalid, set `status="danger"` and say why in `helperText`.',
     '`rows` sets the starting height (4 lines). People can drag it taller unless `resizable={false}`.',
-    'For a single line, use TextInput.',
   ],
+  whenToUse: [
+    'People write more than one line, such as a comment, a note or a description.',
+  ],
+  whenNotToUse: [
+    'For a single line, use TextInput.',
+    'For a message in a chat, use ChatMessageBar.',
+    'For code people only read, use CodeSnippet.',
+  ],
+  variants: {
+    props: { status: ['default', 'danger', 'success', 'warning'], border: [true, false] },
+    render: ({ status, border }) => (
+      <>
+        <div style={column}>
+          <TextArea label="Comment" placeholder="What should we change?" status={status} border={border} rows={3} helperText={helper[status as TextAreaStatus]} />
+        </div>
+        <div style={column}>
+          <TextArea label="About you" status={status} border={border} rows={3} defaultValue="I design tools for small teams." />
+        </div>
+      </>
+    ),
+  },
   components: ['TextArea'],
   demo: {
     component: 'TextArea',

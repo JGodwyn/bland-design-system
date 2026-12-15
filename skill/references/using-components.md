@@ -19,7 +19,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | A hint on hover or focus | `Tooltip` (text only, nothing clickable inside) |
 | Feedback tied to a field | `Alert` (`status`, `size`; `neutral` for a quiet note) |
 | A message about a page or section | `Banner` |
-| Feedback after an action | `Toast` (through `useToaster`) or `Notification` |
+| Feedback after an action | `Toast` or `Notification` (through `useToaster`: `toast()`, `notify()`) |
 | Loading with a known layout | `Skeleton` inside a `SkeletonGroup` |
 | Loading with no known layout or length | `Spinner` |
 | Known progress | `ProgressBar`; steps of a flow, `ProgressWizard` (`orientation="vertical"` for steps down the side of a page, `"auto"` to go vertical on phones) |
@@ -52,7 +52,7 @@ Props for every component are in `components.md`, generated from the package. Th
 - **Skeleton**: one `SkeletonGroup` per loading region carries `aria-busy` and the single "Loading" announcement; skeletons inside it are silent. `type` is the text style the real text uses, `shape="circle"` with the Avatar's `size`, `shape="rect"` with the image's height. Set `loading={false}` on the group and render the content when it arrives. Never put `aria-busy` or a Loading text on each skeleton.
 - **Spinner**: give `label` saying what is loading (`showLabel` to show it). `decorative` inside a loading Button or an `aria-busy` region.
 - **Tooltip**: wraps one focusable element that forwards `ref` (every Bland control does). Keep its content non-interactive.
-- **Table**: give it `aria-label` or `aria-labelledby`. It scrolls sideways inside itself when its columns don't fit. It draws its own tray (rounded corners, the header around the rows' card; `border` adds a thin border); inside a card or panel set `flush` so the rows run edge to edge.
+- **Table**: give it `aria-label` or `aria-labelledby`. It scrolls sideways inside itself when its columns don't fit. It draws its own tray (rounded corners, the header around the rows' card, which has its own thin border; `border` adds one around the tray); inside a card or panel set `flush` so the rows run edge to edge.
 - **Sidebar**: the minimized rail opens over the page, past its own box, so no ancestor may clip it (`overflow: hidden`) narrower than `--sidebar-width`. For a product logo in the rail, pass `top` as `({ rail }) => (rail ? <Mark /> : <Logo />)`. It has no phone layout. `selectedStyle="raised"` for a white current row instead of the brand tint, `floating` to float it off the screen edges (it takes 8px more width), `border={false}` on a gray page.
 - **ChatBubble audio**: the project owns the `<audio>` element and its playback; the bubble only draws it (`playing`, `onPlayingChange`, `progress`, `duration`).
 - **Copy buttons** (CodeSnippet, CodeText) work on plain-http pages too.

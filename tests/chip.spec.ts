@@ -1,5 +1,5 @@
 // Behaviour of Chip: sizes, the close button's name, keyboard, hit area and focus ring.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { openStory, clickToFocus } from './stories';
 
 test.beforeEach(async ({ page }) => {
@@ -15,6 +15,26 @@ test('chips are chip/* high and the count and close boxes chip/trail-*', async (
     const count = (await page.locator(`.bland-chip[data-size="${size}"] .bland-chip__count`).first().boundingBox())!;
     expect(count.height).toBe(trail);
     expect(count.width).toBeGreaterThanOrEqual(trail);
+  }
+});
+
+test('a count and a close button together sit as close as the box is to the end edge; the label keeps its gap', async ({ page }) => {
+  for (const [size, gap] of [['sm', 2], ['md', 2], ['lg', 4]] as const) {
+    const chip = page.locator(`.bland-chip[data-size="${size}"]:has(.bland-chip__count + .bland-chip__close)`);
+    const rect = async (l: Locator) => (await l.boundingBox())!;
+    const box = await rect(chip);
+    const label = await rect(chip.locator('.bland-chip__label'));
+    const count = await rect(chip.locator('.bland-chip__count'));
+    const close = await rect(chip.locator('.bland-chip__close'));
+    expect(close.x - (count.x + count.width)).toBeCloseTo(gap, 1);
+    expect(box.x + box.width - 1 - (close.x + close.width)).toBeCloseTo(gap, 1); // inside the 1px border
+    expect(count.x - (label.x + label.width)).toBeCloseTo(8, 1);
+
+    // Without a count the close button keeps the label's gap.
+    const plain = page.locator(`.bland-chip[data-size="${size}"]:has(.bland-chip__label + .bland-chip__close)`).first();
+    const plainLabel = await rect(plain.locator('.bland-chip__label'));
+    const plainClose = await rect(plain.locator('.bland-chip__close'));
+    expect(plainClose.x - (plainLabel.x + plainLabel.width)).toBeCloseTo(8, 1);
   }
 });
 

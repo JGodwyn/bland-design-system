@@ -7,7 +7,9 @@ Install with `npm install bland-ui`, load `bland-ui/tokens.css`, then import com
 ## Docs
 
 - [Documentation](/docs/): every component with live demos, props and the token reference
-- [Brand theme](/docs/#/brand): make a brand override from one color and check its pairings
+- [Installation](/docs/installation.md): as Markdown; install with npm, pnpm, Yarn or Bun, load the styles in Vite or Next.js, add a brand and dark mode, fix common problems
+- [Theming](/docs/#/brand): make a brand override from one color and check its pairings
+- [Changelog](/docs/#/changelog): what changed in each version, by release date, and what a project has to change
 - [Components](/docs/#/components/button): the component pages, starting with Button
 
 ## Package

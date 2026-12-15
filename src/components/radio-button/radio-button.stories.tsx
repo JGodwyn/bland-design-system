@@ -29,8 +29,26 @@ export default {
   usage: [
     'Put radios in a RadioGroup, and name it with `aria-label` or `aria-labelledby`.',
     'Pick a default with `defaultValue` when one option suits most people.',
-    'For more than about seven options, use Dropdown. When people can pick several, use Checkbox.',
   ],
+  whenToUse: [
+    'People pick exactly one option out of two to about seven.',
+    'Seeing every option side by side helps them choose.',
+  ],
+  whenNotToUse: [
+    'When people can pick several, use Checkbox.',
+    'For more than about seven options, use Dropdown.',
+    'For switching a view at once, use SegmentedBar.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md'], orientation: ['vertical', 'horizontal'], disabled: [false, true] },
+    render: ({ size, orientation, disabled }) => (
+      <RadioGroup size={size} orientation={orientation} disabled={disabled} defaultValue="pro" aria-label="Example plans">
+        <Radio value="free">Free</Radio>
+        <Radio value="pro">Pro</Radio>
+        <Radio value="team">Team</Radio>
+      </RadioGroup>
+    ),
+  },
   components: ['Radio', 'RadioGroup'],
   demo: {
     component: 'Radio',

@@ -22,11 +22,28 @@ export default {
   description:
     'Shows that something is loading: a section, a card, or the text beside it. A `ring` that turns or `spokes` that fade in turn, from icon size up to `2xl` for a whole page.',
   usage: [
-    'Use it when the wait has no known length; when you know how far along it is, use a ProgressBar, and when the layout is known, a Skeleton.',
     'It tells screen readers "Loading" once; change `label` to say what is loading, and turn on `showLabel` to show it too.',
     'Inside something that already says it is loading (a loading Button, an `aria-busy` region), make it `decorative`.',
     'Without a `size` it takes the icon size of the component around it, so it can stand in for an icon.',
   ],
+  whenToUse: [
+    'Something is loading and nobody can say how long it takes.',
+    'The wait is short, or the part that loads is small.',
+  ],
+  whenNotToUse: [
+    'When you know how far along it is, use ProgressBar.',
+    'When you know how the content will be laid out, use Skeleton.',
+    'For a button that is working, set `loading` on the Button.',
+  ],
+  variants: {
+    props: { type: ['ring', 'spokes'], size: ['lg', 'xl', '2xl', 'md', 'sm', 'xs'], color: ['default', 'subtle', 'brand'] },
+    render: ({ type, size, color }) => (
+      <div className="pg-row" style={{ gap: 'var(--space-4xl)' }}>
+        <Spinner type={type} size={size} color={color} showLabel label="Saving" />
+        <Spinner type={type} size={size} color={color} showLabel label="Loading reports" labelPlacement="bottom" />
+      </div>
+    ),
+  },
   components: ['Spinner'],
   demo: {
     component: 'Spinner',

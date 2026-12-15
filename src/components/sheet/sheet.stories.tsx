@@ -15,6 +15,7 @@ const staticBox: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   translate: 'none',
+  opacity: 1, // closed sheets are see-through under reduced motion
   maxWidth: '100%',
 };
 
@@ -123,8 +124,25 @@ export default {
     '`end` and `start` follow the reading direction: in a right-to-left language the end sheet comes in from the left.',
     'Set `floating` to detach it from the screen edges, with every corner rounded.',
     'Give it a `title`. Without one, name it with `aria-label`. List the primary action first in `actions`.',
-    'For a decision that needs an answer before anything else, use Modal.',
   ],
+  whenToUse: [
+    'People look at details, edit a record or set filters without losing their place.',
+    'On a phone, a few choices or the navigation open over the page.',
+  ],
+  whenNotToUse: [
+    'For a decision that needs an answer, use Modal.',
+    'For a small panel next to a button, use Popover.',
+    'For a long form with many parts, use a page of its own.',
+  ],
+  variants: {
+    props: { side: ['end', 'start', 'bottom'], floating: [false, true] },
+    height: 520,
+    render: ({ side, floating }) => (
+      <Panel side={side} floating={floating} title="Filters" description={description} actions={two(() => {})}>
+        {filters}
+      </Panel>
+    ),
+  },
   components: ['Sheet'],
   demo: {
     component: 'Sheet',

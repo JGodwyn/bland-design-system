@@ -83,12 +83,16 @@ export {
   useToaster,
   type ToasterProps,
   type ToasterApi,
+  type ToasterFrom,
+  type ToasterPosition,
   type ToastOptions,
+  type NotifyOptions,
 } from './components/toast/Toaster';
 export {
   Notification,
   type NotificationProps,
   type NotificationStatus,
+  type NotificationClosePlacement,
   type NotificationOrientation,
 } from './components/notification/Notification';
 export type { MessageIcon } from './components/message/Message';

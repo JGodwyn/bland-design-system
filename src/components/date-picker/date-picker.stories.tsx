@@ -40,6 +40,28 @@ export default {
     'Limit the dates with `minValue` and `maxValue`. A date outside them turns the field to `danger` on its own.',
     'Set `confirm` to add Cancel and Apply, so a pick only counts once it is applied.',
   ],
+  whenToUse: [
+    'A form asks for one date.',
+    'People may know the date and type it, or look it up in the calendar.',
+  ],
+  whenNotToUse: [
+    'For a start and an end date, use DateRangePicker.',
+    'When picking a date is the main task on the page, use Calendar.',
+    'For a time of day, use TimePicker.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], status: ['default', 'danger', 'success', 'warning'] },
+    render: ({ size, status }) => (
+      <>
+        <div style={column}>
+          <DatePicker label="Start date" locale="en-GB" size={size} status={status} helperText={helper[status as DatePickerStatus]} />
+        </div>
+        <div style={column}>
+          <DatePicker label="Delivery date" locale="en-GB" size={size} status={status} defaultValue="2026-12-18" />
+        </div>
+      </>
+    ),
+  },
   components: ['DatePicker'],
   demo: {
     component: 'DatePicker',

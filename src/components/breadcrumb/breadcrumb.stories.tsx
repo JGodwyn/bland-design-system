@@ -24,8 +24,25 @@ export default {
     'Set `maxItems` for deep trails: Bland keeps the first item and the last two, and folds the rest into a menu.',
     'Pass `renderLink` to render your router\'s link component.',
     'Pick a `size` to match the text around it: `lg` (default) beside a page title, `md` or `sm` in denser layouts.',
-    'Don\'t use it on flat sites, or as a page\'s only navigation.',
   ],
+  whenToUse: [
+    'Pages sit three or more levels deep and people move back up through them.',
+    'People often arrive from a search or a link and need to see where they are.',
+  ],
+  whenNotToUse: [
+    'For a flat site, leave it out: it would only repeat the menu.',
+    'For a site\'s main navigation, use Sidebar or TabBar.',
+    'For the steps of a flow, use ProgressWizard.',
+  ],
+  variants: {
+    props: { size: ['lg', 'md', 'sm'] },
+    render: ({ size }) => (
+      <>
+        <Breadcrumb {...prevent} aria-label="Short trail" size={size} items={trail(3)} />
+        <Breadcrumb {...prevent} aria-label="Folded trail" size={size} items={trail(7)} maxItems={4} />
+      </>
+    ),
+  },
   components: ['Breadcrumb'],
   demo: {
     component: 'Breadcrumb',

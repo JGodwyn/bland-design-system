@@ -22,8 +22,32 @@ export default {
   usage: [
     'Turn on `ring` when it sits on an Avatar or an image, so it stands out from what is underneath.',
     'A dot has no text, so give it an `aria-label` when its meaning isn\'t shown nearby.',
-    'For a label beside content, use Badge.',
   ],
+  whenToUse: [
+    'Something has news or a state that fits in a dot, such as online or unread.',
+    'A small count belongs to an icon, an avatar or a tab.',
+  ],
+  whenNotToUse: [
+    'For a label in words beside content, use Badge.',
+    'For a message people must read, use Alert or Banner.',
+  ],
+  variants: {
+    props: { type: ['primary', 'secondary'], emotion: ['danger', 'brand', 'success', 'warning', 'neutral'], size: ['lg', 'xl', '2xl', 'md', 'sm'] },
+    render: ({ type, emotion, size }) => (
+      <div className="pg-row" style={{ gap: 'var(--space-2xl)' }}>
+        <Indicator type={type} emotion={emotion} size={size}>
+          3
+        </Indicator>
+        <div style={swatch}>
+          <span style={corner}>
+            <Indicator type={type} emotion={emotion} size={size} ring>
+              3
+            </Indicator>
+          </span>
+        </div>
+      </div>
+    ),
+  },
   components: ['Indicator'],
   demo: {
     component: 'Indicator',

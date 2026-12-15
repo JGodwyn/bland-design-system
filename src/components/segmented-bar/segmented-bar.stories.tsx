@@ -28,8 +28,29 @@ export default {
   usage: [
     'Without panels it is a radio group: give it a `name` for forms. Give the items a `panel` and it becomes tabs.',
     'Keep labels to a word each, or show icons with `hideLabel`.',
-    'For more than four options, use Dropdown or tabs.',
   ],
+  whenToUse: [
+    'People pick one of two to four short options, such as Day, Week and Month.',
+    'The choice takes effect at once and space is tight.',
+  ],
+  whenNotToUse: [
+    'For more than four options, use Dropdown or PillTabs.',
+    'For options with long names, use RadioGroup.',
+    'For one setting that is on or off, use Toggle.',
+  ],
+  variants: {
+    props: { size: ['md', 'lg', 'sm'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <>
+        <div style={{ width: 320, maxWidth: '100%' }}>
+          <SegmentedBar aria-label="Period" size={size} disabled={disabled} items={segments(3)} />
+        </div>
+        <div style={{ width: 320, maxWidth: '100%' }}>
+          <SegmentedBar aria-label="Owner" size={size} disabled={disabled} items={[{ id: 'mine', label: 'Mine', icon: <UserIcon /> }, { id: 'all', label: 'All', icon: <InfoIcon /> }]} />
+        </div>
+      </>
+    ),
+  },
   components: ['SegmentedBar'],
   demo: {
     component: 'SegmentedBar',

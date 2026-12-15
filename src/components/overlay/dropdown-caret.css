@@ -1,0 +1,23 @@
+/*
+ * The caret of anything that opens a list (DropdownCaret.tsx). Figma swaps CaretDown for CaretUp; code flips the one
+ * caret over, top to bottom (Godwin 2026-12-15: a flip, not a spin). duration/lg with easing/ease both ways: a flip
+ * is seen as its height folding to nothing and back, so a steep curve (easing/out) does most of it in one frame.
+ */
+
+.bland-dropdown-caret {
+  transition: rotate var(--duration-lg) var(--easing-ease);
+}
+
+.bland-dropdown-caret[data-open] {
+  rotate: x 180deg;
+}
+
+.bland-dropdown-caret[data-instant] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bland-dropdown-caret {
+    transition: none;
+  }
+}

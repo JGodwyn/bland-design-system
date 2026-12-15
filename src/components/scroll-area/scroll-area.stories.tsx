@@ -10,15 +10,37 @@ export default {
   usage: [
     'Use it for any area of your own that scrolls: `axis="y"` (the default) or `axis="x"`.',
     'Use `fadeSize="sm"` in compact areas such as menus.',
-    'Text that is cut short isn\'t overflow: it ends in an ellipsis instead.',
   ],
+  whenToUse: [
+    'A part of your own layout has a fixed size and its content can be longer, such as a panel or a feed.',
+    'A row of items runs past the side on small screens (`axis="x"`).',
+  ],
+  whenNotToUse: [
+    'For the page itself, let the browser scroll it.',
+    'For text that is cut short on one line, end it in an ellipsis.',
+    'Inside Bland components that scroll, such as Menu or Modal: they already have it.',
+  ],
+  variants: {
+    props: { axis: ['y', 'x'], fadeSize: ['md', 'sm'] },
+    render: ({ axis, fadeSize }) => (
+      <ScrollArea key={axis} axis={axis} fadeSize={fadeSize} viewportProps={{ tabIndex: 0, role: 'group', 'aria-label': 'Example rows' }} style={{ width: 'min(320px, 100%)', height: axis === 'x' ? undefined : 240, border: 'var(--stroke-sm) solid var(--border-subtle)', borderRadius: 'var(--rad-md)' }}>
+        <div style={{ display: 'flex', flexDirection: axis === 'x' ? 'row' : 'column', gap: 'var(--space-sm)', padding: 'var(--space-lg)', width: axis === 'x' ? 'max-content' : undefined }}>
+          {rows.map((r) => (
+            <span key={r} style={{ padding: 'var(--space-xs) var(--space-sm)', background: 'var(--surface-200)', borderRadius: 'var(--rad-sm)' }}>
+              {r}
+            </span>
+          ))}
+        </div>
+      </ScrollArea>
+    ),
+  },
   components: ['ScrollArea'],
   demo: {
     component: 'ScrollArea',
     args: { axis: 'y', fadeSize: 'md' },
     controls: { viewportProps: false },
     render: ({ axis, fadeSize }) => (
-      <ScrollArea axis={axis} fadeSize={fadeSize} style={{ width: 'min(320px, 100%)', height: 200, border: 'var(--stroke-sm) solid var(--border-subtle)', borderRadius: 'var(--rad-md)' }}>
+      <ScrollArea axis={axis} fadeSize={fadeSize} viewportProps={{ tabIndex: 0, role: 'group', 'aria-label': 'Rows' }} style={{ width: 'min(320px, 100%)', height: 200, border: 'var(--stroke-sm) solid var(--border-subtle)', borderRadius: 'var(--rad-md)' }}>
         <div style={{ display: 'flex', flexDirection: axis === 'x' ? 'row' : 'column', gap: 'var(--space-sm)', padding: 'var(--space-lg)', width: axis === 'x' ? 'max-content' : undefined }}>
           {rows.map((r) => (
             <span key={r} style={{ padding: 'var(--space-xs) var(--space-sm)', background: 'var(--surface-200)', borderRadius: 'var(--rad-sm)' }}>{r}</span>

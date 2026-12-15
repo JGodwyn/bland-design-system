@@ -34,6 +34,28 @@ export default {
     'An end before the start turns the fields to `danger` on their own.',
     'In a form, `startName` and `endName` name the two values.',
   ],
+  whenToUse: [
+    'A form asks for a start and an end date, such as a stay or the period of a report.',
+    'The two dates depend on each other, so picking them in one calendar helps.',
+  ],
+  whenNotToUse: [
+    'For one date, use DatePicker.',
+    'When the dates are the main task on the page, use Calendar with `range`.',
+    'For a few set periods, such as the last 7 or 30 days, use SegmentedBar or Dropdown.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], status: ['default', 'danger', 'success', 'warning'] },
+    render: ({ size, status }) => (
+      <>
+        <div style={row}>
+          <DateRangePicker locale="en-GB" aria-label="Report period" size={size} status={status} />
+        </div>
+        <div style={row}>
+          <DateRangePicker locale="en-GB" aria-label="Your stay" size={size} status={status} defaultValue={{ start: '2026-12-09', end: '2026-12-18' }} startLabel="Check in" endLabel="Check out" />
+        </div>
+      </>
+    ),
+  },
   components: ['DateRangePicker'],
   demo: {
     component: 'DateRangePicker',

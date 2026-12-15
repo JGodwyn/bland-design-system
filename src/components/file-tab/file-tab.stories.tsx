@@ -47,6 +47,24 @@ export default {
     'Put a file-type icon in each item\'s `leading`. A `minimized` tab shows only that.',
     'Name the row with `aria-label`. Tabs that don\'t fit scroll sideways.',
   ],
+  whenToUse: [
+    'People have several files or documents open and move between them.',
+    'They can close the ones they are done with.',
+  ],
+  whenNotToUse: [
+    'For the sections of one page, use SectionTabs.',
+    'For views of the same content, use PillTabs.',
+    'For a site\'s main navigation, use Sidebar or TabBar.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], minimized: [false, true] },
+    render: ({ size, minimized }) => (
+      <>
+        <FileTabs aria-label="Open files" size={size} items={tabs(4, { leading: <FileIcon />, minimized })} onClose={noop} />
+        <FileTabs aria-label="Example files" size={size} items={tabs(3, { leading: <FileIcon />, minimized })} />
+      </>
+    ),
+  },
   components: ['FileTabs'],
   demo: {
     component: 'FileTabs',

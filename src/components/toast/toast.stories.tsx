@@ -48,8 +48,29 @@ export default {
   usage: [
     'Wrap your app in `Toaster`, then show toasts with `useToaster()`.',
     'Keep it to one short sentence. People can miss a toast, so never put something they must act on in one.',
-    'For a message with a title, actions or a close button, use Notification.',
   ],
+  whenToUse: [
+    'People did something and a few words confirm it, such as Saved or Link copied.',
+    'Nothing is lost if they miss it.',
+  ],
+  whenNotToUse: [
+    'For a message with a title, actions or a close button, use Notification.',
+    'For an error on a field, use Alert or the field\'s `helperText`.',
+    'For something people must act on, use Banner or Modal.',
+  ],
+  variants: {
+    props: { status: ['success', 'info', 'danger', 'warning'], icon: [true, false] },
+    render: ({ status, icon }) => (
+      <>
+        <Toast status={status} icon={icon}>
+          Changes saved
+        </Toast>
+        <Toast status={status} icon={icon}>
+          Link copied
+        </Toast>
+      </>
+    ),
+  },
   components: ['Toast', 'Toaster'],
   demo: {
     component: 'Toast',

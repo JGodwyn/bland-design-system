@@ -9,10 +9,10 @@ How Bland components move. The rules come from Emil Kowalski's animation skills 
 | `--duration-xs` | 125ms | Tooltips, hover and color changes |
 | `--duration-sm` | 160ms | Press feedback |
 | `--duration-md` | 200ms | Dropdowns, popovers, accordion |
-| `--duration-lg` | 250ms | Modals. The ceiling for UI motion |
-| `--duration-xl` | 400ms | Reserved for Toast |
+| `--duration-lg` | 250ms | Modals, the dropdown caret's flip. The ceiling for UI motion |
+| `--duration-xl` | 400ms | Reserved for Toast and Notification: moving in from off the screen and changing places in the stack; they leave in `lg` |
 | `--duration-2xl` | 500ms | Reserved for Sidebar and sheet slides, with `--easing-drawer` |
-| `--duration-toast-visible` | 5000ms | Not an animation: how long a Toast stays on screen before it dismisses itself. The Toaster reads it. Added 2026-10-18 |
+| `--duration-toast-visible` | 5000ms | Not an animation: how long a Toast or Notification stays on screen before it dismisses itself, and one turn of the countdown ring around a Notification's close button (`--easing-linear`, still running under reduced motion). The Toaster reads it. Added 2026-10-18 |
 | `--duration-tooltip-delay` | 500ms | Not an animation: how long the pointer rests on a trigger before its Tooltip opens. Keyboard focus and a warm tooltip skip it. Added 2026-10-19 |
 | `--duration-tooltip-close-delay` | 100ms | Not an animation: how long a Tooltip stays after the pointer leaves, so the pointer can cross onto it. Added 2026-10-19 |
 | `--duration-spin` | 800ms | One full turn of a loading spinner, repeated, with `--easing-linear`. Added 2026-10-17 for the Button's loading state. The Spinner's spokes use it too (2026-11-21): each spoke comes in at full strength and fades to 0.25 over one lap, an eighth of a lap after the one before, so the bright spoke goes round clockwise; opacity only, so it keeps going under reduced motion, while the ring stands still |
@@ -21,7 +21,7 @@ How Bland components move. The rules come from Emil Kowalski's animation skills 
 | `--easing-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Default. Anything entering or exiting |
 | `--easing-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Moving or morphing while on screen |
 | `--easing-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sidebar and sheets |
-| `--easing-ease` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Hover and color changes |
+| `--easing-ease` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Hover and color changes, and the dropdown caret's flip: a flip is seen as a height folding to nothing and back, which a steeper curve crosses in one frame (2026-12-15) |
 | `--easing-linear` | `linear` | Progress fills, hold-to-confirm and spinners only (the ring's turn, the spokes' fade) |
 
 The lint rejects raw `ms`/`s` values, easing keywords, `cubic-bezier()`, `steps()` and `linear()` in component CSS, and names the token to use. `ease-in` is rejected outright.

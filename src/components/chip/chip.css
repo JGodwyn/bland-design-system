@@ -121,6 +121,18 @@
   --bland-icon-size: var(--icon-sm);
 }
 
+/*
+ * After a count the two boxes read as a pair: as close to each other as the close box is to the
+ * chip's end edge (space-2xs, space-xs on lg) instead of the chip's space-sm gap.
+ */
+.bland-chip__count + .bland-chip__close {
+  margin-inline-start: calc(var(--space-2xs) - var(--space-sm));
+}
+
+.bland-chip[data-size="lg"] .bland-chip__count + .bland-chip__close {
+  margin-inline-start: calc(var(--space-xs) - var(--space-sm));
+}
+
 /* The sm and md boxes (16, 20) are below the 24px target: the hit area is control/xs, centered. */
 .bland-chip__close::before {
   content: "";

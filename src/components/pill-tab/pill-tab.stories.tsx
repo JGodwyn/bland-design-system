@@ -16,8 +16,25 @@ export default {
   usage: [
     'Pass `items`, each with an `id` and a `label`. Give an item a `panel` to show its content under the row.',
     'Name the row with `aria-label`.',
-    'For filters people combine, use Pill: these are tabs, so one is always selected.',
   ],
+  whenToUse: [
+    'People switch between a few views of the same content, such as All, Design and Code.',
+    'One view is always open.',
+  ],
+  whenNotToUse: [
+    'For filters people combine, use Pill.',
+    'For the sections of a page, use SectionTabs.',
+    'For two to four options in a small space, use SegmentedBar.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <>
+        <PillTabs aria-label="Topics" size={size} disabled={disabled} items={tabs(4)} />
+        <PillTabs aria-label="Topics with counts" size={size} disabled={disabled} items={tabs(3, { count: 8 })} />
+      </>
+    ),
+  },
   components: ['PillTabs'],
   demo: {
     component: 'PillTabs',

@@ -38,6 +38,26 @@ export default {
     '`xs` is smaller than a comfortable touch target; keep it for dense desktop UI.',
     'For a button without a label, use IconButton and give it an `aria-label`. To go to another page, use a link.',
   ],
+  whenToUse: [
+    'Pressing it does something: saves, sends, deletes or opens a dialog.',
+    'Use IconButton when the icon alone is clear, such as Close or Search.',
+  ],
+  whenNotToUse: [
+    'To go to another page, use Link.',
+    'For a setting people turn on and off, use Toggle.',
+    'For several actions on the same thing, use ButtonGroup or Menu.',
+  ],
+  variants: {
+    props: { type: ['primary', 'secondary', 'ghost', 'stroke'], emotion: ['brand', 'danger', 'success', 'warning'], size: ['md', 'lg', 'sm', 'xs'] },
+    render: ({ type, emotion, size }) => (
+      <div className="pg-row">
+        <Button type={type} emotion={emotion} size={size} iconStart={<PlusIcon />}>
+          Add project
+        </Button>
+        <IconButton type={type} emotion={emotion} size={size} icon={<PlusIcon />} aria-label="Add project" />
+      </div>
+    ),
+  },
   components: ['Button', 'IconButton'],
   demo: {
     component: 'Button',

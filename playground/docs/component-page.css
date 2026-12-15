@@ -1,0 +1,443 @@
+/*
+ * A component's docs page (ComponentPage.tsx; Figma 7739:189444). The page around it is docs.css.
+ */
+
+/* ---- Tray: a surface-200 edge (space-sm; Figma's space-xs, Godwin 2026-12-15) around a box with a border-bold line.
+   The edge plus the box's rad-lg is rad-xl, so the two corners run parallel. ---- */
+.docs-tray {
+  padding: var(--space-sm);
+  background: var(--surface-200);
+  border-radius: var(--rad-xl);
+  corner-shape: superellipse(2);
+}
+.docs-tray-box {
+  background: var(--surface-100);
+  border: var(--stroke-sm) solid var(--border-bold);
+  border-radius: var(--rad-lg);
+  corner-shape: superellipse(2);
+}
+@supports (corner-shape: superellipse(2)) {
+  /* Twice the radius, as .bland-smooth draws it. */
+  .docs-tray {
+    border-radius: calc(2 * var(--rad-xl));
+  }
+  .docs-tray-box {
+    border-radius: calc(2 * var(--rad-lg));
+  }
+}
+
+/* ---- Playground ---- */
+.docs-section:is(#playground, [id^="props-"]) {
+  gap: var(--space-xl);
+}
+.docs-play {
+  --_view: 384px; /* the preview's height (Figma 385); a story whose demo needs more sets its own. No token. */
+
+  container: docs-play / inline-size;
+}
+.docs-play-box {
+  --_panel: 250px; /* Figma's panel; no token */
+  --_gap: calc(var(--space-sm) + var(--space-2xs)); /* the panel's 10 from the top and side */
+
+  position: relative;
+  overflow: clip; /* not hidden: that can still be scrolled, and focus in the panel while it slides in did */
+}
+/*
+ * The view's size never follows the demo, so zooming never resizes the playground: it is a fixed height, and the
+ * stage fills it out of flow. A demo bigger than the view scrolls inside it, without a scrollbar: a demo moved out of
+ * view shows that by itself (Godwin 2026-12-15).
+ */
+.docs-demo-view {
+  position: relative;
+  min-width: 0;
+  height: var(--_view);
+}
+.docs-demo-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--space-lg) var(--space-lg) var(--space-4xl);
+  overflow: auto;
+  scrollbar-width: none;
+  /* A demo that fills its container can size to the stage with cqi units (Code snippet). */
+  container-type: inline-size;
+  background-color: var(--surface-100);
+  background-image: radial-gradient(circle, var(--border-subtle) calc(var(--stroke-sm) / 2), transparent calc(var(--stroke-sm) / 2 + var(--stroke-xs)));
+  background-size: var(--space-sm) var(--space-sm);
+  background-attachment: local;
+}
+.docs-demo-stage[data-panning] {
+  cursor: grabbing;
+  user-select: none;
+}
+/* margin: auto (not justify-content) so a zoomed-in demo can scroll to every edge. */
+.docs-demo-canvas {
+  margin: auto;
+}
+/* Wraps the demo so the page can see what it renders; adds no box of its own. */
+.docs-demo-render {
+  display: contents;
+}
+.docs-zoom {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.docs-zoom-level {
+  min-width: var(--space-4xl);
+  font: var(--type-body-lg-bold);
+  font-variant-numeric: tabular-nums;
+}
+.docs-play-reset.bland-button {
+  position: absolute;
+  top: calc(var(--_view) - var(--control-sm) - var(--space-md));
+  right: var(--space-md);
+}
+.docs-play :is(.docs-zoom, .docs-play-reset) .bland-button[data-type="stroke"],
+.docs-play-reset.bland-button:not(:hover, :active) {
+  background-color: var(--surface-100);
+}
+
+/* Narrow: the panel sits under the preview, all of it showing. */
+.docs-panel {
+  border-top: var(--stroke-sm) solid var(--border-bold);
+  background: var(--surface-raised);
+}
+.docs-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+.docs-control-note {
+  margin: 0;
+  font: var(--type-body-sm);
+  color: var(--text-subtle);
+}
+
+/* Wide: it floats over the preview's end side and runs off the bottom edge, scrolling inside. */
+@container docs-play (min-width: 640px) {
+  .docs-demo-stage {
+    padding-inline-end: calc(var(--_panel) + var(--_gap) + var(--space-lg));
+  }
+  .docs-play-reset.bland-button {
+    top: auto;
+    right: calc(var(--_panel) + var(--_gap) + var(--space-md));
+    bottom: var(--space-md);
+  }
+  .docs-panel {
+    position: absolute;
+    top: var(--_gap);
+    right: var(--_gap);
+    bottom: 0;
+    box-sizing: border-box;
+    width: var(--_panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--stroke-sm) solid var(--border-bold);
+    border-bottom: none;
+    border-radius: var(--rad-lg) var(--rad-lg) 0 0;
+    corner-shape: superellipse(2);
+    box-shadow: var(--elevation-neutral-far);
+  }
+  .docs-panel-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+  @supports (corner-shape: superellipse(2)) {
+    .docs-panel {
+      border-radius: calc(2 * var(--rad-lg)) calc(2 * var(--rad-lg)) 0 0;
+    }
+  }
+}
+
+/*
+ * The panel pushes up from under the preview's bottom edge as the page opens (Godwin 2026-12-15), fading in, a beat after
+ * the preview so it is seen. Under the preview (narrow) it only rises a little: its full height would be a long way.
+ */
+.docs-panel {
+  --_rise: var(--space-6xl);
+
+  animation: docs-panel-up var(--duration-lg) var(--easing-out) var(--duration-xs) backwards;
+}
+@container docs-play (min-width: 640px) {
+  .docs-panel {
+    --_rise: 105%; /* its height and its shadow */
+  }
+}
+@keyframes docs-panel-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--_rise);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-panel {
+    animation: docs-panel-fade var(--duration-md) var(--easing-out) backwards;
+  }
+}
+@keyframes docs-panel-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The panel's rows: a switch, or a value that opens to its other options ---- */
+.docs-row {
+  --bland-radius: var(--rad-md);
+
+  flex: none;
+  background: var(--surface-alpha);
+  color: var(--text-subtle);
+  font: var(--type-body-lg);
+  transition: background-color var(--duration-xs) var(--easing-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-row-toggle:hover,
+  .docs-row:not([data-open]):hover {
+    background: var(--surface-alpha-hover);
+  }
+}
+.docs-row-toggle {
+  display: flex;
+  align-items: center;
+  padding-inline-end: var(--space-sm);
+}
+.docs-row-toggle > label:first-child {
+  flex: 1;
+  padding: var(--space-xs) var(--space-sm);
+  cursor: pointer;
+}
+.docs-row button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.docs-row .bland-focus-ring:focus-visible {
+  outline-offset: calc(-1 * var(--stroke-lg)); /* inside, so the scroll area doesn't cut it */
+}
+.docs-row button.docs-row-head {
+  align-items: flex-start; /* a name that wraps keeps the value and caret on its first line */
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rad-md);
+  color: var(--text-subtle);
+}
+.docs-row-name {
+  flex: 1;
+  text-align: start;
+}
+.docs-row-value {
+  color: var(--text-bold);
+  font: var(--type-body-lg-bold);
+}
+/* The 16 caret centred on the 24 first line. */
+.docs-row .bland-dropdown-caret {
+  margin-block-start: var(--space-xs);
+  color: var(--icon-subtle);
+}
+.docs-row .docs-row-swap {
+  margin-block-start: var(--space-xs);
+  color: var(--icon-subtle);
+  transition: rotate var(--duration-xl) var(--easing-out); /* one full turn per press; a turn needs longer than duration/lg to be seen */
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-row .docs-row-swap {
+    transition: none;
+  }
+}
+/* Opens by its height (0fr to 1fr), at once from the keyboard and under reduced motion. */
+.docs-row-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-md) var(--easing-out);
+}
+.docs-row[data-open] > .docs-row-fold {
+  grid-template-rows: 1fr;
+}
+.docs-row[data-instant] > .docs-row-fold {
+  transition: none;
+}
+.docs-row-fold > ul {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.docs-row-fold > ul::before {
+  content: "";
+  display: block;
+  height: var(--space-xs);
+}
+.docs-row-fold > ul::after {
+  content: "";
+  display: block;
+  height: var(--space-2xs);
+}
+.docs-row-option {
+  justify-content: space-between;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--rad-md);
+  color: var(--text-bold);
+}
+.docs-row-option .bland-icon {
+  color: var(--icon-minimal);
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-row-option:hover {
+    background: var(--surface-alpha-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-row-fold {
+    transition: none;
+  }
+}
+
+/* ---- Variants ---- */
+.docs-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font: var(--type-body-lg);
+  color: var(--text-bold);
+}
+.docs-pick {
+  display: flex;
+  gap: var(--space-sm);
+}
+.docs-pick-button {
+  --bland-radius: var(--rad-md);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0 var(--space-sm);
+  border: none;
+  background: var(--surface-alpha);
+  color: var(--text-bold);
+  font: var(--type-body-lg-bold);
+  cursor: pointer;
+  transition: background-color var(--duration-xs) var(--easing-ease);
+}
+.docs-pick-button .bland-dropdown-caret {
+  color: var(--icon-subtle);
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-pick-button:hover {
+    background: var(--surface-alpha-hover);
+  }
+}
+/* Every picker's menu is the same 128 wide (menu/width, 256, is for rows with icons and text), more only for an option
+   that needs it. No check: the button above already shows the current option (Godwin 2026-12-15). */
+.bland-menu.docs-pick-menu {
+  width: max-content;
+  min-width: 128px; /* no token */
+}
+.docs-pick-menu .bland-menu__slot {
+  display: none;
+}
+.docs-variants-box {
+  box-sizing: border-box;
+  min-height: 400px; /* Figma 232, taller for more air; a story whose previews need more sets its own. No token. */
+  padding: var(--space-3xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+}
+.docs-variants-box > * {
+  max-width: 100%;
+}
+/* A row of previews stays centred on every line when it wraps. */
+.docs-variants-box > .pg-row {
+  justify-content: center;
+}
+
+/* ---- Usage ---- */
+.docs-rules {
+  max-width: 720px; /* the lead's measure */
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font: var(--type-body-lg);
+  color: var(--text-subtle);
+}
+.docs-when {
+  display: grid;
+  gap: var(--space-lg);
+}
+@media (min-width: 768px) {
+  .docs-when {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+.docs-when-card {
+  --bland-radius: var(--rad-lg);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--surface-alpha);
+}
+.docs-when-card h3 {
+  margin: 0;
+  font: var(--type-title-md);
+}
+
+/*
+ * ---- Props ----
+ * Fixed columns, Description the rest: Prop fits the longest name there is (19 characters) on one line, Default the
+ * longest short value (bottom-start). No tokens.
+ */
+.docs-props .bland-table__table {
+  table-layout: fixed;
+  min-width: 752px; /* narrower, the table scrolls sideways */
+}
+.docs-props th:nth-child(1) { width: 200px; }
+.docs-props th:nth-child(2) { width: 192px; }
+.docs-props th:nth-child(3) { width: 136px; }
+/* The name is never cut or broken; Required sits beside it, or under it when there is no room. */
+.docs-prop-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-sm);
+}
+.docs-prop-name code {
+  white-space: nowrap;
+}
+/* Code here is a size smaller than the description beside it: centred on that text's first line. */
+.docs-props :is(.docs-prop-name, .docs-type) {
+  padding-block-start: calc((var(--type-body-lg-line-height) - var(--type-code-body-md-line-height)) / 2);
+}
+
+/* The preview is a Tab stop while its content overflows: the ring sits inside, where the box doesn't clip it. */
+.docs-demo-stage:focus-visible {
+  border-radius: var(--rad-lg);
+  outline: var(--stroke-lg) solid var(--border-focused);
+  outline-offset: calc(var(--stroke-lg) * -1);
+}
+@supports (corner-shape: superellipse(2)) {
+  .docs-demo-stage:focus-visible {
+    border-radius: calc(2 * var(--rad-lg));
+    corner-shape: superellipse(2);
+  }
+}

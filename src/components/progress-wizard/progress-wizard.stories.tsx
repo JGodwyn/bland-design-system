@@ -33,10 +33,25 @@ export default {
     '`orientation="vertical"` stacks the steps top to bottom (a checkout or onboarding list down the side of a page); `auto` is vertical on phones and horizontal from 768px.',
     'Keep step titles to a word or two.',
   ],
+  whenToUse: [
+    'A flow has three to five steps, such as a checkout or a sign-up.',
+    'Knowing how much is left helps people finish.',
+  ],
+  whenNotToUse: [
+    'For one task with a known length, use ProgressBar.',
+    'For views people can open in any order, use SectionTabs.',
+    'For where a page sits in a site, use Breadcrumb.',
+  ],
+  variants: {
+    props: { style: ['bar', 'connector'], layout: ['inline', 'centered', 'stacked'], orientation: ['horizontal', 'vertical'] },
+    render: ({ style, layout, orientation }) => (
+      <ProgressWizard style={style} layout={layout} orientation={orientation} steps={stepsOf(4)} current={1} aria-label="Example sign-up" />
+    ),
+  },
   components: ['ProgressWizard'],
   demo: {
     component: 'ProgressWizard',
-    args: { steps: 4, current: 1, description: true, orientation: 'horizontal', layout: 'inline', style: 'bar', disabled: false },
+    args: { steps: 3, current: 1, description: true, orientation: 'horizontal', layout: 'inline', style: 'bar', disabled: false },
     controls: {
       steps: { kind: 'select', options: ['2', '3', '4', '5'] },
       current: { kind: 'select', options: ['0', '1', '2', '3', '4', '5'] },

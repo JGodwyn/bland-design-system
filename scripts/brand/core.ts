@@ -1,6 +1,6 @@
 // Brand override tooling: generate a 13-step brand scale from one color, read a project's override file, and check
 // the color pairings that depend on the brand. Used by scripts/brand.ts (npm run brand), its tests and the docs
-// site's Brand theme page, so it stays free of Node APIs. See docs/brand.md.
+// site's Theming page, so it stays free of Node APIs. See docs/brand.md.
 import tokensFile from '../../tokens/tokens.json';
 import type { Token } from '../tokens/core';
 

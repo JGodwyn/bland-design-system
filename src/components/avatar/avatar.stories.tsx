@@ -71,6 +71,24 @@ export default {
     'Give it `alt` when it stands alone. Leave `alt` out next to a visible name, so the name isn\'t read twice.',
     'Avatar isn\'t interactive. Wrap it in a button or link when pressing it should do something.',
   ],
+  whenToUse: [
+    'People should recognise a person, team or company at a glance, such as in a list, a comment or an account menu.',
+    'A status or a count belongs to that person (`bottomSlot`, `topSlot`).',
+  ],
+  whenNotToUse: [
+    'For several people in a small space, use AvatarGroup.',
+    'For a symbol that stands for a thing or an action, use Icon.',
+    'For your product or company, use Logo.',
+  ],
+  variants: {
+    props: { size: ['2xl', '3xl', 'xl', 'lg', 'md', 'sm', 'xs'], type: ['image', 'initials', 'placeholder'] },
+    render: ({ size, type }) => (
+      <div className="pg-row" style={{ gap: 'var(--space-2xl)' }}>
+        <Avatar size={size} type={type} src={portrait} initials="AL" alt="Ada Lovelace" />
+        <Avatar size={size} type={type} src={portrait} initials="AL" alt="Ada Lovelace, online" bottomSlot={slotNode({ kind: 'dot', emotion: 'success', count: '', size })} />
+      </div>
+    ),
+  },
   components: ['Avatar'],
   demo: {
     component: 'Avatar',

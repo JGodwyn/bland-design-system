@@ -3,6 +3,7 @@
 // project as it is (version, stylesheets and their order, brand.css and what it sets, React, the icon library,
 // the skill copy) instead of guessing. Read only: it never changes a file.
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, join, relative } from 'node:path';
 
 export const SHEETS = ['tokens.css', 'fonts.css', 'base.css', 'styles.css'] as const;
@@ -13,6 +14,8 @@ export type Info = {
   bland: { installed: boolean; version: string | null };
   react: string | null;
   packageManager: 'npm' | 'pnpm' | 'yarn' | 'bun' | null;
+  /** Yarn's Plug'n'Play: packages stay zipped, with no node_modules. */
+  plugAndPlay: boolean;
   iconLibraries: string[];
   stylesheets: { file: string; imports: string[] }[];
   brand: {
@@ -40,6 +43,26 @@ const readJson = (path: string): Record<string, any> | null => {
     return null;
   }
 };
+
+/**
+ * An installed package's package.json: in the project's node_modules, or where Node finds it from there, which is a
+ * folder above in a monorepo and Yarn's zipped cache under Plug'n'Play (only in a command Yarn itself runs).
+ */
+function installed(root: string, name: string): Record<string, any> | null {
+  const here = readJson(join(root, 'node_modules', name, 'package.json'));
+  if (here) return here;
+  try {
+    return readJson(createRequire(join(root, 'package.json')).resolve(`${name}/package.json`));
+  } catch {
+    return null;
+  }
+}
+
+/** Page styles a framework's starter comes with. They restyle <body> and #root over Bland's base.css. */
+const STARTERS: { name: string; is: (css: string) => boolean }[] = [
+  { name: 'Vite', is: (css) => /--social-bg:/.test(css) || /system-ui, Avenir, Helvetica/.test(css) || /\.logo\.react:hover/.test(css) },
+  { name: 'Next.js', is: (css) => /--foreground: #171717/.test(css) && /\bbody\s*\{[^}]*(var\(--background\)|font-family: Arial)/.test(css) },
+];
 
 function sourceFiles(root: string, limit = 4000): string[] {
   const files: string[] = [];
@@ -94,11 +117,12 @@ export function inspect(root: string): Info {
   const pkg = readJson(join(root, 'package.json'));
   const deps: Record<string, string> = { ...pkg?.dependencies, ...pkg?.devDependencies, ...pkg?.peerDependencies };
 
-  const blandPkg = readJson(join(root, 'node_modules/bland-ui/package.json'));
+  const blandPkg = installed(root, 'bland-ui');
+  const plugAndPlay = existsSync(join(root, '.pnp.cjs')) && !existsSync(join(root, 'node_modules/bland-ui'));
   const bland = { installed: !!blandPkg, version: (blandPkg?.version as string) ?? null };
-  if (!bland.installed) problems.push(deps['bland-ui'] ? 'bland-ui is in package.json but not installed: run your package manager\'s install.' : 'bland-ui is not installed: npm install bland-ui');
+  if (!bland.installed) problems.push(plugAndPlay && deps['bland-ui'] ? 'This project keeps its packages in Yarn\'s own store, which only Yarn can read: run yarn bland-ui info.' : deps['bland-ui'] ? 'bland-ui is in package.json but not installed: run your package manager\'s install.' : 'bland-ui is not installed: npm install bland-ui');
 
-  const react = (readJson(join(root, 'node_modules/react/package.json'))?.version as string) ?? deps.react ?? null;
+  const react = (installed(root, 'react')?.version as string) ?? deps.react ?? null;
   if (react && /^\D*(\d+)/.test(react) && Number(react.match(/^\D*(\d+)/)![1]) < 19) problems.push(`React ${react}: Bland needs React 19.`);
 
   const lock: [string, Info['packageManager']][] = [['pnpm-lock.yaml', 'pnpm'], ['yarn.lock', 'yarn'], ['bun.lockb', 'bun'], ['bun.lock', 'bun'], ['package-lock.json', 'npm']];
@@ -137,6 +161,14 @@ export function inspect(root: string): Info {
     if (positions.some((p, i) => i > 0 && p < positions[i - 1]!)) problems.push(`${file} imports them as ${imports.join(', ')}; the order is ${order.filter((n) => imports.includes(n)).join(', ')}.`);
   }
 
+  for (const file of files) {
+    if (!/\.css$/.test(file) || file === brandFile) continue;
+    const starter = STARTERS.find((s) => s.is(read(file)));
+    if (!starter) continue;
+    const used = files.some((other) => other !== file && importsIn(read(other), basename(file)).includes(basename(file)));
+    if (used) problems.push(`${relative(root, file)} still has the ${starter.name} starter's page styles, which change Bland's: remove them, or the file's import.`);
+  }
+
   let brand: Info['brand'] = null;
   if (brandFile) {
     const facts = readBrand(read(brandFile));
@@ -156,7 +188,7 @@ export function inspect(root: string): Info {
     if (!linked && version && bland.version && version !== bland.version) problems.push(`${dir} is a copy for bland-ui ${version}, but ${bland.version} is installed: run npx skills sync -y (or copy node_modules/bland-ui/dist/skills/bland-ui again).`);
   }
 
-  return { root, bland, react, packageManager, iconLibraries, stylesheets, brand, skill, problems };
+  return { root, bland, react, packageManager, plugAndPlay, iconLibraries, stylesheets, brand, skill, problems };
 }
 
 export function format(info: Info): string {
@@ -175,7 +207,7 @@ export function format(info: Info): string {
     if (fonts.length) row('Fonts', fonts.join('; '));
   } else row('Brand', 'none: Bland\'s own blue (make one with npx bland-ui brand "#hex" --out src/brand.css)');
   for (const s of info.skill) row('Agent skill', `${s.path} (${s.linked ? 'linked, follows upgrades' : `copy${s.version ? ` for ${s.version}` : ''}`})`);
-  if (!info.skill.length) row('Agent skill', 'not installed (npx skills sync -y)');
+  if (!info.skill.length) row('Agent skill', info.plugAndPlay ? 'not installed (npx skills sync -y, after setting nodeLinker: node-modules in .yarnrc.yml)' : 'not installed (npx skills sync -y)');
   lines.push('');
   if (info.problems.length) {
     lines.push('Problems:');

@@ -342,7 +342,9 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   `onRemove` (Figma `Type=cancellable`). Figma's `Type` is not a prop: it
   follows from `count` / `onRemove`, and `data-type` reflects it. Both at
   once is allowed in code (count, then close), though Figma has no such
-  variant.
+  variant. Then the two boxes sit as close to each other as the close box is
+  to the end edge (space-2xs on sm and md, space-xs on lg), not the chip's
+  space-sm, so they read as a pair (Godwin 2026-12-15).
 - Chip's count is **its own box, not an Indicator**: Figma draws a
   `chip/trail-*` frame filled `surface-200` with `text-subtle` body-sm-bold
   (body-md-bold on lg). It grows past square for wide numbers.
@@ -1112,6 +1114,15 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   Neutral50 line on white, a little fainter than before). Flush keeps the
   `stroke-xs` `border-subtle` divider. Figma: the Table set's body frame has
   no fill and its rows' dividers are overridden the same way.
+- **A border around the rows, one line color** (Godwin 2026-12-15, his mockup
+  `7736:180812`): the body card has a `stroke-sm` `border-subtle` border, and
+  the lines between rows are the same `border-subtle` again, replacing the
+  tray-colored ones. Those existed because `border-subtle` vanished on
+  Neutral800 cells; on the white 6% cells it shows. Always on in the tray, no
+  prop; `border` is still the one around the tray. Real borders on the outer
+  cells (they follow the smoothed corners), so the first and last rows are a
+  stroke taller, as in Figma, where the card counts its stroke in layout.
+  Flush has no border around its rows.
 
 ### Tooltip (2026-10-19, the React Aria and Floating UI pattern)
 - `import { Tooltip } from 'bland-ui'`, folder `tooltip/`. Figma: set `Tooltip`
@@ -1301,7 +1312,7 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   button that toggles the list (not a Tab stop either, React Aria's
   combobox pattern); `inputValue` / `defaultInputValue` /
   `onInputChange`. Figma swaps CaretDown for CaretUp while open; code
-  turns the CaretDown 180°, at once.
+  turns the CaretDown 180°, at once (superseded 2026-12-15: it flips over, see "Dropdown caret flips" below).
 - **Multi-select chips wrap** (superseded 2026-12-02: one line with "+N", see "Dropdown multi-select on one line" below) (code only): Chips of the field's size
   (sm, md, lg), space-xs apart, wrap onto more lines and the field grows
   from its `input/*` height, rather than hiding values. Figma keeps
@@ -2973,3 +2984,85 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
 - **Off** (`data-border="none"` on the root): `--_border` is transparent at rest, on hover and when disabled; the fill alone marks the field. **A status keeps its colored border** (danger, success, warning). The focus ring is unchanged. ChatMessageBar has no status: its field's inset shadow is dropped.
 - For one placement (a search in a header or toolbar, a field in a table cell, a bar on its own panel), not a whole form; keep a visible label.
 - Figma has no matching property yet: every field draws its border as a stroke on the frame holding its content (`inner-border`, `user-input`, `inner`, `field`), so a `👀 Border` boolean cannot hide the stroke alone. **Text Input first, as a trial (Godwin 2026-12-12):** in all 48 variants the stroke moved off `inner-border` onto a new `border` frame in `field`, set up like `focus-ring` (absolute, stretched, no fill, the same stroke, weight and rad-md bindings, inside stroke); `👀 Border` (default on) drives its visibility on Status=default variants only, so a status keeps its border as in code. One instance on the Text-input page had a `border-subtle` stroke override; it moved to the new layer. **Rolled out the same day (Godwin):** Search Input (12 variants), Text Area (16), `_Numeric Input Field Base` (64), `_dropdown-trigger` (96) and Chat-message-bar (6) each have `👀 Border` (default on); in these the `border` layer sits inside the frame that had the stroke (`inner-border`, `user-input`, `inner`, `field`), absolute and stretched, before `focus-ring` when that is inside it, since some of those frames share a parent with a label. Sets with a Status bind it on Status=default and on every State=disabled variant (a disabled field has no border whatever its status, as in code; fixed after Godwin saw disabled danger keep its border); Search Input and Chat-message-bar on every variant. Numeric Input Field (the parent) has no property of its own: Figma cannot pass a boolean down to nested instances, so select its boxes and turn `👀 Border` off there. 353 instances checked, none had a stroke override.
+
+### Field helper text: body-md (Godwin 2026-12-15)
+- Helper text under every field is body-md (14/20, was body-sm 12/16), in Figma and code: Text Input, Text Area, Numeric Input Field, Dropdown, and the date and time pickers. Started as a trial on Figma's Text Input the same day.
+- Progress bar's helper text stays body-sm: it is not a field, and Godwin asked for the fields.
+- Figma's Text Area has a fixed height, now 176 (was 172), so its field stays 124 tall.
+
+## Notification: close above, with a countdown (Godwin 2026-12-15, Figma and code)
+
+- The close button leaves the card: a control/sm circle above it, space-sm away, at its end edge, X at icon/sm. **The same on every variant, never color-coded** (Godwin 2026-12-15): surface-raised and Elevation/neutral/far, on colored notifications too.
+- A stroke-lg ring around it is a countdown: it runs clockwise from the top in surface-600 with rounded ends (rad-xs) over a border-subtle track, and the notification closes when it completes the circle.
+- The card is rad-lg (was rad-md), uses the far elevation of its family (was mid) and has space-md padding in both orientations (vertical was space-lg). On vertical the actions sit space-md under the text (was space-lg).
+- **In code** (Godwin 2026-12-15: animate in from a direction, stack like Sonner, count down only while the user is on the active screen, show one on screen from the docs):
+  - The Toaster owns time, place and stacking; Notification only draws. An internal `CountdownContext` carries duration, paused and run to the ring, so `show()` with a Notification gets it too. The ring is a CSS animation beside the JS timer, paused by the same flag. Outside a Toaster, or with `duration: null`, only the track shows.
+  - `notify(message, options)` joins `toast` and `show`. It always has a close button. Time is `duration/toast-visible` (5000), as Toast.
+  - **Active screen** = the tab is visible and the window has focus (`document.hasFocus()`), for toasts too. Hover and keyboard focus still pause. Focus left by a mouse click does not, or a clicked button would freeze the stack.
+  - **Stack, for toasts and notifications alike:** cards line up, the close button stands outside the item. Behind the front one: its size, content hidden, space-md further out and 5% smaller each. Spread on hover, keyboard focus or a tap, space-sm apart. `limit` 3; an older one past it is out of sight and its time runs on, as Sonner's does. (First built with its time stopped, so nobody could miss it; Godwin saw one last twice as long as the others and asked why, so every one now lasts the same.)
+  - `position` and `from` use logical start / end, as Sheet's `side`. From off the screen over duration/xl, back the same way in duration/lg; one leaving from behind the front just fades. Reduced motion: fades only, and the ring keeps running because it carries information and nothing travels.
+  - Closing from the keyboard moves focus to the next notification, then back to where it came from.
+  - **`closePlacement`** (Godwin 2026-12-15: choose where the floating close button sits, or hide it): the six names of `position`, default `top-end`, `start` and `end` for beside the card (left and right; centred on its height), plus `none`, which hides the ring too. Beside it, the card keeps its 384 width and the button stands outside; a stack moves in as a whole to make room, so its cards stay lined up, also on a phone. Set per notification. In the stack a button on the screen's side lifts the cards so it stays inside the screen. In Figma it is the variant property `Close placement` (2026-12-15: eight values on each of the 16 variants, 128 in all, since a boolean cannot move a layer); `none` is `👀 Close btn` off.
+  - **No icon: start padding space-lg instead of space-md** (Godwin 2026-12-15). Code only, as Button's optical padding: Figma padding cannot follow a boolean.
+  - No swipe to dismiss yet.
+  - Docs: the Notification playground has Show on screen (a sm stroke Button; the preview itself does not close, Godwin 2026-12-15) plus position, from and countdown controls; a story's `demo.snippet` writes the whole code block, here the `notify()` call.
+
+### Dropdown caret flips (Godwin 2026-12-15)
+
+- **The caret flips over, top to bottom**, as its list opens and back as it closes: `rotate: x 180deg`, not a clockwise spin (Godwin's pick after seeing the spin). It folds flat and opens facing the other way.
+- **duration/lg with easing/ease, both ways** (Godwin: smoother). easing/out over duration/md crossed most of the fold in one frame. This is the one exception to "quicker out": at duration/xs the flip reads as a jump.
+- **At once from the keyboard and under reduced motion**, as the menu. Decided at each change, so a list opened with a press and closed with Escape snaps shut.
+- **One internal part, `overlay/DropdownCaret.tsx`**: all three Dropdown types, Code snippet's language button (its caret did not turn before) and the docs color picker's format button.
+- Not changed: Accordion, Sidebar group and Table expand carets still turn clockwise (they fold content, not a list), and a split button's caret, which is the project's own icon in an Icon Button.
+
+## Component page redesign (2026-12-15, Figma 7739:189444; every component page, approved by Godwin on Notification first)
+
+- **Every story has** `variants`, `whenToUse` and `whenNotToUse`; `render` (every state) is only the screenshot fixture now. Overview, Brand theme and the foundation pages share the frame: the same width and padding, the one-button theme switch, the pager as a Button Group.
+- **Page:** an 800 article (Figma 720; 880 was tried and too wide), title 112 from the top (Figma 128), space-xl at the sides when the window is narrow (Godwin 2026-12-15), the contents rail at the top level with it (was centred in the window), one theme button, the pager a stroke Button Group md. No Playground heading; the rail still lists it.
+- **Containers:** surface-200 with space-sm padding (Figma's space-xs looked too tight, Godwin 2026-12-15), rad-xl, around a rad-lg box with a border-bold line.
+- **Playground:** the props panel (250, `surface-raised`; rows `surface-alpha`, hovered rows and options `surface-alpha-hover`, Godwin 2026-12-15) floats over the preview with the far elevation, its list ending space-md from the bottom, runs off the bottom and scrolls. Order: text fields, switches, choices. Names and values keep their case from the code (`closePlacement`, `top-end`, `sm`), here and on the Variants pickers (Godwin 2026-12-15, reversing the first version's plain words); an unset value reads default. A choice opens in place to list its other options, one at a time, over duration/md easing/out, at once from the keyboard. **A prop with exactly two options has no list: a press swaps it**, with ArrowsClockwise where the caret would be (Godwin 2026-12-15). Reset is an icon button at the preview's corner, zoom sits bottom left. Under 640 the panel sits below the preview. As the page opens the panel pushes up from the bottom edge and fades in, duration/lg easing/out after duration/xs (only the fade under reduced motion). The panel and the preview scroll without a scrollbar (the panel keeps its edge fade). A prop name that wraps keeps its value on the first line. Dots stay `border-subtle`, as on the other pages.
+- **Variants:** one box, **at most two previews**, with a picker per prop over it, its menu 128 wide (more only if an option needs it) and without a check. Anything else is for the playground. The previews are always centred in a roomy box (at least 400 tall) that keeps its height, so picking never moves the page.
+- **Code words** (props, values, hooks, tokens) are always Code text with its box, in Usage, the cards and prop descriptions (Godwin 2026-12-15; Figma draws plain mono).
+- **Props tables:** a prop name is never cut or broken: Prop is as wide as the longest name there is, with code a size smaller (Code/body-md), and Required beside the name or under it. A long type wraps only at spaces and after its punctuation. Modelled on uiarc.dev's tables (Godwin 2026-12-15).
+- **Usage** comes after Variants: the rules, then When to use and When not to use, the latter naming what to use instead.
+
+### Docs Introduction and page frame (Godwin 2026-12-15, Figma `7739:189444`)
+
+- **Overview is now Introduction** (same address, `#/`), titled Bland design system. Content modelled on uiarc.dev's introduction, in our own words: three paragraphs on what Bland is, the counts, Foundations, Components, Reading a component page, Use it in a project, Set up your AI agent, Next steps (the Figma file, GitHub and npm links live here; the old Figma card is gone). Counts come from the tokens and stories, never typed.
+- **Trays:** `surface-brand-light` around a dotted `surface-100` box, both rad-lg; stats and tiles have a brand border (stroke-xl, stroke-sm) and a space-xs halo of the tint. Three columns from `md`; on a phone one stat and two tiles a line.
+- **Page frame:** from `md` the page sits in a rad-lg frame, `border-subtle`, space-lg from the top, end and bottom with `surface-200` around it, and nothing between it and the sidebar. The window still scrolls: the frame is a fixed layer over the page whose shadow covers what scrolls past it. Phones stay edge to edge.
+- **Swap rows:** the icon makes one full turn per press, `duration/xl` `easing/out`; still from the keyboard and under reduced motion.
+
+### Brand theme page is now Theming (Godwin 2026-12-15)
+
+- The docs page at `#/brand` is called **Theming** in the sidebar, its title, search, the Introduction, README, skill and `llms.txt`; the address is unchanged. The landing page keeps its own Brand theme section, nav link and button.
+
+### Docs Installation page (Godwin 2026-12-15)
+
+- **Its own page at `#/installation`**, after Introduction and before Theming, with Figma's DownloadSimple icon (Godwin 2026-12-15). Order modelled on uiarc.dev's, in our own words: what you need, install, load the styles, use a component, brand, light and dark, AI agent, token lint, check, common problems, without a build tool, upgrade. The Introduction keeps one install line and links here.
+- **One pick for the whole page.** Every command is a CodeSnippet with the package managers as `languages` in the `tabs` switcher (npm, pnpm, Yarn, Bun); every file has a Vite and a Next.js file tab. Picking either in one snippet changes them all, and the `brand.css` path follows the framework (`src/` or `app/`). Not remembered between visits.
+- **Both versions of a file have the same number of lines**, so a pick never moves the page.
+- `brand.css` is left out of the first stylesheet snippet, because importing a file that does not exist yet breaks the build; it comes in with the brand step.
+- **The package carries its own Next.js fixes** (Godwin 2026-12-15): `dist/index.js` starts with `'use client'` (a banner in `vite.config.ts`), and Calendar, DatePicker, DateRangePicker and TimePicker each render inside their own `<Suspense>`, with no placeholder. In a Next.js project with Cache Components they show up just after the rest of the page. `bland-ui info` names leftover starter CSS by what each starter really ships, never by guessing at a project's own styles.
+- The page only says what was run in a throwaway app. Change a step there, run it again first.
+- **Copy for AI agent** (Godwin 2026-12-15): a stroke Icon Button beside the previous and next buttons, with its name in a Tooltip (first built as a labelled button under the lead; Godwin moved it), copies the whole page as Markdown, with every package manager and both frameworks whatever is picked, and a short note for the agent on top (use what the project already has, ask for the brand color). Any agent, never one by name.
+- **One source:** text, commands and files live in `playground/docs/installationSteps.ts`; the page draws them and the Markdown is written from them. The site build also publishes it as `/docs/installation.md`, which `llms.txt` links to, since an agent can't read a `#/` address.
+
+### Docs Changelog page (Godwin 2026-12-15, Figma `7753:231341`)
+
+- **Its own page at `#/changelog`**, after Theming, with Figma's ClockCounterClockwise icon. `#/changelog/2026-12-12` opens that day; without a date, or with one that has no release, the latest shows.
+- **Content is `CHANGELOG.md` itself**, read when the site is built (`playground/docs/releases.ts`), so a release updates the page. `Unreleased` is left off: only what Godwin has published belongs here, so a version gets its dated heading when it is released, not before.
+- **A day at a time:** the rail lists the year's release dates, newest first; picking one shows every release of that day, each change a card with its version. The year buttons go to the nearest year that has releases and are disabled when there is none.
+- **An entry's bold opening is the card's title**, without its full stop. Bold words that start a sentence are the title too and the sentence stays whole under it. An entry without a bold start is titled Note; one that says only "Nothing to change in a project." is left out (Godwin 2026-12-15), and stays when it says more. A plain first word left in lowercase is shown with a capital; `CHANGELOG.md` is not changed.
+- **As Figma:** trays are space-xs and rad-lg (not the component page's space-sm and rad-xl); the picked date is title-lg on `surface-brand-light` fading over `fade/md`; the rail is 200 wide and up to 400 tall, then it scrolls.
+- **Not as Figma** (Godwin 2026-12-15): the note has a close button, and stays closed in that browser (tried plain, then back to `colored` as Figma); the year stands space-3xl above the dates (8 in Figma; space-lg on a phone); cards are space-xl apart (space-md in Figma). Also code words are Code text with its box (the docs' rule), and the semantic versioning link has Link's external mark.
+- **The article is 720 at 1536 and grows to 800.** There is no contents rail, so its empty column gives way first and 720 holds down to 1280.
+- **Below 1280** (not in Figma): the dates are a row that scrolls sideways between the note and the cards, the year switcher beside it, or above it on a phone, where a card's version goes under its title.
+- **Picking a date with the pointer animates** (Godwin 2026-12-15): the tint moves to the new date, which grows into title-lg while the former one shrinks to body-lg and the dates between shift over, duration/lg easing/out. A new pick carries on from where things are. At once from the keyboard, with the browser's Back and under reduced motion. The cards just change.
+- The page goes back to the top only if the first card has scrolled away, so the row on a phone stays under the finger.
+
+### Previous and next page at the foot of docs pages (Godwin 2026-12-15)
+
+- Every docs page ends with links to the previous and next page in sidebar order, after uiarc.dev: "Previous" or "Next" over the page's title, with a caret. The two are joined into one rad-lg outline with a shared `stroke-sm` `border-subtle` edge, as stroke buttons are in a Button Group; hover is `surface-200`. Below `sm` they stack, still joined. They stand twice the space between sections below the content, and at the bottom of the window when a page is too short to fill it. On the first and last page the side with nowhere to go stays, disabled: "This is the first page", "This is the last page".
+- The buttons beside the page title are gone; that place holds only a page's own action (Copy for AI agent).
+- The color steps on Theming scroll sideways with the fade alone, no scrollbar.

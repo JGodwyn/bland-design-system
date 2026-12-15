@@ -13,6 +13,23 @@ export default {
     '`navigation="advanced"` adds a field to jump to a page, for long tables.',
     'Replace or hide the summary with `summary`, and the page count with `pagesLabel`.',
   ],
+  whenToUse: [
+    'A table has more rows than fit on one page.',
+    'People need to know how many items there are in all.',
+  ],
+  whenNotToUse: [
+    'For pages of articles or search results, use Pagination.',
+    'For a table whose rows all fit, leave it out.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], navigation: ['simple', 'advanced'], disabled: [false, true] },
+    render: ({ size, navigation, disabled }) => (
+      <>
+        <PaginationTable navLabel="Short table pages" size={size} navigation={navigation} disabled={disabled} total={48} pageSize={10} />
+        <PaginationTable navLabel="Long table pages" size={size} navigation={navigation} disabled={disabled} total={1200} pageSize={25} defaultPage={7} />
+      </>
+    ),
+  },
   components: ['PaginationTable'],
   demo: {
     component: 'PaginationTable',

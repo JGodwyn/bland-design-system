@@ -34,6 +34,28 @@ export default {
     'It is named Search for screen readers. Give it an `aria-label` that says what it searches, such as Search orders.',
     'Turn on `clearable` to show the clear button while there is text. Escape clears the field too.',
   ],
+  whenToUse: [
+    'People look for something by typing a word or two.',
+    'A long list or table can be narrowed down as they type.',
+  ],
+  whenNotToUse: [
+    'To pick from a known list, use Dropdown with `type="filterable"`.',
+    'For any other text, use TextInput.',
+    'For a handful of filters, use Pill.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], border: [true, false] },
+    render: ({ size, border }) => (
+      <>
+        <div style={column}>
+          <SearchInput size={size} border={border} placeholder="Search orders" aria-label="Search orders" />
+        </div>
+        <div style={column}>
+          <SearchInput size={size} border={border} clearable defaultValue="Keyboard" aria-label="Search products" />
+        </div>
+      </>
+    ),
+  },
   components: ['SearchInput'],
   demo: {
     component: 'SearchInput',

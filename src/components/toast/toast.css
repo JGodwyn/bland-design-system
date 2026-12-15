@@ -34,9 +34,20 @@
   font: var(--type-body-lg-bold);
 }
 
-/* ---- Toaster: a fixed stack at the bottom, full width on mobile, bottom right from tablet up ---- */
+/*
+ * ---- Toaster: a stack on one edge of the screen ----
+ *
+ * Every item lies on the stack's edge and is moved from there with a transform:
+ *   at rest     the newest in front; each older one takes its size, steps space-md further out and shrinks 5%,
+ *               so only its edge shows, with its content hidden
+ *   expanded    (pointer or keyboard focus on the stack) each at its own size, one after the other
+ * The Toaster sets the numbers: --_index (how many are newer), --_room (the height those take), and the sizes.
+ */
 
 .bland-toaster {
+  --_lift: -1; /* which way older items go: up from the bottom edge, down from the top */
+  --_side: 1; /* -1 in right to left */
+
   /* Reset the popover's UA box; the toaster draws nothing itself. */
   position: fixed;
   inset: auto var(--space-lg) var(--space-lg);
@@ -51,49 +62,230 @@
   pointer-events: none;
 }
 
+.bland-toaster[data-position^="top"] {
+  --_lift: 1;
+
+  inset: var(--space-lg) var(--space-lg) auto;
+}
+
+.bland-toaster:dir(rtl) {
+  --_side: -1;
+}
+
 .bland-toaster__list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  margin: var(--space-none);
+  /* Room for a close button beside the cards. The whole stack moves in by it, so its cards stay lined up. */
+  --_start: var(--space-none);
+  --_end: var(--space-none);
+
+  position: relative;
+  margin-block: var(--space-none);
+  margin-inline: var(--_start) var(--_end);
   padding: var(--space-none);
   list-style: none;
 }
 
-@media (min-width: 768px) {
-  .bland-toaster {
-    inset-inline-start: auto;
-  }
-
-  .bland-toaster__list {
-    align-items: flex-end;
-  }
+.bland-toaster__list:has([data-close="start"]) {
+  --_start: calc(var(--control-sm) + var(--space-sm));
 }
 
-/* Enter and exit along the same path: up from space-lg below, from 0.97, at duration/xl with easing/out. */
+.bland-toaster__list:has([data-close="end"]) {
+  --_end: calc(var(--control-sm) + var(--space-sm));
+}
+
 .bland-toaster__item {
+  /*
+   * What stands above or below the card (a Notification's close button). On the stack's own edge it needs its
+   * room inside the screen, so the cards stand that far in: the front one's at rest, each its own when spread.
+   */
+  --_over: var(--space-none);
+  --_under: var(--space-none);
+  --_inset: var(--_under);
+  --_base: calc(var(--_lift) * var(--_front-inset, var(--space-none)));
+  --_y: calc(var(--_base) + var(--_lift) * var(--_index) * var(--space-md));
+  --_scale: calc(1 - var(--_index) * 0.05);
+
+  /* Off the screen, in the direction of data-from. */
+  --_away-x: var(--space-none);
+  --_away-y: calc(100% + var(--_over) + var(--space-lg));
+
+  position: absolute;
+  inset-block-end: var(--space-none);
+  inset-inline: var(--space-none);
+  width: var(--_width, fit-content);
   max-width: 100%;
+  height: var(--_height, auto);
+  margin-inline: auto;
+  transform: translate(var(--space-none), var(--_y)) scale(var(--_scale));
+  transform-origin: center top; /* the edge that shows behind the front one */
   pointer-events: auto;
   transition:
     opacity var(--duration-xl) var(--easing-out),
-    transform var(--duration-xl) var(--easing-out);
+    transform var(--duration-xl) var(--easing-out),
+    height var(--duration-xl) var(--easing-out),
+    width var(--duration-xl) var(--easing-out),
+    visibility var(--duration-xl) var(--easing-out);
 }
+
+.bland-toaster[data-position^="top"] .bland-toaster__item {
+  --_inset: var(--_over);
+
+  inset-block: var(--space-none) auto;
+  transform-origin: center bottom;
+}
+
+.bland-toaster__item:has(> [data-close^="top"]) {
+  --_over: calc(var(--control-sm) + var(--space-sm));
+}
+
+.bland-toaster__item:has(> [data-close^="bottom"]) {
+  --_under: calc(var(--control-sm) + var(--space-sm));
+}
+
+/* Its own room: the front one's is known before it is measured, so it enters in a straight line. */
+.bland-toaster__item[data-front],
+.bland-toaster[data-expanded] .bland-toaster__item {
+  --_base: calc(var(--_lift) * var(--_inset));
+}
+
+.bland-toaster[data-from="top"] .bland-toaster__item {
+  --_away-y: calc(-100% - var(--_under) - var(--space-lg));
+}
+
+.bland-toaster:is([data-from="start"], [data-from="end"]) .bland-toaster__item {
+  --_away-x: calc(var(--_side) * (100% + var(--_start) + var(--_end) + var(--space-lg)));
+  --_away-y: var(--_y);
+}
+
+.bland-toaster[data-from="start"] .bland-toaster__item {
+  --_away-x: calc(-1 * var(--_side) * (100% + var(--_start) + var(--_end) + var(--space-lg)));
+}
+
+@media (min-width: 768px) {
+  .bland-toaster[data-position$="-end"] .bland-toaster__item {
+    margin-inline-end: var(--space-none);
+  }
+
+  .bland-toaster[data-position$="-start"] .bland-toaster__item {
+    margin-inline-start: var(--space-none);
+  }
+}
+
+/* The content fills the item, so an older one takes the front one's size. Off while the Toaster measures. */
+.bland-toaster__item:not([data-measuring]) > * {
+  width: 100%;
+  height: 100%;
+}
+
+.bland-toaster__item[data-measuring] {
+  width: fit-content;
+  height: auto;
+}
+
+/* Only the card counts as the item's width, also with the button beside it. */
+.bland-toaster__item[data-measuring] > .bland-notification {
+  width: var(--notification-width);
+}
+
+/* In the stack the close button stands outside the item, so items line up by their cards. */
+.bland-toaster__item .bland-notification__card {
+  flex: 1 1 auto;
+  min-height: var(--space-none); /* an older one can be taller than the front one */
+}
+
+.bland-toaster__item .bland-notification__close {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-sm));
+  inset-inline: var(--space-none);
+  margin-inline: auto;
+}
+
+.bland-toaster__item [data-close^="bottom"] > .bland-notification__close {
+  inset-block: calc(100% + var(--space-sm)) auto;
+}
+
+.bland-toaster__item [data-close$="-end"] > .bland-notification__close {
+  margin-inline-end: var(--space-none);
+}
+
+.bland-toaster__item [data-close$="-start"] > .bland-notification__close {
+  margin-inline-start: var(--space-none);
+}
+
+.bland-toaster__item :is([data-close="start"], [data-close="end"]) > .bland-notification__close {
+  inset-block: var(--space-none);
+  margin-block: auto;
+}
+
+.bland-toaster__item [data-close="start"] > .bland-notification__close {
+  inset-inline: auto calc(100% + var(--space-sm));
+}
+
+.bland-toaster__item [data-close="end"] > .bland-notification__close {
+  inset-inline: calc(100% + var(--space-sm)) auto;
+}
+
+.bland-toaster__item .bland-message > * {
+  transition: opacity var(--duration-md) var(--easing-out);
+}
+
+/* ---- At rest, behind the front one ---- */
+
+.bland-toaster:not([data-expanded]) .bland-toaster__item:not([data-front], [data-measuring]) {
+  width: var(--_front-width);
+  height: var(--_front-height);
+}
+
+.bland-toaster:not([data-expanded]) .bland-toaster__item:not([data-front]) :is(.bland-message > *, .bland-notification__close) {
+  opacity: 0;
+}
+
+.bland-toaster:not([data-expanded]) .bland-toaster__item:not([data-front]) .bland-notification__close {
+  pointer-events: none;
+}
+
+/* ---- Expanded ---- */
+
+.bland-toaster[data-expanded] .bland-toaster__item {
+  --_y: calc(var(--_base) + var(--_lift) * (var(--_room) + var(--_index) * var(--space-sm)));
+  --_scale: 1;
+}
+
+/* Covers the gaps to the next item and to the close button, so the pointer can cross them without leaving the stack. */
+.bland-toaster[data-expanded] .bland-toaster__item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * (var(--_over) + var(--space-sm))) calc(-1 * var(--_under));
+  inset-inline: calc(-1 * var(--_start)) calc(-1 * var(--_end));
+}
+
+/* ---- Past the limit: out of sight ---- */
+
+.bland-toaster__item[data-waiting] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---- Entering and leaving: from outside the screen and back the same way, quicker ---- */
 
 @starting-style {
   .bland-toaster__item {
     opacity: 0;
-    transform: translateY(var(--space-lg)) scale(0.97);
+    transform: translate(var(--_away-x), var(--_away-y));
   }
 }
 
 .bland-toaster__item[data-state="closed"] {
   opacity: 0;
-  transform: translateY(var(--space-lg)) scale(0.97);
   pointer-events: none;
+  transition-duration: var(--duration-lg);
 }
 
-/* Reduced motion: a fade only. */
+.bland-toaster__item[data-state="closed"]:is([data-front], :is([data-from="start"], [data-from="end"]) *) {
+  transform: translate(var(--_away-x), var(--_away-y));
+}
+
+/* Reduced motion: fades only; the stack changes places at once. */
 @media (prefers-reduced-motion: reduce) {
   .bland-toaster__item {
     transition-property: opacity;
@@ -101,11 +293,11 @@
 
   @starting-style {
     .bland-toaster__item {
-      transform: none;
+      transform: translate(var(--space-none), var(--_y)) scale(var(--_scale));
     }
   }
 
-  .bland-toaster__item[data-state="closed"] {
-    transform: none;
+  .bland-toaster__item[data-state="closed"]:is([data-front], :is([data-from="start"], [data-from="end"]) *) {
+    transform: translate(var(--space-none), var(--_y)) scale(var(--_scale));
   }
 }

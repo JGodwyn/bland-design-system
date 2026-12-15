@@ -40,8 +40,31 @@ export default {
     'Use CheckboxGroup for a list of options, and name the group with `aria-label` or `aria-labelledby`.',
     'Set `checked="mixed"` on a parent whose children are only partly checked.',
     'Write labels that say what checking the box means.',
-    'When only one option can be picked, use Radio. For a setting that takes effect at once, use Toggle.',
   ],
+  whenToUse: [
+    'People can pick any number of options from a set, including none.',
+    'One option in a form is either on or off, such as accepting terms.',
+  ],
+  whenNotToUse: [
+    'When only one option can be picked, use Radio.',
+    'For a setting that takes effect at once, use Toggle.',
+    'For a long list of options, use Dropdown with `type="multi-select"`.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md'], orientation: ['vertical', 'horizontal'], disabled: [false, true] },
+    render: ({ size, orientation, disabled }) => (
+      <div className="pg-stack">
+        <CheckboxGroup size={size} orientation={orientation} disabled={disabled} aria-label="Toppings">
+          <Checkbox defaultChecked>Cheese</Checkbox>
+          <Checkbox>Olives</Checkbox>
+          <Checkbox>Basil</Checkbox>
+        </CheckboxGroup>
+        <Checkbox size={size} disabled={disabled} defaultChecked="mixed">
+          All drinks
+        </Checkbox>
+      </div>
+    ),
+  },
   components: ['Checkbox', 'CheckboxGroup'],
   demo: {
     component: 'Checkbox',

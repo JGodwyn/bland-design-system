@@ -12,8 +12,24 @@ export default {
   usage: [
     'Pass `pageCount` and `page` (from 1), with `onPageChange`.',
     'Use `getHref` when each page has its own URL, so the pages are links.',
-    'Under a table, use PaginationTable.',
   ],
+  whenToUse: [
+    'A long list is split into pages, such as search results or articles.',
+    'People may want to come back to a certain page.',
+  ],
+  whenNotToUse: [
+    'Under a table, use PaginationTable.',
+    'For the steps of a flow, use ProgressWizard.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <>
+        <Pagination aria-label="Short list pages" size={size} disabled={disabled} pageCount={5} defaultPage={2} />
+        <Pagination aria-label="Long list pages" size={size} disabled={disabled} pageCount={50} defaultPage={10} />
+      </>
+    ),
+  },
   components: ['Pagination'],
   demo: {
     component: 'Pagination',

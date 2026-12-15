@@ -8,7 +8,7 @@ export type Control =
 
 /**
  * One component's docs page and screenshot fixture. File: src/components/<name>/<name>.stories.tsx.
- * `render` shows every state: it is the page's Variants section and what Playwright screenshots.
+ * `render` shows every state: it is what Playwright screenshots (#/raw/<name>). The page shows `demo` and `variants`.
  */
 export interface Story {
   title: string;
@@ -19,6 +19,19 @@ export interface Story {
   description?: string;
   /** The Usage section: a few rules a designer, developer or agent needs, each one sentence, backticks as above. */
   usage?: string[];
+  /** The Usage section's two cards: the situations that call for it, and those that call for something else (name it). */
+  whenToUse?: string[];
+  whenNotToUse?: string[];
+  /**
+   * The page's Variants box: at most two previews, and a picker for each prop in `props` (its options, the first shown
+   * first; `{}` for none). Anything else is for the playground to show.
+   */
+  variants?: {
+    props: Record<string, (string | boolean)[]>;
+    render: (picked: Record<string, any>) => ReactNode;
+    /** The box's minimum height in px, when picking changes how tall the previews are: the tallest, so the page stays put. */
+    height?: number;
+  };
   /** Export names whose props tables appear on the page, e.g. ['Button', 'IconButton']. */
   components?: string[];
   /** Live demo: controls built from `component`'s props, starting at `args`. */
@@ -28,13 +41,15 @@ export interface Story {
     /** Override a generated control, or `false` to hide one. Props of type ReactNode never get one. */
     controls?: Record<string, Control | false>;
     render: (args: Record<string, any>) => ReactNode;
-    /** Minimum height of the demo view in px, for a demo that grows (File Upload's list). Defaults to 320. */
+    /** Minimum height of the demo view in px, for a demo that grows (File Upload's list). Defaults to 384. */
     height?: number;
     /**
      * The args the code snippet shows, when they differ from the controls: controls that only build
      * a slot's content are removed, and a string starting with "<" is printed as JSX.
      */
     code?: (args: Record<string, any>) => Record<string, unknown>;
+    /** The whole code snippet, for a demo that is used through a hook rather than as JSX (Notification's `notify()`). Wins over `code`. */
+    snippet?: (args: Record<string, any>) => string;
   };
   render: () => ReactNode;
 }

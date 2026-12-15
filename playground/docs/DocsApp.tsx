@@ -6,16 +6,18 @@ import { EyeClosedIcon, MagnifyingGlassIcon } from '../../src/icons';
 import { Icon } from '../../src/components/icon/Icon';
 import { Logo } from '../../src/components/logo/Logo';
 import { ScrollArea } from '../../src/components/scroll-area/ScrollArea';
-import { SegmentedBar } from '../../src/components/segmented-bar/SegmentedBar';
+import { Changelog } from './Changelog';
 import { ComponentPage } from './ComponentPage';
 import { stories, type DocsPage, type StylePageId } from './data';
 import { CommandIcon, ListBulletsIcon, ListDashesIcon, MoonIcon, SunDimIcon } from './icons';
 import { BrandPage } from './BrandPage';
 import './brandStore'; // paints an applied brand on load, on every page
-import './fontStore'; // and the fonts tried on the Brand theme page
-import { brandPage, componentPageList, overviewPage, PageIcon, stylePageList } from './pages';
+import './fontStore'; // and the fonts tried on the Theming page
+import { brandPage, changelogPage, componentPageList, installationPage, introductionPage, PageIcon, stylePageList } from './pages';
+import { Pager } from './parts';
 import { isApple, SearchDialog } from './Search';
-import { Overview } from './Overview';
+import { Installation } from './Installation';
+import { Introduction } from './Introduction';
 import { StylePage } from './StylePage';
 import './docs.css';
 
@@ -65,7 +67,7 @@ const swipeDistance = 56;
 /** Within this distance of the top (px, about the top bar and the toolbar) the phone toolbar always shows. */
 const toolbarStays = 120;
 
-export type DocsRoute = { kind: 'overview' } | { kind: 'brand' } | { kind: 'style'; id: StylePageId } | { kind: 'component'; id: string };
+export type DocsRoute = { kind: 'introduction' } | { kind: 'installation' } | { kind: 'brand' } | { kind: 'changelog'; date?: string } | { kind: 'style'; id: StylePageId } | { kind: 'component'; id: string };
 
 export function DocsApp({ route }: { route: DocsRoute }) {
   const [theme, setTheme] = useTheme();
@@ -73,6 +75,7 @@ export function DocsApp({ route }: { route: DocsRoute }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [toolbarAway, setToolbarAway] = useState(false);
+  const current = route.kind === 'introduction' ? '#/' : route.kind === 'installation' ? installationPage.href : route.kind === 'brand' ? brandPage.href : route.kind === 'changelog' ? changelogPage.href : route.kind === 'style' ? `#/styles/${route.id}` : `#/components/${route.id}`;
 
   // The sticky toolbar shows its fade only once the page has scrolled under it. On a phone it also slides away
   // while the page scrolls down and comes back on any scroll up (CSS applies it below breakpoint/md only); a few
@@ -96,8 +99,12 @@ export function DocsApp({ route }: { route: DocsRoute }) {
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
-    window.scrollTo({ top: 0 });
   }, [route]);
+
+  // Another page starts at the top. The Changelog's dates are one page, which minds its own scrolling.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [current]);
 
   // Phone swipes (Godwin 2026-10-29): the menu follows the finger the way it moves, so a swipe to the left pulls it
   // in from the right edge and a swipe to the right pushes it away. Anything under the finger that can still scroll
@@ -162,7 +169,6 @@ export function DocsApp({ route }: { route: DocsRoute }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const current = route.kind === 'overview' ? '#/' : route.kind === 'brand' ? brandPage.href : route.kind === 'style' ? `#/styles/${route.id}` : `#/components/${route.id}`;
   const link = (page: DocsPage) => (
     <li key={page.href}>
       <a href={page.href} className="docs-nav-link bland-focus-ring bland-smooth" aria-current={page.href === current ? 'page' : undefined}>
@@ -205,8 +211,10 @@ export function DocsApp({ route }: { route: DocsRoute }) {
         <ScrollArea className="docs-nav-scroll" fadeSize="sm">
           <nav aria-label="Docs">
             <ul className="docs-nav">
-              {link(overviewPage)}
+              {link(introductionPage)}
+              {link(installationPage)}
               {link(brandPage)}
+              {link(changelogPage)}
             </ul>
             <h2 className="docs-group-heading">Foundations</h2>
             <ul className="docs-nav">{stylePageList.map(link)}</ul>
@@ -217,16 +225,13 @@ export function DocsApp({ route }: { route: DocsRoute }) {
       </aside>
 
       <div className="docs-toolbar" data-stuck={scrolled || undefined} data-away={(toolbarAway && !menuOpen) || undefined}>
-        <SegmentedBar
+        <IconButton
           className="docs-theme"
-          aria-label="Theme"
-          name="docs-theme"
-          items={[
-            { id: 'light', label: 'Light', icon: <SunDimIcon /> },
-            { id: 'dark', label: 'Dark', icon: <MoonIcon /> },
-          ]}
-          value={theme}
-          onValueChange={(id) => setTheme(id as Theme)}
+          size="sm"
+          type="stroke"
+          icon={theme === 'dark' ? <MoonIcon /> : <SunDimIcon />}
+          aria-label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'}
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         />
         <button type="button" className="docs-search-trigger bland-focus-ring bland-smooth" onClick={() => setSearchOpen(true)} aria-label="Search Bland" aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}>
           {/* A search field look: the magnifier and Search on the grey fill, the shortcut's keys beside it. */}
@@ -253,10 +258,13 @@ export function DocsApp({ route }: { route: DocsRoute }) {
 
       <main className="docs-main">
         <div className="docs-content">
-          {route.kind === 'overview' && <Overview />}
+          {route.kind === 'introduction' && <Introduction />}
+          {route.kind === 'installation' && <Installation />}
           {route.kind === 'brand' && <BrandPage />}
+          {route.kind === 'changelog' && <Changelog date={route.date} />}
           {route.kind === 'style' && <StylePage id={route.id} />}
           {route.kind === 'component' && (story ? <ComponentPage id={route.id} story={story} /> : <p>No component called “{route.id}”.</p>)}
+          <Pager href={current} />
         </div>
       </main>
 

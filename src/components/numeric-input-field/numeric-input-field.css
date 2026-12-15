@@ -65,7 +65,7 @@
 
 .bland-numeric-input-field__helper {
   color: var(--_helper);
-  font: var(--type-body-sm);
+  font: var(--type-body-md);
   overflow-wrap: break-word;
 }
 

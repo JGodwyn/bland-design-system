@@ -124,8 +124,25 @@ export default {
     'Put the logo or workspace switcher in `top`, and the account or settings in `bottom`.',
     'For the rail, pass `top` as a function of `{ rail }` and return a logo mark when `rail` is true. A plain logo has no rail version, so the rail shows the expand button instead.',
     'Set `selectedStyle="raised"` for a white current row instead of the brand tint, `floating` to float the panel off the screen edges, and `border={false}` on a gray page.',
-    'On mobile, hide it and use TabBar.',
   ],
+  whenToUse: [
+    'An app has more than about five places to go, or groups of them.',
+    'People move between those places all day on a larger screen.',
+  ],
+  whenNotToUse: [
+    'On a phone, use TabBar.',
+    'For a simple site with a few pages, use Links in a top bar.',
+    'For the sections of one page, use SectionTabs.',
+  ],
+  variants: {
+    props: { selectedStyle: ['brand', 'raised'], floating: [false, true], size: ['sm', 'md', 'lg', 'xl'] },
+    height: 760,
+    render: ({ selectedStyle, floating, size }) => (
+      <Frame>
+        <Sidebar aria-label="Example" selectedStyle={selectedStyle} floating={floating} size={size} items={items} collapsible top={({ rail }) => <Logo rail={rail} />} bottom={({ rail }) => <Plan rail={rail} />} />
+      </Frame>
+    ),
+  },
   components: ['Sidebar'],
   demo: {
     component: 'Sidebar',

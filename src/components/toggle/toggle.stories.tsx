@@ -20,11 +20,31 @@ export default {
   description:
     'Turns a single setting on or off, and takes effect at once.',
   usage: [
-    'Use it for settings that apply immediately. In a form people submit, use Checkbox.',
     'Name the setting, not the action: Notifications, not Turn on notifications.',
     'Without a visible label, give it an `aria-label`.',
     'Keep `size="xs"` for dense layouts such as table rows and toolbars: its track is under the 24px touch target, so keep a label beside it.',
   ],
+  whenToUse: [
+    'A setting is on or off and changes the moment people press it, such as notifications.',
+  ],
+  whenNotToUse: [
+    'For a choice in a form people submit, use Checkbox.',
+    'For two options that both need a name, use SegmentedBar.',
+    'For a filter over a list, use Pill.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'xs'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <>
+        <Toggle size={size} disabled={disabled} defaultChecked>
+          Email updates
+        </Toggle>
+        <Toggle size={size} disabled={disabled}>
+          Quiet hours
+        </Toggle>
+      </>
+    ),
+  },
   components: ['Toggle'],
   demo: {
     component: 'Toggle',

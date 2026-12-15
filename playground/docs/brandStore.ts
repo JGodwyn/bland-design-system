@@ -1,4 +1,4 @@
-// The brand applied to the whole docs site from the Brand theme page: the 13 --brand-* and 13 --neutral-* steps
+// The brand applied to the whole docs site from the Theming page: the 13 --brand-* and 13 --neutral-* steps
 // set on <html>, where tokens.css computes the brand-colored and neutral tokens, so every page follows. Kept for
 // the visit (sessionStorage) so reloading a page keeps it; Reset removes it.
 import { useSyncExternalStore } from 'react';

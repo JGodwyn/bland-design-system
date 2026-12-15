@@ -95,3 +95,37 @@ test('imports are read in source order from CSS and JS', () => {
 test('a hand-made brand file is still found', () => {
   assert.deepEqual(readBrand(':root { --brand-600: #c13a00; }'), { color: null, step: null, neutrals: null, extras: [], fonts: {}, chart: false });
 });
+
+test('the page styles a starter came with are reported while something imports them', () => {
+  const good = { ...base, 'src/brand.css': brand };
+  const vite = ':root {\n  --social-bg: rgba(244, 243, 236, 0.5);\n}\n#root {\n  width: 1126px;\n}\n';
+  const viteOld = ':root {\n  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;\n}\n';
+  const next = ':root {\n  --background: #ffffff;\n  --foreground: #171717;\n}\nbody {\n  color: var(--foreground);\n  background: var(--background);\n  font-family: Arial, Helvetica, sans-serif;\n}\n';
+  for (const css of [vite, viteOld]) {
+    const { problems } = inspect(project({ ...good, 'src/main.tsx': `import './index.css';\n${goodMain}`, 'src/index.css': css }));
+    assert.equal(problems.length, 1);
+    assert.match(problems[0]!, /^src\/index\.css still has the Vite starter's page styles/);
+  }
+  const inNext = inspect(project({ ...good, 'src/app/layout.tsx': `import './globals.css';\n${goodMain}`, 'src/app/globals.css': next }));
+  assert.match(inNext.problems.join('\n'), /^src\/app\/globals\.css still has the Next\.js starter's page styles/);
+  // Not imported, emptied, or the project's own styles: nothing to say.
+  assert.deepEqual(inspect(project({ ...good, 'src/main.tsx': goodMain, 'src/index.css': vite })).problems, []);
+  assert.deepEqual(inspect(project({ ...good, 'src/main.tsx': `import './index.css';\n${goodMain}`, 'src/index.css': 'body { background: var(--surface-200); }\n' })).problems, []);
+});
+
+test('bland-ui and React installed in a folder above count as installed', () => {
+  const root = project({ 'node_modules/bland-ui/package.json': JSON.stringify({ version: '0.5.0' }), 'node_modules/react/package.json': JSON.stringify({ version: '19.2.0' }), 'apps/web/package.json': base['package.json'], 'apps/web/src/main.tsx': goodMain, 'apps/web/src/brand.css': brand });
+  const info = inspect(join(root, 'apps/web'));
+  assert.deepEqual(info.problems, []);
+  assert.equal(info.bland.version, '0.5.0');
+  assert.equal(info.react, '19.2.0');
+});
+
+test('Yarn without node_modules: asks to be run through Yarn, not to install again', () => {
+  const { 'package.json': pkg } = base;
+  const info = inspect(project({ 'package.json': pkg, '.pnp.cjs': '', 'yarn.lock': '', 'src/main.tsx': goodMain, 'src/brand.css': brand }));
+  assert.equal(info.plugAndPlay, true);
+  assert.equal(info.problems.length, 1);
+  assert.match(info.problems[0]!, /yarn bland-ui info/);
+  assert.match(format(info), /nodeLinker: node-modules/);
+});

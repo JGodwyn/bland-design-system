@@ -1,6 +1,19 @@
 # Working in the Figma file
 
-How the Figma file is kept, for anyone (Godwin or an agent) editing it through the Figma MCP. Code rules live in `CLAUDE.md` and the other `docs/`; this page is the Figma side. Merged from the two claude.ai handoff files of 2026-10-16 (`docs/archive/bland-handoff.md` and `docs/archive/handoff-update-2026-10-16.md`); where they disagree with this page or the repo, the repo wins.
+How the Figma file is kept, for anyone (Godwin or an agent) editing it. Code rules live in `CLAUDE.md` and the other `docs/`; this page is the Figma side. Merged from the two claude.ai handoff files of 2026-10-16 (`docs/archive/bland-handoff.md` and `docs/archive/handoff-update-2026-10-16.md`); where they disagree with this page or the repo, the repo wins.
+
+## Reaching Figma
+
+**Figma Bridge is the default** (Godwin 2026-12-15): his own plugin and local server in `~/Code/figma-bridge`. The Figma MCP is off the table while his subscription is lapsed; when he subscribes again, switch back to it and update this section and `CLAUDE.md`.
+
+1. Godwin opens the file in the Figma desktop app, runs Plugins → Development → **Figma Bridge** and turns on **Allow edits** (off each time the plugin opens). An agent can't do this for him.
+2. `curl -s http://localhost:4411` says whether the server runs; `figma-bridge start` starts it.
+3. `figma-bridge run script.js --file "Bland Design System"` runs a script and prints what it returns as JSON. Always pass `--file`.
+
+- Scripts are the standard Plugin API with top-level `await` and `return`, as for `use_figma`, without its extras (`$fig`, `figma.createAutoLayout()`, `node.screenshot()`). The `figma-bridge` skill has the rules and an image export script.
+- `figma.fileKey` is undefined here. A script that needs the key falls back to the known one (`scripts/figma/dump-tokens.js`).
+- Look first with a read-only script, and export the frame before and after an edit. Ask before deleting or bulk changes ("Destructive file-wide writes" below).
+- Free plan limits: one mode in a new collection, 3 pages per file, no library publishing. Never delete a Light or Dark mode: it may not be possible to add it back.
 
 ## File rules
 

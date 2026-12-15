@@ -126,7 +126,7 @@ test('the pick picture slides to #e11d74 and Bland roles follow its steps', asyn
   await expect(pick.locator('.pick-pic__swatch').first()).toHaveCSS('background-color', 'rgb(199, 0, 99)');
 });
 
-test("the check picture plays the Brand theme page's check: warning, breakdown, fix", async ({ page }) => {
+test("the check picture plays the Theming page's check: warning, breakdown, fix", async ({ page }) => {
   await page.goto(site);
   await goTo(page, 1);
   const check = picture(page, 1).locator('.check-pic');

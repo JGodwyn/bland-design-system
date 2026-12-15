@@ -17,6 +17,8 @@ Bland is published on npm as `bland-ui`:
 npm install bland-ui
 ```
 
+pnpm, Yarn and Bun work too: `pnpm add bland-ui`, `yarn add bland-ui`, `bun add bland-ui`. Yarn 2 and later keep packages out of `node_modules` by default, where `skills sync` looks for Bland: set `nodeLinker: node-modules` in `.yarnrc.yml` to use it. Every step, for Vite and Next.js, is on the [Installation page](https://blandui.com/docs/#/installation).
+
 Peer dependencies: `react` and `react-dom` 19. Components take `ref` as a prop, which React 18 does not pass through.
 
 ## Load the CSS, in this order
@@ -29,7 +31,7 @@ import 'bland-ui/styles.css';  // every component's CSS
 import './brand.css';       // the project's brand override, last
 ```
 
-The stylesheets are plain CSS. `fonts.css` imports the font files from the `@fontsource` packages Bland depends on, so it needs a bundler that resolves CSS `@import` from `node_modules` (Vite, webpack, Next.js, Parcel all do). Without a bundler, link `tokens.css`, `base.css` and `styles.css` from `node_modules/bland-ui/dist/` and load the fonts yourself.
+The stylesheets are plain CSS. `fonts.css` imports the font files from the `@fontsource` packages Bland depends on, so it needs a bundler that resolves CSS `@import` from `node_modules` (Vite, webpack, Next.js, Parcel all do). Without a bundler, link `tokens.css`, `base.css` and `index.css` (the file behind `bland-ui/styles.css`) from `node_modules/bland-ui/dist/` and load the fonts yourself.
 
 ## Use the components
 
@@ -68,8 +70,6 @@ Without the skills CLI, copy the folder to where your agent reads skills, and ag
 mkdir -p .agents/skills && cp -R node_modules/bland-ui/dist/skills/bland-ui .agents/skills/bland-ui
 ```
 
-Until 0.6.0 the same skill is also at `dist/skill/`, the old path; copy from `dist/skills/bland-ui/` instead.
-
 Every token also ships as data, with its light and dark value and a description of where to use it: `node_modules/bland-ui/dist/tokens.json` (`import tokens from 'bland-ui/tokens.json' with { type: 'json' }`). The same descriptions are comments in `tokens.css`.
 
 For tools that track Bland across versions, `bland-ui/manifest.json` lists every token, export, component prop and icon in this version with a fingerprint each, and `bland-ui/changes.json` says what was added, removed or changed since the release before, including anything that may break a project.
@@ -94,7 +94,7 @@ Bland ships blue. A project brings its own color by overriding the 13 `--brand-*
 
 The 13 steps are worked out from one color, so make them with a tool rather than by hand. Both give the same CSS:
 
-- **The Brand theme page on the docs site** (https://blandui.com/docs/#/brand): pick the color, check contrast, try fonts, then copy the CSS into your `brand.css`.
+- **The Theming page on the docs site** (https://blandui.com/docs/#/brand): pick the color, check contrast, try fonts, then copy the CSS into your `brand.css`.
 - **Or the `bland-ui` command that comes with the package**, which writes the file (your agent can run it too: tell it your brand color):
 
 ```bash
@@ -104,14 +104,14 @@ npx bland-ui brand "#ff5a1f" --fix --out src/brand.css
 - `--neutrals full|subtle|none`: grays tinted toward the brand (default), half as much, or pure gray.
 - `--fix`: moves other steps until the brand's contrast pairings pass. The color you entered never moves.
 - `npx bland-ui brand check src/brand.css`: re-checks an override after a hand edit. It warns, never blocks.
-- `npx bland-ui info`: what your project's Bland setup is (version, stylesheets and their order, your `brand.css` and what it sets) and anything wrong with it. `--json` for an agent.
+- `npx bland-ui info`: what your project's Bland setup is (version, stylesheets and their order, your `brand.css` and what it sets) and anything wrong with it, CSS left over from a Vite or Next.js starter included. With Yarn, run `yarn bland-ui info`. `--json` for an agent.
 - `npx bland-ui` alone lists every option. In a clone of the Bland repo, `npm run brand -- generate …` is the same tool.
 
 Load `brand.css` after Bland's CSS and keep it on `:root`, not on a nested element.
 
 ### Extra colors
 
-Up to three more colors for the project's own UI (charts, illustrations, a section, a tag). Bland's components never use them. Add them on the Brand theme page (Extra colors), or with the command:
+Up to three more colors for the project's own UI (charts, illustrations, a section, a tag). Bland's components never use them. Add them on the Theming page (Extra colors), or with the command:
 
 ```bash
 npx bland-ui brand "#ff5a1f" --extra accent=#7c3aed --extra chart --out src/brand.css
@@ -141,7 +141,7 @@ Write them yourself in `brand.css`, on `:root`; no tool needed. Every component 
 }
 ```
 
-End each list with a generic family (`sans-serif`, `serif`, `monospace`) so text shows while the font loads. To try fonts first, use the Fonts tab on the docs site's Brand theme page; it copies these lines for you, with the install lines for the fonts it offers. The brand command writes them too (`--font-body "Söhne" --font-heading "Lora" --font-code "Berkeley Mono"`).
+End each list with a generic family (`sans-serif`, `serif`, `monospace`) so text shows while the font loads. To try fonts first, use the Fonts tab on the docs site's Theming page; it copies these lines for you, with the install lines for the fonts it offers. The brand command writes them too (`--font-body "Söhne" --font-heading "Lora" --font-code "Berkeley Mono"`).
 
 The tokens only name the family; load the font files yourself, under the same family name, with the weights the text styles use (body 400 and 500, heading 600, code 400, 500 and 600):
 

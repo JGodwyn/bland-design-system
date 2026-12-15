@@ -1123,3 +1123,63 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - Symptom: every Playwright story test timed out waiting for `frame-<theme>`; the page at localhost:5180 was titled "Masero".
 - Cause: another project's Vite server was on 5180, and `reuseExistingServer: true` reused it.
 - Rule: check `lsof -iTCP:5180 -sTCP:LISTEN` and the process's cwd before trusting a test timeout; don't kill another project's server: run Playwright with a config whose baseURL and webServer use a free port.
+
+### Figma Bridge sees no file key (2026-12-15)
+
+- Symptom (caught before it ran): through Figma Bridge `figma.fileKey` is undefined, where `use_figma` returned it.
+- Cause: Figma gives a development plugin no file key. `dump-tokens.js` and `drift-check.js` put it in `meta`, so the drift check would always report changed collections and styles, and `--apply` would drop the key that `tokens.json` links to.
+- Rule: fall back to the known key (`figma.fileKey ?? '…'`) in any script whose output holds it.
+
+### Figma: wrapping a component's content in a new frame (2026-12-15)
+
+- **Symptom:** after moving a variant's layers into a new inner frame, every card was 2px taller than before. **Cause:** a frame made by `figma.createFrame()` had `strokesIncludedInLayout` on; the old root did not. **Rule:** copy `strokesIncludedInLayout` along with the fills, strokes and padding, and compare heights before and after.
+- **Symptom:** rotated instances on the Cover ended up twice as far up as intended. **Cause:** Figma had already moved them when their main component grew, and the script then shifted them relative to where they were. **Rule:** record each instance's `relativeTransform` before editing the main, and set the new position from that record, never relative to the current one.
+- **Symptom:** a frame whose effect style was removed still drew two shadows, with no style on them. **Cause:** `setEffectStyleIdAsync("")` only unlinks the style and leaves its effects on the node. **Rule:** to remove a shadow, set `effects = []`, then check `effects.length`.
+
+### Toaster stack (2026-12-15)
+
+- **Symptom:** in the stack, an older card taller than the front one kept its own height and hid the one behind it, though its item had the right height. **Cause:** a column flex item does not shrink below its content (`min-height: auto`). **Rule:** give a flex child that must take a smaller height `min-height: var(--space-none)`.
+- **Symptom:** a notification entering from the side at the top edge drifted diagonally. **Cause:** `@starting-style` is read at the first style pass, before the layout effect that measures the item, so a position that depends on a measured size starts wrong. **Rule:** anything the entrance starts from must be known in CSS (here `:has()` on the close button and its tokens), not from a measurement.
+- **Symptom:** a docs test picked from two option lists and found two "bottom" options. **Cause:** the first menu was still playing its exit. **Rule:** after `pickOption`, wait for the options to be gone before opening the next menu.
+- **Symptom:** one of several stacked notifications stayed twice as long as the rest. **Cause:** an item past the stack's `limit` had its timer stopped, so it ran out last, alone. **Rule:** pause a stack's timers all together or not at all.
+
+- **Symptom:** the filterable Dropdown's caret animated when it was opened with the arrow keys. **Cause:** React Aria's `useFocusVisible` does not report keys pressed in a text input (Tab and Escape aside), and `getInteractionModality` is only in its private exports. **Rule:** for a text input, track the keyboard yourself (`onKeyDownCapture` on the input, `onPointerDownCapture` on what is pressed).
+- **Symptom:** a 180 degree 3D flip looked jerky with easing/out. **Cause:** what is seen is the cosine of the angle, so a steep curve crosses half the fold in a single frame. **Rule:** flips use easing/ease over duration/lg; judge them by the drawn height per frame, not the angle.
+
+### A static Sheet in a story is invisible under reduced motion (2026-12-15)
+
+- **Symptom:** a `.bland-sheet` drawn without its dialog shows as an empty box, only with reduced motion.
+- **Cause:** reduced motion swaps the closed sheet's slide for `opacity: 0`, and a static copy never opens.
+- **Rule:** a static copy of an overlay resets both `translate` and `opacity` (`staticBox` in `sheet.stories.tsx`).
+
+### `overflow: hidden` still scrolls: use `clip` around something that slides in (2026-12-15)
+
+- **Symptom:** the docs playground jumped up by 280px and slid back when a panel row was clicked or focused right after the page opened; tests failed at random.
+- **Cause:** the panel starts translated below its box. A focus or scroll into view during the slide scrolls the `overflow: hidden` box, which has no scrollbar but is a scroll container.
+- **Rule:** a box that only cuts off a sliding child gets `overflow: clip`.
+
+### Bland in Next.js: `'use client'`, and `<Suspense>` around dates (2026-12-15)
+
+- **Symptom 1:** `createContext is not a function` in `next build` when a page imports `bland-ui`, even for a plain Button.
+- **Cause:** the App Router renders files on the server by default, and `dist/index.js` has no `'use client'` line of its own.
+- **Symptom 2:** the build stops with "unstable value `Date.now()`" for Calendar, DatePicker, DateRangePicker and TimePicker.
+- **Cause:** the Next.js 16.5 starter turns on `cacheComponents`, which does not allow reading the time while a page is prerendered.
+- **Rule:** fixed in the package the same day: a `'use client'` banner on `dist/index.js` (`test:package` checks it), and the four date components wrap themselves in `<Suspense>`. A new component that reads the time or a random value while rendering needs the same. Up to 0.5.1 a project does both itself.
+
+### Yarn 2+ has no `node_modules` by default (2026-12-15)
+
+- **Symptom:** in a Yarn 4 project `bland-ui info` says Bland is not installed and `skills sync` finds no skills, while the app builds fine.
+- **Cause:** Plug'n'Play keeps packages zipped; both tools read `node_modules/bland-ui`.
+- **Rule:** `bland-ui info` now asks Node where the package is, which works when Yarn runs it (`yarn bland-ui info`). `skills sync` is another project's tool: it needs `nodeLinker: node-modules` in `.yarnrc.yml`.
+
+### Two files that differ only in case are one file on macOS (2026-12-15)
+
+- **Symptom:** `changelog.ts` beside `Changelog.tsx`: TypeScript TS1261, and Vite served the `.ts` for `./Changelog`. After the rename Vite still did, until the importing file was saved again.
+- **Cause:** the Mac's file system ignores case, and `./Changelog` tries `.ts` before `.tsx`.
+- **Rule:** give a page's data file its own name (`releases.ts`), not the component's in lowercase.
+
+### pnpm waits a day before it installs a new release (2026-12-15)
+
+- **Symptom:** right after a release, `pnpm add bland-ui` or `@latest` gives the version before it; npm, Bun and Yarn 4.9 give the new one.
+- **Cause:** pnpm 12 skips versions younger than a day by default (`minimumReleaseAge`), as protection against bad releases.
+- **Rule:** nothing to fix in Bland. Asking for the exact version installs it at once.

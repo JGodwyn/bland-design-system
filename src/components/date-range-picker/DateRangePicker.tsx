@@ -1,4 +1,4 @@
-import { useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { Suspense, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { I18nProvider, mergeProps, mergeRefs, useDateField, useDateRangePicker, useId, useLocale } from 'react-aria';
 import { useDateFieldState, useDateRangePickerState, type DateValue } from 'react-stately';
 import { createCalendar } from '@internationalized/date';
@@ -42,13 +42,9 @@ export interface DateRangePickerProps extends DatePickerBaseProps {
  * dates. Figma: Date & Time page, set "Date range picker".
  */
 export function DateRangePicker(props: DateRangePickerProps) {
-  return props.locale ? (
-    <I18nProvider locale={props.locale}>
-      <DateRangePickerInner {...props} />
-    </I18nProvider>
-  ) : (
-    <DateRangePickerInner {...props} />
-  );
+  const inner = <DateRangePickerInner {...props} />;
+  // It reads today's date, which Next.js allows while prerendering only inside a Suspense boundary (LEARNINGS.md).
+  return <Suspense>{props.locale ? <I18nProvider locale={props.locale}>{inner}</I18nProvider> : inner}</Suspense>;
 }
 
 function DateRangePickerInner({

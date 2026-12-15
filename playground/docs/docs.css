@@ -7,11 +7,14 @@
  */
 
 .docs {
-  /* The page colour: surface-100 on every page, the Overview included (Godwin 2026-11-23; it was a surface-sunken
+  /* The page colour: surface-100 on every page, the Introduction included (Godwin 2026-11-23; it was a surface-sunken
      page under raised cards from 2026-11-02). */
   --docs-page: var(--surface-100);
 
+  display: flex; /* a short page still fills the window, so its foot sits at the bottom */
+  flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--docs-page);
   color: var(--text-bold);
 }
@@ -82,7 +85,7 @@
   align-self: flex-start; /* in the sidebar's column: the link, and its focus ring, hug the logo */
 }
 
-/* ---- Sidebar: brand, then Overview, Foundations and Components ---- */
+/* ---- Sidebar: brand, then Introduction, Foundations and Components ---- */
 .docs-sidebar {
   display: flex;
   flex-direction: column;
@@ -266,13 +269,6 @@
     pointer-events: none;
   }
 }
-.docs-theme {
-  flex: none;
-  width: max-content; /* the bar fills its container; here it hugs its two segments, as in Figma */
-}
-.docs-theme .bland-segmented-bar__item {
-  flex: 1 0 auto;
-}
 .docs-search-trigger {
   --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
   --bland-icon-size: var(--icon-md);
@@ -333,13 +329,17 @@
 
 /* ---- Main ---- */
 .docs-main {
+  flex: 1 0 auto;
+  display: grid; /* stretches the content to the page's height */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  padding: var(--space-2xl) var(--space-lg) var(--space-4xl);
 }
 .docs-content {
-  box-sizing: content-box;
-  max-width: 960px; /* page width, inside the padding: room for the playground and props tables. No token. */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px; /* Figma's article is 720, a little wider for more room (Godwin 2026-12-15). No token. */
   margin: 0 auto;
-  padding: var(--space-2xl) var(--space-lg) var(--space-7xl);
   display: flex;
   flex-direction: column;
   gap: var(--space-5xl);
@@ -393,8 +393,9 @@
     padding: calc(var(--space-4xl) + var(--space-lg)) var(--space-xl) var(--space-lg);
   }
   .docs-toolbar {
-    top: 0;
-    padding: var(--space-lg) var(--space-2xl);
+    top: var(--space-lg); /* inside the page's frame */
+    margin-top: var(--space-lg);
+    padding: var(--space-2xl) var(--space-2xl) var(--space-lg);
   }
   .docs-toolbar[data-away]:not(:has(:focus-visible)) {
     translate: none;
@@ -404,8 +405,44 @@
   .docs-keys {
     display: flex;
   }
-  .docs-content {
-    padding: var(--space-2xl) var(--space-2xl) var(--space-7xl);
+  .docs-main {
+    padding: var(--space-4xl) var(--space-xl) calc(var(--space-4xl) + var(--space-lg)); /* the title starts 128 into the frame; space-4xl from its bottom */
+  }
+}
+
+/*
+ * The page sits in a rounded frame with the sidebar's surface-200 around it: space-lg at the top, end and bottom, none
+ * beside the sidebar (Figma 7750:231339, Godwin 2026-12-15). The window still scrolls, so the frame is drawn over the
+ * page and stays put: its border, and a shadow of the surround's color that covers what scrolls out past it. From the
+ * tablet layout; on a phone the page runs edge to edge.
+ */
+@media (min-width: 768px) {
+  .docs {
+    padding-inline-end: var(--space-lg);
+  }
+  .docs::after {
+    content: "";
+    position: fixed;
+    inset: var(--space-lg) var(--space-lg) var(--space-lg) var(--sidebar-width);
+    z-index: 3; /* over the toolbar, under the sidebar */
+    box-sizing: border-box;
+    border: var(--stroke-sm) solid var(--border-subtle);
+    border-radius: var(--rad-lg);
+    corner-shape: superellipse(2);
+    box-shadow: 0 0 0 var(--space-4xl) var(--surface-200);
+    pointer-events: none;
+  }
+  .docs-sidebar,
+  .docs[data-menu-open] .docs-sidebar {
+    z-index: 4;
+  }
+  .docs-content [data-toc] {
+    scroll-margin-top: calc(var(--control-sm) + var(--space-2xl) + 3 * var(--space-lg)); /* the toolbar, the frame's inset and space-lg */
+  }
+  @supports (corner-shape: superellipse(2)) {
+    .docs::after {
+      border-radius: calc(2 * var(--rad-lg)); /* twice the radius, as .bland-smooth draws it */
+    }
   }
 }
 
@@ -425,16 +462,17 @@
     display: block;
   }
   .docs-toc-inner {
+    --_bar: calc(var(--control-sm) + var(--space-2xl) + 2 * var(--space-lg)); /* the toolbar and the frame's inset: the rail starts level with the title */
+
     position: sticky;
-    top: 0;
+    top: var(--_bar);
     display: flex;
     flex-direction: column;
-    justify-content: center;
     gap: var(--space-md);
     box-sizing: border-box;
-    height: 100vh;
+    height: calc(100vh - var(--_bar) - var(--space-lg));
     /* Kept clear of the window's right edge. */
-    padding: var(--space-2xl) var(--space-2xl) var(--space-2xl) var(--space-md);
+    padding: var(--space-4xl) var(--space-2xl) var(--space-2xl) var(--space-md);
   }
 }
 .docs-toc-heading {
@@ -505,16 +543,17 @@
 
 /* ---- Page parts ---- */
 /* Sections land below the sticky toolbar when the contents rail scrolls to them. */
-.docs-content [data-toc] {
+.docs-content :where([data-toc]) {
   scroll-margin-top: calc(var(--control-sm) + 2 * var(--space-lg) + var(--space-lg));
 }
 .docs-page-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xl);
+  gap: var(--space-lg);
 }
 .docs-title-row {
   display: flex;
+  flex-wrap: wrap; /* a page's button goes under the title only when its longest word leaves it no room */
   align-items: center;
   gap: var(--space-sm);
 }
@@ -524,18 +563,17 @@
   font: var(--type-heading-md);
   text-wrap: balance;
 }
-.docs-pager {
-  display: flex;
-  gap: var(--space-lg);
-}
 .docs-lead {
   max-width: 720px; /* Figma's article width keeps lead lines readable; no token */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2xl);
+  gap: var(--space-lg);
   font: var(--type-body-lg);
   color: var(--text-subtle);
+}
+.docs-lead p {
+  margin: 0;
 }
 .docs-import {
   max-width: 100%;
@@ -549,10 +587,95 @@
   }
 }
 
+/* ---- Previous and next page: one outline with a shared edge; stacked on a phone ---- */
+.docs-pager {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: auto; /* at the bottom of a page too short to fill the window */
+  padding-block-start: var(--space-5xl); /* with the content's gap, twice the space between sections */
+}
+.docs-pager-link {
+  --bland-radius: var(--rad-lg);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--stroke-sm) solid var(--border-subtle);
+  font: var(--type-body-lg-bold);
+  color: var(--text-bold);
+  text-decoration: none;
+}
+.docs-pager-link > span:not(.bland-icon) {
+  min-width: 0;
+}
+.docs-pager-link > .bland-icon {
+  flex: none;
+  color: var(--icon-subtle);
+}
+.docs-pager-way {
+  display: block;
+  font: var(--type-body-md);
+  color: var(--text-subtle);
+}
+.docs-pager-link[data-way="next"] {
+  justify-content: flex-end;
+  text-align: end;
+}
+/* Nowhere to go: the first page's previous side, the last page's next. */
+.docs-pager-link[aria-disabled] {
+  font: var(--type-body-lg);
+  cursor: not-allowed;
+}
+.docs-pager-link[aria-disabled],
+.docs-pager-link[aria-disabled] > .bland-icon,
+.docs-pager-link[aria-disabled] .docs-pager-way {
+  color: var(--text-minimal);
+}
+.docs-pager-link:focus-visible {
+  z-index: 1; /* its ring over the other link */
+}
+@media (hover: hover) and (pointer: fine) {
+  .docs-pager-link[href]:hover {
+    background: var(--surface-200);
+  }
+}
+@media (max-width: 639.98px) {
+  .docs-pager-link + .docs-pager-link {
+    margin-block-start: calc(-1 * var(--stroke-sm));
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+  .docs-pager-link:has(+ .docs-pager-link) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+@media (min-width: 640px) {
+  .docs-pager {
+    flex-direction: row;
+  }
+  .docs-pager-link {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .docs-pager-link + .docs-pager-link {
+    margin-inline-start: calc(-1 * var(--stroke-sm));
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .docs-pager-link:has(+ .docs-pager-link) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
 .docs-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
 }
 /* Only the section's own heading: a descendant rule would restyle h2 titles inside component demos (Modal, Empty State). */
 .docs-section > h2 {
@@ -582,240 +705,10 @@ code,
   font: var(--type-code-body-md);
 }
 
-/* A frame drawn as Figma's: a surface-200 card, space-md inside, around a bordered surface-100 box. */
-.docs-frame {
-  container: docs-frame / inline-size;
-}
-.docs-frame,
-.docs-variant {
-  --bland-radius: var(--rad-lg);
-
-  margin: 0;
-  padding: var(--space-md);
-  background: var(--surface-200);
-  border-radius: var(--rad-lg);
-  corner-shape: superellipse(2);
-}
-
-/* Dots behind demos, every space-sm, in border-bold (border-subtle until 2026-11-23: Godwin wanted them a little stronger). */
+/* Brand dots, every space-sm (the Introduction's trays). */
 .docs-dots {
-  background-image: radial-gradient(circle, var(--border-bold) calc(var(--stroke-sm) / 2), transparent calc(var(--stroke-sm) / 2 + var(--stroke-xs)));
+  background-image: radial-gradient(circle, var(--surface-brand) calc(var(--stroke-sm) / 2), transparent calc(var(--stroke-sm) / 2 + var(--stroke-xs) / 2));
   background-size: var(--space-sm) var(--space-sm);
-}
-
-/* ---- Component pages: playground ---- */
-.docs-demo {
-  --bland-radius: var(--rad-lg);
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  background: var(--surface-100);
-  border: var(--stroke-sm) solid var(--border-bold);
-  border-radius: var(--rad-lg);
-  corner-shape: superellipse(2);
-}
-/*
- * The view's size never follows the demo, so zooming never resizes the playground: it is a fixed
- * height (taller on desktop if the props panel beside it is), and the stage fills it out of flow.
- * A demo bigger than the view scrolls inside it.
- */
-.docs-demo-view {
-  position: relative;
-  min-width: 0;
-  min-height: 440px;
-}
-/* The canvas uses margin: auto (not justify-content) so a zoomed-in demo can scroll to every edge. */
-.docs-demo-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  padding: var(--space-lg) var(--space-lg) var(--space-4xl);
-  overflow: auto;
-  /* A demo that fills its container can size to the stage with cqi units (Code snippet). */
-  container-type: inline-size;
-  background-color: var(--surface-100);
-  background-image: radial-gradient(circle, var(--border-subtle) calc(var(--stroke-sm) / 2), transparent calc(var(--stroke-sm) / 2 + var(--stroke-xs)));
-  background-size: var(--space-sm) var(--space-sm);
-  background-attachment: local;
-}
-.docs-demo-stage[data-panning] {
-  cursor: grabbing;
-  user-select: none;
-}
-.docs-demo-canvas {
-  margin: auto;
-}
-.docs-zoom {
-  position: absolute;
-  right: var(--space-md);
-  bottom: var(--space-md);
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-.docs-zoom-level {
-  min-width: var(--space-4xl);
-  font: var(--type-body-lg-bold);
-  font-variant-numeric: tabular-nums;
-}
-@media (min-width: 768px) {
-  .docs-demo-stage {
-    padding: var(--space-2xl) var(--space-2xl) var(--space-4xl);
-  }
-}
-
-/* The props panel: one row per prop, the Reset button at the bottom. */
-.docs-controls {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-xl);
-  padding: var(--space-xl);
-  background: var(--surface-200);
-  box-shadow: inset 0 var(--stroke-sm) 0 var(--border-bold);
-}
-/*
- * One grid for every control, so the label column fits the longest prop name on the page
- * (up to half the panel, then it wraps) and all controls start on the same line after it.
- */
-.docs-controls-list {
-  display: grid;
-  grid-template-columns: fit-content(50%) minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-md) var(--space-lg);
-}
-.docs-control {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-}
-.docs-control > :last-child {
-  min-width: 0;
-}
-.docs-control > .bland-toggle {
-  justify-self: start;
-}
-.docs-control-label {
-  font: var(--type-code-body-lg);
-  color: var(--text-subtle);
-  overflow-wrap: anywhere;
-}
-.docs-controls-list > :not(.docs-control) {
-  grid-column: 1 / -1;
-}
-.docs-control-note {
-  margin: 0;
-  font: var(--type-body-sm);
-  color: var(--text-subtle);
-}
-.docs-reset {
-  width: 100%;
-}
-/*
- * Roomy at every width: under the preview the controls run in two columns of label and control;
- * once the frame is wide enough they move beside it, in a 320 panel (Figma's is 200; wider keeps
- * option names whole). No token for either width.
- */
-@container docs-frame (min-width: 560px) {
-  .docs-controls-list {
-    grid-template-columns: fit-content(25%) minmax(0, 1fr) fit-content(25%) minmax(0, 1fr);
-    column-gap: var(--space-lg);
-  }
-  .docs-control {
-    grid-column: span 2;
-  }
-  .docs-reset {
-    width: auto;
-    align-self: flex-start;
-  }
-}
-@container docs-frame (min-width: 880px) {
-  .docs-demo {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-  .docs-demo-view {
-    min-height: 520px;
-  }
-  .docs-controls {
-    box-shadow: inset var(--stroke-sm) 0 0 var(--border-bold);
-  }
-  .docs-controls-list {
-    grid-template-columns: fit-content(50%) minmax(0, 1fr);
-  }
-  .docs-control {
-    grid-column: 1 / -1;
-  }
-  .docs-reset {
-    width: 100%;
-  }
-}
-
-/* Wraps the demo so the page can see what it renders; adds no box of its own. */
-.docs-demo-render {
-  display: contents;
-}
-
-/* ---- Component pages: variants ---- */
-.docs-variants {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-}
-.docs-variant {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-.docs-variant-box {
-  padding: var(--space-3xl) var(--space-lg);
-  overflow-x: auto;
-  background: var(--surface-100);
-  box-shadow: inset 0 0 0 var(--stroke-sm) var(--border-bold);
-  border-radius: var(--rad-lg);
-  corner-shape: superellipse(2);
-}
-/* Centred as in Figma, but never pushed past the left edge when it is wider than the box. */
-.docs-variant-box > * {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-}
-/* A row of variants that wraps (a narrow screen) stays centred, every line of it (Godwin 2026-10-29). */
-.docs-variant-box .pg-row {
-  justify-content: center;
-}
-/* A story that gives its group a max width means "this wide": fill-container components (Tab bar) get it. */
-.docs-variant-box > [style*="max-width"] {
-  width: 100%;
-}
-.docs-variant-caption {
-  font: var(--type-body-lg);
-  color: var(--text-bold);
-}
-/* Prop names and values in a caption are <code> in the story (so the raw story shows them too), drawn as Code text lg. */
-.docs-variant-caption code {
-  --bland-radius: var(--rad-sm);
-  padding: var(--space-none) var(--space-xs);
-  font: var(--type-code-body-lg);
-  letter-spacing: var(--type-code-body-lg-letter-spacing);
-  color: var(--text-bold);
-  background-color: var(--surface-200);
-  border-radius: var(--bland-radius);
-  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-xs) var(--border-subtle);
-}
-
-/* ---- Usage: a component's few rules, one per line ---- */
-.docs-usage {
-  max-width: 720px; /* the lead's measure */
-  margin: 0;
-  padding-inline-start: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  font: var(--type-body-lg);
-  color: var(--text-bold);
 }
 
 /* ---- Data tables in Bland's Table: props and tokens, in the Table's default tray (no border of their own) ---- */
@@ -839,18 +732,6 @@ code,
   min-height: var(--space-none);
 }
 
-/* Props: fixed columns, Figma's widths: Prop 192, Type and Default 160, Description the rest. No token. */
-.docs-props .bland-table__table {
-  table-layout: fixed;
-  min-width: 792px; /* the fixed columns plus a 280 description; narrower, the table scrolls sideways. No token. */
-}
-.docs-props th:nth-child(1) { width: 192px; }
-.docs-props th:nth-child(2),
-.docs-props th:nth-child(3) { width: 160px; }
-.docs-props .bland-table__cell:first-child code {
-  white-space: nowrap;
-}
-
 /* Tokens: the sample hugs its drawing, token names never wrap, Use takes the rest. */
 .docs-tokens .bland-table__table {
   min-width: 640px; /* narrower, the table scrolls sideways; no token */
@@ -869,14 +750,14 @@ code,
 .docs-tokens td:last-child {
   color: var(--text-bold);
 }
-/* Motion on a phone: Use keeps a readable measure, so its long notes don't stretch the rows tall; the table
-   already scrolls sideways there (Godwin 2026-10-29). No token. */
+/* Motion: Use keeps a readable measure, so its long notes don't stretch the rows tall; on a phone the table
+   already scrolls sideways (Godwin 2026-10-29). No token. */
 .docs-motion-tokens :is(th, td):last-child {
   min-width: 280px;
 }
 @media (min-width: 768px) {
   .docs-motion-tokens :is(th, td):last-child {
-    min-width: 0;
+    min-width: 200px; /* what the longest name leaves in the 800 page */
   }
 }
 /* The Figma name sits under the token's code chip, space-sm clear of its box (space-xs still read as touching). */
@@ -895,52 +776,96 @@ code,
 }
 .docs-required {
   color: var(--text-danger);
-  font: var(--type-body-lg);
+  font: var(--type-body-md);
 }
 
-/* ---- Overview ---- */
-.docs-hero {
+/* ---- Introduction (Figma 7739:189444) ---- */
+/* Paragraphs a blank line apart. */
+.docs-intro-text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-xl);
 }
-.docs-stats {
+.docs-intro-section .docs-note {
+  max-width: 720px; /* as the lead; no token */
+  color: var(--text-subtle);
+}
+.docs-intro-list {
+  max-width: 720px; /* as the lead; no token */
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font: var(--type-body-lg);
+  color: var(--text-subtle);
+}
+.docs-intro-list strong {
+  font: var(--type-body-lg-bold);
+  color: var(--text-bold);
+}
+.docs-intro-tray {
   --bland-radius: var(--rad-lg);
 
-  list-style: none;
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* phone: one card a line, filling it (Godwin 2026-10-29) */
-  gap: var(--space-md);
-  padding: var(--space-xl) var(--space-lg);
-}
-@media (min-width: 768px) {
-  .docs-stats {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  }
-}
-/* Each stat (Godwin 2026-11-23): a raised card with a stroke-lg brand border, inset space-lg in a brand-light
-   tray with the next radius up, on the dotted page. */
-.docs-stat {
-  --bland-radius: var(--rad-xl);
-
-  display: flex;
-  padding: var(--space-lg);
+  padding: var(--space-sm);
   background: var(--surface-brand-light);
 }
-.docs-stat-card {
+.docs-intro-box {
   --bland-radius: var(--rad-lg);
 
+  padding: var(--space-lg);
+  background-color: var(--surface-100);
+}
+.docs-stats,
+.docs-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+/* Phone: one stat a line (Godwin 2026-10-29), two tiles a line. */
+.docs-stats {
+  grid-template-columns: minmax(0, 1fr);
+}
+.docs-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .docs-intro-box:has(> .docs-stats) {
+    padding: var(--space-xl);
+  }
+  .docs-stats,
+  .docs-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Stats and tiles: a brand border with a space-xs halo of the tray's tint, which clears the dots around it. */
+.docs-stat,
+.docs-tile-halo {
   display: flex;
+  padding: var(--space-xs);
+  background: var(--surface-brand-light);
+}
+.docs-stat {
+  --bland-radius: var(--rad-xl);
+}
+.docs-stat-card {
+  --bland-radius: var(--rad-xl);
+
   flex: 1;
+  display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xl) var(--space-lg);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 var(--stroke-lg) var(--border-brand);
+  background: var(--surface-100);
+  box-shadow: inset 0 0 0 var(--stroke-xl) var(--border-brand);
+  text-align: center;
 }
 .docs-stat-n {
-  font: var(--type-heading-lg);
+  font: var(--type-display-sm);
+  letter-spacing: var(--type-display-sm-letter-spacing);
   color: var(--text-brand);
   font-variant-numeric: tabular-nums;
 }
@@ -948,66 +873,38 @@ code,
   font: var(--type-body-lg);
   color: var(--text-bold);
 }
-/* The Figma link's tray. Figma draws it surface-300, which in dark is lighter than the white-in-light tile it
-   holds; surface-field is a step off the page in both modes and leaves the tile on top. */
-.docs-tile-frame {
-  --bland-radius: var(--rad-lg);
-
-  padding: var(--space-sm);
-  background: var(--surface-field);
-}
-.docs-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: var(--space-sm);
+.docs-tile-halo {
+  --bland-radius: var(--rad-md);
 }
 .docs-tile {
   --bland-radius: var(--rad-md);
-  --bland-icon-size: var(--icon-md);
 
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  height: 100%;
-  box-sizing: border-box;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 var(--stroke-xs) var(--border-bold);
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-sm);
+  background: var(--surface-100);
+  box-shadow: inset 0 0 0 var(--stroke-sm) var(--border-brand);
   font: var(--type-body-lg);
   color: var(--text-bold);
+  text-align: center;
   text-decoration: none;
+}
+.docs-tile .bland-icon {
+  --bland-icon-size: var(--icon-md);
+}
+@media (min-width: 768px) {
+  .docs-tile .bland-icon {
+    --bland-icon-size: var(--icon-lg);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .docs-tile:hover {
-    background: var(--surface-raised-hover);
+    background: var(--surface-brand-light);
   }
-}
-.docs-figma-link {
-  --bland-icon-size: var(--icon-lg);
-
-  padding: var(--space-sm) var(--space-lg);
-  box-shadow: inset 0 0 0 var(--stroke-xs) var(--border-subtle);
-}
-.docs-tile-end {
-  margin-left: auto;
-  color: var(--icon-brand);
-}
-.docs-style-cards {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-}
-.docs-style-card {
-  /* The component cards' border (docs-tile: stroke-xs border-bold), Godwin 2026-11-23. */
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  min-height: calc(var(--control-lg) + var(--space-2xl)); /* Figma's 88 */
-}
-.docs-style-card .bland-icon {
-  color: var(--icon-subtle);
 }
 
 /* ---- Search ---- */
@@ -1158,7 +1055,7 @@ code,
 .docs-motion-track {
   display: block;
   position: relative;
-  width: 160px;
+  width: 96px;
   height: var(--space-lg);
   background: var(--surface-300);
   border-radius: var(--rad-rd);
@@ -1178,7 +1075,7 @@ code,
 }
 @keyframes docs-travel {
   from { transform: translateX(0); }
-  to { transform: translateX(144px); }
+  to { transform: translateX(80px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .docs-motion-dot[data-run] {
@@ -1213,7 +1110,7 @@ code,
 }
 
 
-/* ---- Brand theme page (Figma 6773:21840) ---- */
+/* ---- Theming page (Figma 6773:21840) ---- */
 /* Its sections sit closer than other pages': title-lg headings, space-lg apart. */
 .docs-brand-section {
   gap: var(--space-lg);
@@ -1655,7 +1552,7 @@ code,
      instead of jumping.
    Transitions, so a quick toggle reverses mid-way. Exit is quicker: the content is gone in duration/xs while the
    space folds. Entry opens the space first and brings the content in a beat later. All easing/out. Used by the
-   Brand theme page's contrast results (brand, extras and each chart color; hidden while dragging the picker
+   Theming page's contrast results (brand, extras and each chart color; hidden while dragging the picker
    and while nothing misses) and the breakdown table. */
 .docs-fold {
   display: grid;
@@ -1908,7 +1805,7 @@ code,
   text-align: center;
 }
 
-/* ---- Brand theme page: Fonts tab ---- */
+/* ---- Theming page: Fonts tab ---- */
 /* Figma: Brand theme / Fonts (6907:11680). One block per role (Body, Heading, Code): its title, then a card
    (surface-200) holding the font in a Chip, a dark sample in the role's text style that opens the font list
    (List rows with radios), and what the role covers. Code has its own list of monospace fonts (2026-10-31). */

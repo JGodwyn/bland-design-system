@@ -1,9 +1,8 @@
-// The Brand theme page's color picker (Figma 6773:22102): a saturation and brightness area, a hue slider and the
+// The Theming page's color picker (Figma 6773:22102): a saturation and brightness area, a hue slider and the
 // hex, in one panel. Docs site only. The gradients are the color space itself, so they are computed, not tokens.
 import { startTransition, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Icon } from '../../src/components/icon/Icon';
 import { Menu } from '../../src/components/menu/Menu';
-import { CaretDownIcon } from '../../src/icons';
+import { DropdownCaret } from '../../src/components/overlay/DropdownCaret';
 import { channelsOf, CHANNELS, clamp, FORMAT_KEY, FORMATS, formatColor, fromChannels, normalHex, parseColor, toHex, toHsv, type ColorFormat, type Hsv } from './colorFormats';
 import { KnobMark } from './icons';
 import './color-picker.css';
@@ -24,6 +23,7 @@ export function ColorPicker({ value, onChange, onDraggingChange }: { value: stri
   const current = toHex(hsv);
   // The field's format, kept for the next visit (a per-viewer convenience).
   const [format, setFormatState] = useState(savedFormat);
+  const [formatOpen, setFormatOpen] = useState(false);
   const [text, setText] = useState(() => formatColor(value, format));
   const setFormat = (f: ColorFormat) => {
     setFormatState(f);
@@ -161,13 +161,13 @@ export function ColorPicker({ value, onChange, onDraggingChange }: { value: stri
           selectionMode="single"
           selectedKeys={[format]}
           onSelectionChange={(ids) => ids[0] && setFormat(ids[0] as ColorFormat)}
+          open={formatOpen}
+          onOpenChange={setFormatOpen}
           aria-label="Color format"
         >
           <button type="button" className="docs-picker-format bland-focus-ring" aria-label={`Color format: ${FORMATS.find((f) => f.id === format)!.label}`}>
             {FORMATS.find((f) => f.id === format)!.label}
-            <Icon size="xs">
-              <CaretDownIcon />
-            </Icon>
+            <DropdownCaret size="xs" open={formatOpen} />
           </button>
         </Menu>
         {format === 'hex' ? (

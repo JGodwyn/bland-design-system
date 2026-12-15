@@ -32,6 +32,24 @@ export default {
     'Add an `icon` or a `count` to an item. `hideLabel` shows the icon alone; the label stays as its name.',
     'Name the row with `aria-label`. Tabs that don\'t fit scroll sideways.',
   ],
+  whenToUse: [
+    'A page or a panel has a few sections and people need one at a time.',
+    'The sections are equals and can be opened in any order.',
+  ],
+  whenNotToUse: [
+    'For views of the same content, use PillTabs or SegmentedBar.',
+    'For open files people can close, use FileTabs.',
+    'For steps that follow each other, use ProgressWizard.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <>
+        <SectionTabs aria-label="Project sections" size={size} disabled={disabled} items={tabs(4)} />
+        <SectionTabs aria-label="Team sections" size={size} disabled={disabled} items={tabs(3, { icon: <UserIcon />, count: 3 })} />
+      </>
+    ),
+  },
   components: ['SectionTabs'],
   demo: {
     component: 'SectionTabs',

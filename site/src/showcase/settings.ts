@@ -1,6 +1,6 @@
 // What the showcase's toolbar switches: the brand (eight presets or any color), the theme and the font. A picked
 // color goes through the brand tool's own code (scripts/brand/core.ts, the same as `npm run brand -- generate
-// "#hex" --neutrals subtle --fix` and the docs site's Brand theme page), so the panel shows exactly what a project's
+// "#hex" --neutrals subtle --fix` and the docs site's Theming page), so the panel shows exactly what a project's
 // brand.css would give it. Nothing is drawn by hand.
 import type { CSSProperties } from 'react';
 import { STEPS, blandNeutrals, blandScale, check, fixScale, fontStack, generate, generateNeutrals, inherited, placeStep, type Scale } from '../../../scripts/brand/core';

@@ -109,8 +109,30 @@ export default {
     'The title and the actions are off until you pass them. Without a `title`, name the panel with `aria-label`.',
     'Use sm Buttons in `actions`, primary first; a function gets `close` for a Cancel that only closes.',
     'Turn on `closeButton` for a panel with a form, where a stray press outside would lose the input.',
-    'For a list of actions, use Menu; for a decision that needs an answer, use Modal.',
   ],
+  whenToUse: [
+    'A button opens a little extra content, such as filters, sharing or a profile.',
+    'People should still see and use the page behind it.',
+  ],
+  whenNotToUse: [
+    'For a list of actions, use Menu.',
+    'For a decision that needs an answer, use Modal.',
+    'For a short hint on hover, use Tooltip.',
+    'For a longer form or details, use Sheet.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md'], closeButton: [false, true] },
+    render: ({ size, closeButton }) => (
+      <div className="pg-row" style={{ alignItems: 'flex-start' }}>
+        <Panel size={size} title="Filters" closeButton={closeButton} actions={two(() => {})}>
+          {filters}
+        </Panel>
+        <Panel size={size} title="Account" closeButton={closeButton}>
+          {profile}
+        </Panel>
+      </div>
+    ),
+  },
   components: ['Popover'],
   demo: {
     component: 'Popover',

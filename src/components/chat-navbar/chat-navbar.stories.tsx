@@ -50,6 +50,27 @@ export default {
     'Pass `moreItems` and `onMoreAction` to make More open a menu.',
     'The name is an `h2` by default; change it with `nameAs` to fit the page\'s headings.',
   ],
+  whenToUse: [
+    'A conversation is open and people need to see who it is with.',
+    'The chat has its own actions, such as calling or searching.',
+  ],
+  whenNotToUse: [
+    'For the page\'s main navigation, use Sidebar or TabBar.',
+    'For the title of a page or a section, use a heading.',
+  ],
+  variants: {
+    props: { more: [true, false] },
+    render: ({ more }) => (
+      <>
+        <Frame>
+          <ChatNavbar name="Jane Doe" description="Online" avatar={<Avatar size="md" src={portrait} />} onBack={() => {}} onVoiceCall={() => {}} onVideoCall={() => {}} onMore={more ? () => {} : undefined} />
+        </Frame>
+        <Frame>
+          <ChatNavbar name="Design team" description="8 people" avatar={<Avatar size="md" initials="DT" />} onSearch={() => {}} onMore={more ? () => {} : undefined} onClose={() => {}} />
+        </Frame>
+      </>
+    ),
+  },
   components: ['ChatNavbar'],
   demo: {
     component: 'ChatNavbar',

@@ -22,6 +22,31 @@ export default {
     'With `target="_blank"` the link shows an arrow and tells screen readers it opens a new tab.',
     'Pass `renderLink` to render your router\'s link component. For an action that stays on the page, use a Button.',
   ],
+  whenToUse: [
+    'Pressing it takes people to another page, or to another place on this one.',
+    'Part of a sentence leads somewhere.',
+  ],
+  whenNotToUse: [
+    'For an action that stays on the page, use Button.',
+    'For a site\'s main navigation, use Sidebar, TabBar or Breadcrumb.',
+  ],
+  variants: {
+    props: { size: ['lg', 'md', 'sm'], underline: ['always', 'hover'], color: ['link', 'inherit'] },
+    render: ({ size, underline, color }) => (
+      <>
+        <Link {...prevent} href="#/components/link" size={size} underline={underline} color={color} iconEnd={<CaretRightIcon />}>
+          Read the release notes
+        </Link>
+        <p style={text(`body-${size}`)}>
+          Before you ship,{' '}
+          <Link {...prevent} href="#/components/link" underline={underline} color={color}>
+            check what changed
+          </Link>{' '}
+          and tell your team.
+        </p>
+      </>
+    ),
+  },
   components: ['Link'],
   demo: {
     component: 'Link',

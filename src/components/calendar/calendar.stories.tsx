@@ -18,6 +18,25 @@ export default {
     'Limit what can be picked with `minValue`, `maxValue` and `isDateUnavailable`.',
     'Add Cancel and Apply with `actions`, and content under the grid with `extra`.',
   ],
+  whenToUse: [
+    'Picking a date is the main task on the page, such as booking a room or a visit.',
+    'People need to see the whole month to choose, for example which days are free.',
+  ],
+  whenNotToUse: [
+    'For a date in a form, use DatePicker.',
+    'For a start and an end date in a form, use DateRangePicker.',
+    'For a date people know by heart, such as a birthday, use DatePicker so they can type it.',
+  ],
+  variants: {
+    props: { size: ['md', 'lg', 'sm'], range: [false, true] },
+    height: 560,
+    render: ({ size, range }) =>
+      range ? (
+        <Calendar key="range" size={size} range defaultValue={{ start: '2026-12-09', end: '2026-12-18' }} defaultFocusedValue="2026-12-09" aria-label="Stay" />
+      ) : (
+        <Calendar key="single" size={size} defaultValue="2026-12-09" defaultFocusedValue="2026-12-09" aria-label="Date" />
+      ),
+  },
   components: ['Calendar'],
   demo: {
     component: 'Calendar',

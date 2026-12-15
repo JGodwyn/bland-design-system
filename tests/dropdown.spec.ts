@@ -56,6 +56,45 @@ test('basic: the keyboard opens it at once on the chosen option; disabled option
   await expect(page.getByTestId('basic-value')).toHaveText('apple');
 });
 
+/** Logs each flip the caret animates from here on, as its duration. */
+const caretTurns = (page: Page, id: string) =>
+  page.getByTestId(id).locator('.bland-dropdown__chevron').evaluate((e) => {
+    const log: string[] = [];
+    e.addEventListener('transitionrun', (event) => (event as TransitionEvent).propertyName === 'rotate' && log.push(getComputedStyle(e).transitionDuration));
+    Object.assign(e, { turns: log });
+  });
+const turns = (page: Page, id: string) =>
+  page.getByTestId(id).locator('.bland-dropdown__chevron').evaluate((e) => (e as unknown as { turns: string[] }).turns);
+
+for (const id of ['basic', 'multi', 'filterable']) {
+  test(`${id}: the caret flips over with the menu on a press, at once from the keyboard`, async ({ page }) => {
+    const caret = page.getByTestId(id).locator('.bland-dropdown__chevron');
+    const press = page.getByTestId(id).locator(id === 'filterable' ? '.bland-dropdown__toggle' : '.bland-dropdown__button');
+    await caretTurns(page, id);
+    await press.click();
+    await expect(caret).toHaveCSS('rotate', 'x 180deg');
+    await press.click({ force: true });
+    await expect(listbox(page)).toBeHidden();
+    await expect(caret).toHaveCSS('rotate', 'none');
+    expect(await turns(page, id)).toEqual(['0.25s', '0.25s']); // duration/lg both ways
+    await page.getByTestId(id).locator(id === 'filterable' ? 'input[role="combobox"]' : '.bland-dropdown__button').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(listbox(page)).toBeVisible();
+    await expect(caret).toHaveCSS('rotate', 'x 180deg');
+    await page.keyboard.press('Escape');
+    await expect(caret).toHaveCSS('rotate', 'none');
+    expect(await turns(page, id)).toHaveLength(2);
+  });
+}
+
+test('the caret flips at once under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await caretTurns(page, 'basic');
+  await button(page, 'basic').click();
+  await expect(page.getByTestId('basic').locator('.bland-dropdown__chevron')).toHaveCSS('rotate', 'x 180deg');
+  expect(await turns(page, 'basic')).toEqual([]);
+});
+
 test('multi-select: options toggle with checkboxes and stay open; chips show and remove the values', async ({ page }) => {
   const trigger = button(page, 'multi');
   await expect(trigger).toHaveAccessibleName('Apple, Cherry Multi-select');

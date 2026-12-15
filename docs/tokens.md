@@ -17,7 +17,7 @@ Figma owns every token value. The repo holds a verified copy of the Figma variab
 
 ## Syncing from Figma
 
-The variables are local and unpublished, and the REST variables endpoint needs an Enterprise plan, so the export runs as a Plugin API script through the Figma MCP `use_figma` tool (file key `32J76yQH71a7sENjf60RqD`).
+The variables are local and unpublished, and the REST variables endpoint needs an Enterprise plan, so the export runs as a Plugin API script (file key `32J76yQH71a7sENjf60RqD`). **Run every script below with Figma Bridge** (`figma.md`, "Reaching Figma"): `figma-bridge run <script> --file "Bland Design System" > <result file>`. Where a step says `use_figma`, that is the Figma MCP's way to run the same script, for when Godwin subscribes again.
 
 1. Run `scripts/figma/dump-tokens.js` through `use_figma` with `CHUNK = 0`. The result reports `of`, the number of chunks.
 2. Run it again for each `CHUNK` from 1 to `of - 1` (these calls can run in parallel).
@@ -43,7 +43,7 @@ The work is split so almost nothing has to be copied out of Figma: the repo send
 
 A result saved against an older `tokens/figma/raw` is ignored and a fresh `check.js` is written, so a stale check can't report the wrong thing. `npm run test:drift` simulates drift on a copy of the real export (a recolor, a reworded description, an added and a removed variable, a broken alias) and checks the report.
 
-Not set up yet: running the check on a schedule. It needs the Figma MCP, so it would run as a scheduled Claude task rather than a plain cron job.
+Not set up yet: running the check on a schedule. It needs the Figma MCP (Figma Bridge only works while the file and plugin are open), so it would run as a scheduled Claude task rather than a plain cron job.
 
 ## What the build does
 

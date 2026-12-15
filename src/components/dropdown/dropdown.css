@@ -175,11 +175,6 @@
   color: var(--_status);
 }
 
-/* Figma swaps CaretDown for CaretUp while open; code turns it. Not animated: it follows the menu at once. */
-.bland-dropdown[data-open] .bland-dropdown__chevron {
-  rotate: 180deg;
-}
-
 /* Filterable: the chevron toggles the menu and Clear empties the input. Neither is a Tab stop (Search Input). */
 .bland-dropdown__toggle,
 .bland-dropdown__clear {
@@ -280,7 +275,7 @@
 
 .bland-dropdown__helper {
   color: var(--_helper);
-  font: var(--type-body-sm);
+  font: var(--type-body-md);
   overflow-wrap: break-word;
 }
 

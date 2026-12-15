@@ -39,7 +39,7 @@ export const MoonIcon = (p: P) => (
   </svg>
 );
 
-/** Figma: Warehouse (6080:106217). Overview. */
+/** Figma: Warehouse (6080:106217). Introduction. */
 export const WarehouseIcon = (p: P) => (
   <svg {...stroked} {...p}>
     <path d="M1.5 18H22.5" />
@@ -48,6 +48,24 @@ export const WarehouseIcon = (p: P) => (
     <path d="M6.75 15H17.25" />
     <path d="M3 8.67847V18" />
     <path d="M21 4.82153V18" />
+  </svg>
+);
+
+/** Figma: ClockCounterClockwise (6080:105640). Changelog. */
+export const ClockCounterClockwiseIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M12 7.5V12L15.75 14.25" />
+    <path d="M6.75 9.75H3V6" />
+    <path d="M6.3375 18C7.51685 19.1128 8.99798 19.8535 10.5958 20.1294C12.1937 20.4052 13.8374 20.2041 15.3217 19.5512C16.8059 18.8982 18.0648 17.8224 18.9411 16.458C19.8173 15.0937 20.2721 13.5014 20.2486 11.88C20.2251 10.2587 19.7244 8.68026 18.8089 7.3419C17.8934 6.00354 16.6039 4.96462 15.1014 4.35497C13.5988 3.74531 11.95 3.59194 10.3608 3.91403C8.77157 4.23612 7.31253 5.01937 6.16594 6.16593C5.0625 7.28343 4.15125 8.33718 3 9.75" />
+  </svg>
+);
+
+/** Figma: DownloadSimple (6080:105709). Installation. */
+export const DownloadSimpleIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M12 13.5V3" />
+    <path d="M20.25 13.5V19.5H3.75V13.5" />
+    <path d="M15.75 9.75L12 13.5L8.25 9.75" />
   </svg>
 );
 
@@ -209,26 +227,7 @@ export const CommandIcon = (p: P) => (
   </svg>
 );
 
-/** Figma: ArrowUpRight (6080:105636). An external link. */
-export const ArrowUpRightIcon = (p: P) => (
-  <svg {...stroked} {...p}>
-    <path d="M6 18L18 6" />
-    <path d="M8.25 6H18V15.75" />
-  </svg>
-);
-
-/** Figma: figma (118:3462). The Figma logo, in Figma's own colors (a brand mark, not a theme color). */
-export const FigmaLogo = (p: P) => (
-  <svg viewBox="0 0 32 32" fill="none" {...p}>
-    <path fillRule="evenodd" clipRule="evenodd" d="M16 16C16 13.5147 18.0147 11.5 20.5 11.5C22.9853 11.5 25 13.5147 25 16C25 18.4853 22.9853 20.5 20.5 20.5C18.0147 20.5 16 18.4853 16 16Z" fill="#1ABCFE" />
-    <path fillRule="evenodd" clipRule="evenodd" d="M7 25C7 22.5147 9.01472 20.5 11.5 20.5H16V25C16 27.4853 13.9853 29.5 11.5 29.5C9.01472 29.5 7 27.4853 7 25Z" fill="#0ACF83" />
-    <path fillRule="evenodd" clipRule="evenodd" d="M16 2.5V11.5H20.5C22.9853 11.5 25 9.48528 25 7C25 4.51472 22.9853 2.5 20.5 2.5H16Z" fill="#FF7262" />
-    <path fillRule="evenodd" clipRule="evenodd" d="M7 7C7 9.48528 9.01472 11.5 11.5 11.5H16V2.5H11.5C9.01472 2.5 7 4.51472 7 7Z" fill="#F24E1E" />
-    <path fillRule="evenodd" clipRule="evenodd" d="M7 16C7 18.4853 9.01472 20.5 11.5 20.5H16V11.5H11.5C9.01472 11.5 7 13.5147 7 16Z" fill="#A259FF" />
-  </svg>
-);
-
-/** Figma: Palette (6080:106150). The Brand theme page. */
+/** Figma: Palette (6080:106150). The Theming page. */
 export const PaletteIcon = (p: P) => (
   <svg {...stroked} {...p}>
     <path d="M12 18C12 17.4033 12.2371 16.831 12.659 16.409C13.081 15.9871 13.6533 15.75 14.25 15.75H18.5822C19.0918 15.7501 19.5864 15.5772 19.9849 15.2595C20.3834 14.9419 20.6623 14.4984 20.7759 14.0016C20.9308 13.3195 21.006 12.6217 21 11.9222C20.9578 6.97034 16.86 2.95034 11.9062 3.00003C9.53558 3.02472 7.27041 3.98383 5.60281 5.66899C3.9352 7.35414 2.99987 9.62923 3 12C3 15.9197 5.50594 18.885 9 20.1197C9.33924 20.2397 9.7023 20.2765 10.0587 20.2271C10.4151 20.1777 10.7545 20.0436 11.0484 19.836C11.3422 19.6284 11.582 19.3533 11.7476 19.0338C11.9132 18.7144 11.9997 18.3598 12 18Z" />
@@ -241,7 +240,7 @@ export const PaletteIcon = (p: P) => (
   </svg>
 );
 
-/** Figma: CopySimple (Brand theme page, 6773:21918). Copies a swatch's hex. */
+/** Figma: CopySimple (Theming page, 6773:21918). Copies a swatch's hex. */
 export const CopySimpleIcon = (p: P) => (
   <svg {...stroked} {...p}>
     <path d="M3.75 6.75H17.25V20.25H3.75V6.75Z" />
@@ -249,7 +248,7 @@ export const CopySimpleIcon = (p: P) => (
   </svg>
 );
 
-/** Figma: Knob (Brand theme page, 6773:22105). The color picker's handles: a white ring the color shows through. */
+/** Figma: Knob (Theming page, 6773:22105). The color picker's handles: a white ring the color shows through. */
 export const KnobMark = (p: P) => (
   <svg viewBox="0 0 29 29" fill="none" aria-hidden="true" {...p}>
     <path
@@ -267,5 +266,31 @@ export const PencilSimpleLineIcon = (p: P) => (
     <path d="M9 20.25H4.5C4.30109 20.25 4.11032 20.171 3.96967 20.0303C3.82902 19.8896 3.75 19.699 3.75 19.5V15.3103C3.7501 15.1117 3.82898 14.9212 3.96937 14.7806L15.5306 3.21937C15.6713 3.07883 15.862 2.99988 16.0608 2.99988C16.2596 2.99988 16.4503 3.07883 16.591 3.21937L20.7806 7.40625C20.9212 7.54688 21.0001 7.73758 21.0001 7.9364C21.0001 8.13523 20.9212 8.32592 20.7806 8.46656L9 20.25Z" />
     <path d="M20.25 20.25H9" />
     <path d="M12.75 6L18 11.25" />
+  </svg>
+);
+
+/** Figma: ArrowsClockwise (6080:105479). On a prop with two options, which a press swaps. */
+export const ArrowsClockwiseIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M15.75 9H20.25V4.5" />
+    <path d="M20.25 9L17.5988 6.34875C16.0633 4.81341 13.9846 3.94527 11.8132 3.93264C9.64193 3.92 7.55317 4.76388 6 6.28125" />
+    <path d="M8.25 15H3.75V19.5" />
+    <path d="M3.75 15L6.40125 17.6512C7.93666 19.1866 10.0154 20.0547 12.1868 20.0674C14.3581 20.08 16.4468 19.2361 18 17.7188" />
+  </svg>
+);
+
+/** Figma: ArrowUUpLeft (component page, 7739:194716). Resets the playground's props. */
+export const ArrowUUpLeftIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M7.5 12.75L3 8.25L7.5 3.75" />
+    <path d="M7.5 18.75H15.75C17.1424 18.75 18.4777 18.1969 19.4623 17.2123C20.4469 16.2277 21 14.8924 21 13.5C21 12.1076 20.4469 10.7723 19.4623 9.78769C18.4777 8.80312 17.1424 8.25 15.75 8.25H3" />
+  </svg>
+);
+
+/** Figma: ArrowBendDownRight (component page, 7739:194829). Before each option under a prop in the playground's panel. */
+export const ArrowBendDownRightIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M16.5 9.75L21 14.25L16.5 18.75" />
+    <path d="M3 5.25C3 7.63694 3.94821 9.92613 5.63604 11.614C7.32387 13.3018 9.61305 14.25 12 14.25H21" />
   </svg>
 );

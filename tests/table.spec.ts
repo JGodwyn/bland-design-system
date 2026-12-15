@@ -29,10 +29,10 @@ test('a native table: named, column headers with scope, rows and cells', async (
   await expect(table.getByRole('cell', { name: 'Ada Lovelace' })).toBeVisible();
 });
 
-test('rows are table/sm, md and lg high, the header space-xs more; control columns are squares', async ({ page }) => {
+test('rows are table/sm, md and lg high, the first and last a border more, the header space-xs more; control columns are squares', async ({ page }) => {
   for (const [size, h] of [['sm', 32], ['md', 40], ['lg', 48]] as const) {
     const heights = await page.getByRole('table', { name: `People ${size}`, exact: true }).locator('tr').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
-    expect(heights).toEqual([h + 4, h, h, h]);
+    expect(heights).toEqual([h + 4, h + 1, h, h + 1]);
   }
   const control = page.getByTestId('multiple').locator('td').first();
   expect(await control.evaluate((e) => e.getBoundingClientRect().width)).toBe(32);
@@ -207,3 +207,25 @@ test('border: a stroke-sm border around the tray, off by default', async ({ page
   const t = await table.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopWidth, pad: getComputedStyle(e).paddingLeft }));
   expect(t).toEqual({ bg: await tokenColor(page, '--table-surface-header-rest'), border: '1px', pad: '4px' });
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the rows have a stroke-sm border-subtle border, the same color as the lines between them (${theme})`, async ({ page }) => {
+    await openStory(page, 'table', theme);
+    const line = await tokenColor(page, '--border-subtle');
+    const cells = page.getByRole('table', { name: 'People sm', exact: true }).locator('tbody tr');
+    const edges = (row: number, cell: 'first' | 'last') =>
+      cells.nth(row).locator('td')[cell]().evaluate((e) => {
+        const cs = getComputedStyle(e);
+        return { top: cs.borderTopWidth, right: cs.borderRightWidth, bottom: cs.borderBottomWidth, left: cs.borderLeftWidth, color: cs.borderLeftColor, shadow: cs.boxShadow };
+      });
+    const last = (await cells.count()) - 1;
+    const first = await edges(0, 'first');
+    expect(first).toMatchObject({ top: '1px', right: '0px', bottom: '0px', left: '1px', color: line });
+    expect(first.shadow).toContain(line);
+    expect(await edges(last, 'last')).toMatchObject({ top: '0px', right: '1px', bottom: '1px', left: '0px', shadow: 'none' });
+
+    // Flush has no border around its rows.
+    const flush = page.getByRole('table', { name: 'Flush people', exact: true }).locator('tbody td').first();
+    expect(await flush.evaluate((e) => getComputedStyle(e).borderWidth)).toBe('0px');
+  });
+}

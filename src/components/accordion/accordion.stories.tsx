@@ -45,8 +45,33 @@ export default {
     'Keep `title` short: it is what people scan. It wraps when it has to.',
     'Use `flush` inside cards and panels, where the item should line up with the content around it.',
     'Give a set of items the same `name` to keep only one open at a time.',
-    'Don\'t hide content people need to finish a task; put it on the page instead.',
   ],
+  whenToUse: [
+    'A page has several sections and people need only a few of them, such as an FAQ or settings.',
+    'The headers alone tell people which section to open.',
+  ],
+  whenNotToUse: [
+    'For content people need to finish a task, put it on the page.',
+    'For views people switch between, use SectionTabs.',
+    'For a short hint about one control, use Tooltip.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md'], flush: [false, true] },
+    render: ({ size, flush }) => (
+      <>
+        <Frame>
+          <Accordion size={size} flush={flush} title="What's included in the plan?" defaultOpen>
+            Every component, the tokens and all updates for a year.
+          </Accordion>
+        </Frame>
+        <Frame>
+          <Accordion size={size} flush={flush} title="Can I change plans later?">
+            Yes, at any time. The change counts from your next invoice.
+          </Accordion>
+        </Frame>
+      </>
+    ),
+  },
   components: ['Accordion'],
   demo: {
     component: 'Accordion',

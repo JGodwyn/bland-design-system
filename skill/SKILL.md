@@ -72,7 +72,7 @@ Each has a wrong and a right example in `rules/`.
 - **Buttons**: `type` is the look (primary, secondary, ghost, stroke); the native type is `htmlType` (default `button`, so `htmlType="submit"` for a form's submit). `loading` shows the spinner; don't add one.
 - **Links**: use `Link`, never a styled `<a>`. Router links plug in through `renderLink` (Link, Breadcrumb, TabBar, Sidebar, Pagination, ListItem, Logo).
 - **Recolor one component in one area** by overriding its own tokens on a wrapper: `.promo { --button-brand-primary-rest: var(--accent-surface-strong); }`.
-- **The brand color.** When the user tells you their brand color, run `npx bland-ui brand "#hex" --fix --out src/brand.css` (the project's brand.css path). When they paste CSS from the Brand theme page, put it in `brand.css` exactly as given. Never write or adjust `--brand-*`, `--neutral-*` or `--chart-*` steps yourself: hand-made steps look close and are wrong. Details and options: `references/setup.md`, "The brand override".
+- **The brand color.** When the user tells you their brand color, run `npx bland-ui brand "#hex" --fix --out src/brand.css` (the project's brand.css path). When they paste CSS from the Theming page, put it in `brand.css` exactly as given. Never write or adjust `--brand-*`, `--neutral-*` or `--chart-*` steps yourself: hand-made steps look close and are wrong. Details and options: `references/setup.md`, "The brand override".
 - **Rebranding** happens only in the project's `brand.css`, on `:root`, imported last. Never edit `bland-ui`'s files or copy its CSS.
 - **Motion**: tokens only, `--easing-out` for entering and leaving, at most `--duration-lg` for UI, a `prefers-reduced-motion` fallback, nothing animated on keyboard actions.
 - **Phones**: Bland's components fit 320px wide. Never let the page scroll sideways; give wide content (a Table, code) its own sideways scroll, and use `minmax(0, 1fr)` columns in CSS grid.
@@ -81,4 +81,4 @@ Each has a wrong and a right example in `rules/`.
 
 ## Docs
 
-Every token and component, with live controls in both themes: https://blandui.com/docs/. The Brand theme page (https://blandui.com/docs/#/brand) makes a project's `brand.css` from one color, the same as `npx bland-ui brand`.
+Every token and component, with live controls in both themes: https://blandui.com/docs/. The Theming page (https://blandui.com/docs/#/brand) makes a project's `brand.css` from one color, the same as `npx bland-ui brand`.

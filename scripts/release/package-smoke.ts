@@ -33,15 +33,16 @@ if (packed.status !== 0) throw new Error('npm pack failed');
 const [info] = JSON.parse(packed.stdout.slice(packed.stdout.indexOf('['))) as { filename: string; size: number; unpackedSize: number; files: { path: string }[] }[];
 const files = info!.files.map((f) => f.path);
 const required = ['package.json', 'LICENSE', 'README.md', 'CHANGELOG.md', 'dist/index.js', 'dist/index.d.ts', 'dist/index.css', 'dist/tokens.css', 'dist/tokens.json', 'dist/manifest.json', 'dist/changes.json', 'dist/cli.js', 'dist/fonts.css', 'dist/base.css', 'dist/stylelint.js',
-  'dist/skills/bland-ui/SKILL.md', 'dist/skills/bland-ui/references/components.md', 'dist/skills/bland-ui/references/components/Button.md', 'dist/skills/bland-ui/references/setup.md', 'dist/skills/bland-ui/references/css.md', 'dist/skills/bland-ui/references/using-components.md',
-  'dist/skill/SKILL.md' /* deprecated path, kept until 0.6.0 */];
+  'dist/skills/bland-ui/SKILL.md', 'dist/skills/bland-ui/references/components.md', 'dist/skills/bland-ui/references/components/Button.md', 'dist/skills/bland-ui/references/setup.md', 'dist/skills/bland-ui/references/css.md', 'dist/skills/bland-ui/references/using-components.md'];
 const missing = required.filter((f) => !files.includes(f));
-const stray = files.filter((f) => !/^(package\.json|README\.md|CHANGELOG\.md|LICENSE|dist\/.*\.(js|d\.ts|css)|dist\/(tokens|manifest|changes)\.json|dist\/skills?\/.*\.md)$/.test(f) || /stories|\.test\./.test(f));
+const stray = files.filter((f) => !/^(package\.json|README\.md|CHANGELOG\.md|LICENSE|dist\/.*\.(js|d\.ts|css)|dist\/(tokens|manifest|changes)\.json|dist\/skills\/.*\.md)$/.test(f) || /stories|\.test\./.test(f));
 console.log(`${info!.filename}: ${files.length} files, ${(info!.size / 1024).toFixed(0)} kB packed, ${(info!.unpackedSize / 1024).toFixed(0)} kB unpacked`);
 if (missing.length || stray.length) throw new Error(`tarball: missing ${missing.join(', ') || 'none'}; unexpected ${stray.join(', ') || 'none'}`);
 // The agent skill and tokens.json (2026-11-21): the skill names this version, and every component a project can import has a section.
 {
   const dist = join(root, 'dist');
+  // Without it, a Next.js page that imports Bland fails to build (2026-12-15).
+  if (!/^['"]use client['"];/.test(readFileSync(join(dist, 'index.js'), 'utf8'))) throw new Error("dist/index.js does not start with 'use client'");
   const skill = readFileSync(join(dist, 'skills/bland-ui/SKILL.md'), 'utf8');
   const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
   if (!skill.startsWith('---\nname: bland-ui\n') || !skill.includes(`bland-ui ${version}`) || skill.includes('{{version}}')) throw new Error('dist/skills/bland-ui/SKILL.md: frontmatter or version missing');

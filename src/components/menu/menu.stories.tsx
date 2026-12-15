@@ -105,8 +105,33 @@ export default {
     'Wrap the trigger (a Button or IconButton) in Menu, and handle choices in `onAction`.',
     'Mark destructive actions with `danger`, and separate groups with `divider`.',
     'Set `selectionMode` for a menu that picks options; picked rows show a check.',
-    'For a form field with options, use Dropdown.',
   ],
+  whenToUse: [
+    'Actions don\'t fit on screen, or are used too rarely to take up room.',
+    'People pick a view or a sort order from a button (`selectionMode`).',
+  ],
+  whenNotToUse: [
+    'For a form field with options, use Dropdown.',
+    'For a form or other content in a panel, use Popover.',
+    'For one or two actions people use all the time, use Button.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'] },
+    render: ({ size }) => (
+      <div className="pg-row" style={{ alignItems: 'flex-start' }}>
+        <Panel size={size}>
+          {actions.map((item) => (
+            <MenuRow key={item.id} size={size} item={item} disabled={item.disabled} />
+          ))}
+        </Panel>
+        <Panel size={size}>
+          {['List', 'Grid', 'Board'].map((label, i) => (
+            <MenuRow key={label} size={size} item={{ id: label, label }} mark="check" selected={i === 0} />
+          ))}
+        </Panel>
+      </div>
+    ),
+  },
   components: ['Menu'],
   demo: {
     component: 'Menu',

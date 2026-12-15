@@ -1,5 +1,7 @@
 // Bland docs site and screenshot fixtures (npm run docs).
-//   #/                      overview
+//   #/                      introduction
+//   #/installation          how to install Bland in a project
+//   #/changelog/<date>      what changed in the releases of a day (2026-12-12); without a date, the latest
 //   #/styles/<id>           a style page, generated from tokens.json
 //   #/components/<id>       a component page: demo, variants, props
 //   #/raw/<id>?theme=dark   one story alone in one theme: what Playwright screenshots
@@ -21,8 +23,10 @@ function parseHash(): Route {
   if (section === 'raw') return { kind: 'raw', id, theme: new URLSearchParams(query).get('theme') === 'dark' ? 'dark' : 'light' };
   if (section === 'styles' && stylePages.some((p) => p.id === id)) return { kind: 'style', id: id as StylePageId };
   if (section === 'components' && id) return { kind: 'component', id };
+  if (section === 'installation') return { kind: 'installation' };
   if (section === 'brand') return { kind: 'brand' };
-  return { kind: 'overview' };
+  if (section === 'changelog') return { kind: 'changelog', date: id || undefined };
+  return { kind: 'introduction' };
 }
 
 function RawStory({ id, theme }: { id: string; theme: 'light' | 'dark' }) {

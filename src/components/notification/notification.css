@@ -1,22 +1,55 @@
 /*
- * Notification (Figma: Notification page, set "Notification"). Layout and status tokens come from message.css.
+ * Notification (Figma: Notification page, set "Notification"). The card's layout and status tokens come from message.css.
  *
- *   <div class="bland-notification bland-message bland-smooth"
- *        data-status="success" data-orientation="vertical" data-colored="true">…</div>
+ *   <div class="bland-notification" data-status="success" data-orientation="vertical" data-colored="true" data-close="top-end">
+ *     <div class="bland-notification__card bland-message bland-smooth" data-status="success" data-orientation="vertical">…</div>
+ *     <button class="bland-notification__close bland-focus-ring" aria-label="Dismiss">
+ *       <svg class="bland-notification__ring"><circle class="bland-notification__track"/><circle class="bland-notification__progress"/></svg>
+ *       <span class="bland-icon">…</span>
+ *     </button>
+ *   </div>
  *
- * Colored: the status's light surface, border and tinted mid elevation. Uncolored: surface-raised,
- * border-bold and the neutral mid elevation. Width notification/width (384), never wider than its container.
+ * The close button sits outside the card (data-close: above its end edge by default), the same on every status. Its ring is the Toaster's
+ * countdown: it runs clockwise from the top and the notification leaves when it closes the circle.
+ * Colored: the status's light surface, border and tinted far elevation. Uncolored: surface-raised,
+ * border-bold and the neutral far elevation. Width notification/width (384), never wider than its container.
  */
 
 .bland-notification {
-  --_bg: var(--surface-raised);
-  --_border: var(--border-bold);
-  --_elevation: var(--elevation-neutral-mid);
-
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-sm);
   width: var(--notification-width);
   max-width: 100%;
+}
+
+.bland-notification[data-close^="bottom"] {
+  flex-direction: column;
+}
+
+/* Beside the card: the card keeps its width, as it keeps its height with the button above or below. */
+.bland-notification:is([data-close="start"], [data-close="end"]) {
+  flex-direction: row;
+  width: calc(var(--notification-width) + var(--space-sm) + var(--control-sm));
+}
+
+.bland-notification[data-close="start"] {
+  flex-direction: row-reverse;
+}
+
+.bland-notification:is([data-close="start"], [data-close="end"]) > .bland-notification__card {
+  flex: 1 1 var(--space-none);
+}
+
+.bland-notification__card {
+  --_actions-gap: var(--space-md);
+  --_bg: var(--surface-raised);
+  --_border: var(--border-bold);
+  --_elevation: var(--elevation-neutral-far);
+
   padding: var(--space-md);
-  --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
+  --bland-radius: var(--rad-lg); /* drawn by .bland-smooth */
   background-color: var(--_bg);
   /* Figma's inside stroke (adds no size), then the elevation. */
   box-shadow:
@@ -24,12 +57,105 @@
     var(--_elevation);
 }
 
-.bland-notification[data-colored="true"] {
-  --_bg: var(--_s-surface-light);
-  --_border: var(--_s-border);
-  --_elevation: var(--_s-elevation);
+/* Optical padding, code only: text needs more room from the edge than an icon does. */
+.bland-notification__card:not(:has(> .bland-message__icon)) {
+  padding-inline-start: var(--space-lg);
 }
 
-.bland-notification[data-orientation="vertical"] {
-  padding: var(--space-lg);
+.bland-notification[data-colored="true"] > .bland-notification__card {
+  --_bg: var(--_s-surface-light);
+  --_border: var(--_s-border);
+  --_elevation: var(--_s-elevation-far);
+}
+
+/* ---- Close, with the countdown around it ---- */
+
+.bland-notification__close {
+  --bland-icon-size: var(--icon-sm);
+
+  position: relative;
+  display: grid;
+  flex: none;
+  align-self: center;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: var(--space-none);
+  border: none;
+  border-radius: var(--rad-rd);
+  background-color: var(--surface-raised);
+  box-shadow: var(--elevation-neutral-far);
+  color: var(--icon-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-xs) var(--easing-ease),
+    color var(--duration-xs) var(--easing-ease),
+    opacity var(--duration-md) var(--easing-out),
+    transform var(--duration-sm) var(--easing-out);
+}
+
+.bland-notification[data-close$="-end"] > .bland-notification__close {
+  align-self: flex-end;
+}
+
+.bland-notification[data-close$="-start"] > .bland-notification__close {
+  align-self: flex-start;
+}
+
+.bland-notification__close:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bland-notification__close:hover {
+    background-color: var(--surface-raised-hover);
+    color: var(--icon-bold);
+  }
+}
+
+.bland-notification__ring {
+  position: absolute;
+  inset: var(--space-none);
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* starts at the top */
+}
+
+.bland-notification__track,
+.bland-notification__progress {
+  stroke: var(--border-subtle);
+  stroke-width: var(--stroke-lg);
+}
+
+/* pathLength is 1, so the offset is the part of the circle still to draw. */
+.bland-notification__progress {
+  stroke: var(--surface-600);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: bland-notification-countdown var(--_countdown) var(--easing-linear) var(--_elapsed) both;
+}
+
+.bland-notification__progress[data-paused] {
+  animation-play-state: paused;
+}
+
+@keyframes bland-notification-countdown {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The ring keeps running under reduced motion: it says how much time is left, and nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  .bland-notification__close {
+    transition-property: background-color, color, opacity;
+  }
+
+  .bland-notification__close:active {
+    transform: none;
+  }
 }

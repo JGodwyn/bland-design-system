@@ -1,4 +1,4 @@
-import { useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { Suspense, useRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { I18nProvider, mergeRefs, useLocale, useTimeField } from 'react-aria';
 import { useTimeFieldState, type TimeValue } from 'react-stately';
 import type { Time } from '@internationalized/date';
@@ -59,13 +59,9 @@ export interface TimePickerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'd
  * Figma: Date & Time page, set "Time picker".
  */
 export function TimePicker(props: TimePickerProps) {
-  return props.locale ? (
-    <I18nProvider locale={props.locale}>
-      <TimePickerInner {...props} />
-    </I18nProvider>
-  ) : (
-    <TimePickerInner {...props} />
-  );
+  const inner = <TimePickerInner {...props} />;
+  // It reads today's date, which Next.js allows while prerendering only inside a Suspense boundary (LEARNINGS.md).
+  return <Suspense>{props.locale ? <I18nProvider locale={props.locale}>{inner}</I18nProvider> : inner}</Suspense>;
 }
 
 function TimePickerInner({

@@ -19,7 +19,7 @@
 
 .bland-message {
   --bland-icon-size: var(--icon-md);
-  --_actions-gap: var(--space-lg); /* text to actions on vertical; Banner sets its own */
+  --_actions-gap: var(--space-lg); /* text to actions on vertical; Banner and Notification set their own */
   --_line-offset: var(--space-none); /* moves the first line down to centre on taller inline actions */
 
   display: flex;
@@ -39,6 +39,7 @@
   --_s-surface-strong: var(--surface-brand-strong);
   --_s-border: var(--border-brand);
   --_s-elevation: var(--elevation-brand-mid);
+  --_s-elevation-far: var(--elevation-brand-far);
 }
 
 .bland-message[data-status="danger"] {
@@ -48,6 +49,7 @@
   --_s-surface-strong: var(--surface-danger-strong);
   --_s-border: var(--border-danger);
   --_s-elevation: var(--elevation-danger-mid);
+  --_s-elevation-far: var(--elevation-danger-far);
 }
 
 .bland-message[data-status="success"] {
@@ -57,6 +59,7 @@
   --_s-surface-strong: var(--surface-success-strong);
   --_s-border: var(--border-success);
   --_s-elevation: var(--elevation-success-mid);
+  --_s-elevation-far: var(--elevation-success-far);
 }
 
 .bland-message[data-status="warning"] {
@@ -66,6 +69,7 @@
   --_s-surface-strong: var(--surface-warning-strong);
   --_s-border: var(--border-warning);
   --_s-elevation: var(--elevation-warning-mid);
+  --_s-elevation-far: var(--elevation-warning-far);
 }
 
 /* ---- Parts ---- */

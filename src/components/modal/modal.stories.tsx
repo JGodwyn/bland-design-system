@@ -119,11 +119,25 @@ export default {
   description:
     'A dialog over the page that asks for a decision or holds a short, focused task. The page behind it can\'t be used until it closes.',
   usage: [
-    'Use it sparingly, for decisions and tasks that need full attention. For a message, use Banner or Toast.',
     'Give it a `title`. Without one, name it with `aria-label`.',
     'List the primary action first in `actions`, whatever `actionsAlign` is: Bland places the buttons in order on screen.',
     'It closes on Escape and on a press outside it. Set `dismissable={false}` when people must choose an action.',
   ],
+  whenToUse: [
+    'People must decide something before they go on, such as deleting a project.',
+    'A short task needs full attention, such as renaming a file.',
+  ],
+  whenNotToUse: [
+    'For a message that needs no answer, use Toast, Notification or Banner.',
+    'For details or a longer form beside the page, use Sheet.',
+    'For a small panel next to a button, use Popover.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md'], align: ['left', 'center'], actionsAlign: ['left', 'right', 'fill'] },
+    render: ({ size, align, actionsAlign }) => (
+      <Panel size={size} align={align} actionsAlign={actionsAlign} title="Discard changes?" description={description} actions={two(() => {})} />
+    ),
+  },
   components: ['Modal'],
   demo: {
     component: 'Modal',

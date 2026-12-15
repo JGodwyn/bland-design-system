@@ -1,6 +1,6 @@
 import { readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Every component folder with a <name>.stories.tsx, which is also its playground route. */
 export const storyIds = readdirSync(resolve(import.meta.dirname, '../src/components'), { withFileTypes: true })
@@ -23,10 +23,18 @@ export async function openStory(page: Page, id: string, theme: (typeof themes)[n
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Picks an option in a docs playground control (a Bland Dropdown: its trigger is #ctl-<prop>). */
+/**
+ * Picks an option in the docs playground's panel (#ctl-<prop>), by its value. A prop with two
+ * options has no list: a press swaps it.
+ */
 export async function pickOption(page: Page, prop: string, option: string) {
-  await page.locator(`#ctl-${prop}`).click();
-  await page.getByRole('option', { name: option, exact: true }).click();
+  const head = page.locator(`#ctl-${prop}`);
+  if ((await head.locator('.docs-row-value').textContent()) === option) return;
+  await head.click();
+  if ((await head.getAttribute('data-swap')) === null) {
+    await page.locator('.docs-row[data-open] .docs-row-option').filter({ hasText: new RegExp(`^${option}$`) }).click();
+  }
+  await expect(head.locator('.docs-row-value')).toHaveText(option);
 }
 
 /**

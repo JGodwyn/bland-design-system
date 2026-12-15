@@ -1,5 +1,5 @@
 // The `bland-ui` command that ships in the package (Godwin 2026-11-21), bundled to dist/cli.js by `npm run build`.
-// Two jobs: the brand override, the same generator and contrast check as the docs site's Brand theme page and the
+// Two jobs: the brand override, the same generator and contrast check as the docs site's Theming page and the
 // repo's `npm run brand`, so a project (or its agent) can make brand.css from one color; and `info`, the project's
 // Bland setup (2026-12-03, scripts/info/core.ts), which the agent skill runs first:
 //
@@ -18,7 +18,7 @@ const usage = `bland-ui: tools for projects that use Bland.
   npx bland-ui brand "#rrggbb" --out src/brand.css [options]
       Makes the project's brand override: 13 brand steps from one color (the color itself lands unchanged on
       the step its lightness belongs on), 13 neutral steps tinted toward it, the chart palette, then the
-      contrast check. The same result as the Brand theme page on https://blandui.com/docs/#/brand.
+      contrast check. The same result as the Theming page on https://blandui.com/docs/#/brand.
       --fix                         move other steps until the brand pairings pass (never the color you gave)
       --neutrals full|subtle|none   how far the grays lean toward the brand (default full)
       --extra name[=#rrggbb]        an extra color for the project's own UI, up to three

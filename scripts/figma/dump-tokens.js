@@ -1,4 +1,4 @@
-// Figma Plugin API script, run through the Figma MCP `use_figma` tool (read-only).
+// Figma Plugin API script, run with `figma-bridge run` or the Figma MCP `use_figma` tool (read-only).
 //
 // use_figma caps a return value at 20 KB, so the export is split into chunks.
 // Set CHUNK below and run once per chunk, starting at 0. Each result says how many
@@ -38,7 +38,8 @@ const bound = b => {
 };
 
 const meta = {
-  fileKey: figma.fileKey,
+  // A development plugin (Figma Bridge) sees no file key; without it the meta hash would differ.
+  fileKey: figma.fileKey ?? '32J76yQH71a7sENjf60RqD',
   collections: (await figma.variables.getLocalVariableCollectionsAsync()).map(c => ({
     id: c.id.replace(/^VariableCollectionId:/, ''),
     name: c.name,

@@ -48,7 +48,7 @@ export const QUESTIONS: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'What accessibility standards are supported?',
-    a: "Bland follows WCAG where it applies to components: 4.5:1 contrast for text and 3:1 for controls (the Brand theme page checks your color against both), full keyboard use, a visible focus ring, and tooltips you can hover. Automated accessibility checks run on every component in Chromium, WebKit and Firefox. Right-to-left layouts aren't supported yet.",
+    a: "Bland follows WCAG where it applies to components: 4.5:1 contrast for text and 3:1 for controls (the Theming page checks your color against both), full keyboard use, a visible focus ring, and tooltips you can hover. Automated accessibility checks run on every component in Chromium, WebKit and Firefox. Right-to-left layouts aren't supported yet.",
   },
   {
     q: 'Can I override global tokens for specific components?',

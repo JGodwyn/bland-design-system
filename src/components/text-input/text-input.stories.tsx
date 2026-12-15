@@ -40,6 +40,29 @@ export default {
     'Use `leading` and `trailing` for add-ons such as a currency or a domain, and `altText` for a unit.',
     'Don\'t use `placeholder` as the label: it disappears once people type.',
   ],
+  whenToUse: [
+    'People type something short that you can\'t list for them, such as a name or an email address.',
+    'The value has a fixed start or end, such as a currency or a domain (`leading`, `trailing`).',
+  ],
+  whenNotToUse: [
+    'For more than one line, use TextArea.',
+    'To pick from a list, use Dropdown.',
+    'For a search, use SearchInput.',
+    'For a one-time code, use NumericInputField. For a date, use DatePicker.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], status: ['default', 'danger', 'success', 'warning'], border: [true, false] },
+    render: ({ size, status, border }) => (
+      <>
+        <div style={column}>
+          <TextInput label="Username" placeholder="ada" size={size} status={status} border={border} iconStart={<UserIcon />} helperText={helper[status as TextInputStatus]} />
+        </div>
+        <div style={column}>
+          <TextInput label="Website" defaultValue="blandui" size={size} status={status} border={border} leading="https://" trailing=".com" />
+        </div>
+      </>
+    ),
+  },
   components: ['TextInput'],
   demo: {
     component: 'TextInput',

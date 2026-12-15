@@ -30,8 +30,29 @@ export default {
   usage: [
     'Use `selected` or `defaultSelected`; `onSelectedChange` reports each press.',
     'Add an `icon` or a `count`. An icon-only pill needs an `aria-label`.',
-    'For switching between views, use PillTabs. For a value people remove, use Chip.',
   ],
+  whenToUse: [
+    'People narrow a list down by turning a few filters on and off.',
+    'A quick choice should be one press away, such as a suggested topic.',
+  ],
+  whenNotToUse: [
+    'For switching between views, use PillTabs.',
+    'For a value people can remove, use Chip.',
+    'For options in a form people submit, use Checkbox.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], disabled: [false, true] },
+    render: ({ size, disabled }) => (
+      <div className="pg-row">
+        <Pill size={size} disabled={disabled} defaultSelected icon={<CheckIcon />}>
+          Design
+        </Pill>
+        <Pill size={size} disabled={disabled} count={12}>
+          Research
+        </Pill>
+      </div>
+    ),
+  },
   components: ['Pill'],
   demo: {
     component: 'Pill',

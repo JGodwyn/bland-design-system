@@ -1,4 +1,4 @@
-// The Brand theme page's Fonts tab (Figma: Brand theme / Fonts, 6907:11680): try a body, a heading and a code font on
+// The Theming page's Fonts tab (Figma: Brand theme / Fonts, 6907:11680): try a body, a heading and a code font on
 // the whole docs site before choosing them for a project. Each role is a card: the font in a Chip, a dark sample in
 // the role's text style that opens its list of self-hosted presets (fontStore.ts: six text fonts, four code fonts),
 // and what the role covers. The pick is set on <html> and every page follows. How to use writes the same lines,

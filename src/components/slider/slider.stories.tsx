@@ -19,6 +19,32 @@ export default {
     'Turn on `inputField` when people need an exact value. `labels` shows the scale under the track.',
     'Use `snap` to keep the thumbs on set values.',
   ],
+  whenToUse: [
+    'People set a value where about right is good enough, such as volume or brightness.',
+    'They pick a range, such as a price from and to (`type="double"`).',
+  ],
+  whenNotToUse: [
+    'For an exact number, use TextInput.',
+    'For a few set options, use SegmentedBar or RadioGroup.',
+    'To show progress, use ProgressBar.',
+  ],
+  variants: {
+    props: { type: ['single', 'double'], size: ['sm', 'md', 'lg'], inputField: [false, true] },
+    render: ({ type, size, inputField }) => (
+      <>
+        {type === 'double' ? (
+          <Slider key="price-range" type="double" size={size} inputField={inputField} defaultValue={[20, 60]} aria-label="Price range" />
+        ) : (
+          <Slider key="price" size={size} inputField={inputField} defaultValue={40} aria-label="Highest price" />
+        )}
+        {type === 'double' ? (
+          <Slider key="hours-range" type="double" size={size} inputField={inputField} labels={false} defaultValue={[30, 80]} aria-label="Distance range" />
+        ) : (
+          <Slider key="hours" size={size} inputField={inputField} labels={false} defaultValue={70} aria-label="Longest distance" />
+        )}
+      </>
+    ),
+  },
   components: ['Slider'],
   demo: {
     component: 'Slider',

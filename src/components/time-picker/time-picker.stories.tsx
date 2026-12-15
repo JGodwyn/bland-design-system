@@ -35,6 +35,28 @@ export default {
     '`hourCycle={12}` adds an AM/PM switch; by default the field follows `locale`.',
     'Limit the times with `minValue` and `maxValue`.',
   ],
+  whenToUse: [
+    'A form asks for a time of day, such as the start of a meeting.',
+    'Any minute can be right, so people type it.',
+  ],
+  whenNotToUse: [
+    'For a few set times, such as free slots, use Pill or RadioGroup.',
+    'For a date, use DatePicker.',
+    'For a length of time, use TextInput with a unit.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg'], hourCycle: ['12', '24'], status: ['default', 'danger', 'success', 'warning'] },
+    render: ({ size, hourCycle, status }) => (
+      <>
+        <div style={column}>
+          <TimePicker key={hourCycle} label="Start time" size={size} status={status} hourCycle={hourCycle === '24' ? 24 : 12} helperText={helper[status as TimePickerStatus]} />
+        </div>
+        <div style={column}>
+          <TimePicker key={hourCycle} label="Table for two" size={size} status={status} hourCycle={hourCycle === '24' ? 24 : 12} defaultValue="19:30" />
+        </div>
+      </>
+    ),
+  },
   components: ['TimePicker'],
   demo: {
     component: 'TimePicker',

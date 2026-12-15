@@ -33,6 +33,31 @@ export default {
     'Set `loading={false}` on the group and swap the skeletons for the content when it arrives.',
     'Give a `rect` a height or an aspect-ratio of its own; it fills its container\'s width.',
   ],
+  whenToUse: [
+    'Content takes a moment to load and you know how it will be laid out.',
+    'A list, card or profile would jump when its text and pictures arrive.',
+  ],
+  whenNotToUse: [
+    'When you don\'t know what will load, use Spinner.',
+    'When you know how far along a task is, use ProgressBar.',
+    'When there is nothing to show, use EmptyState.',
+  ],
+  variants: {
+    props: { type: ['body-md', 'body-lg', 'title-md', 'heading-sm'], size: ['lg', 'xl', '2xl', 'md'], radius: ['md', 'lg', 'null'] },
+    render: ({ type, size, radius }) => (
+      <>
+        <SkeletonGroup label="Loading the profile" style={{ ...box, display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
+          <Skeleton shape="circle" size={size} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Skeleton shape="text" type={type} lines={2} />
+          </div>
+        </SkeletonGroup>
+        <div style={box}>
+          <Skeleton shape="rect" radius={radius} style={{ height: 160 }} />
+        </div>
+      </>
+    ),
+  },
   components: ['Skeleton', 'SkeletonGroup'],
   demo: {
     component: 'Skeleton',

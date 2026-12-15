@@ -5,7 +5,7 @@ How a project gets its own color and fonts. The command's options and the detail
 ## Contents
 
 - The brand color comes from the brand command
-- Pasted CSS from the Brand theme page goes in as is
+- Pasted CSS from the Theming page goes in as is
 - The override lives in `brand.css`, on `:root`, imported last
 - Never edit Bland's files or copy its CSS
 - Extra colors use their roles
@@ -33,7 +33,7 @@ npx bland-ui brand "#ff5a1f" --fix --out src/brand.css
 
 The color lands unchanged on the step its lightness belongs on. `--fix` moves other steps until the brand pairings pass, never the color you gave. If the output still lists a pairing below its minimum, tell the user; don't change their color. Run it again with every option whenever one changes: it rewrites the whole file.
 
-## Pasted CSS from the Brand theme page goes in as is
+## Pasted CSS from the Theming page goes in as is
 
 **Wrong:** reformatting it, rounding values, or "fixing" a step.
 

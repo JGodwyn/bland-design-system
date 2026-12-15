@@ -35,6 +35,23 @@ export default {
     'Pasting a code, or the phone offering one from a text message, fills every box.',
     'Give it a `label`, or an `aria-label`.',
   ],
+  whenToUse: [
+    'People enter a short code of a set length, such as one sent by text message.',
+    'They choose or confirm a PIN.',
+  ],
+  whenNotToUse: [
+    'For an amount, a phone number or any other number, use TextInput.',
+    'For a value on a scale, use Slider.',
+  ],
+  variants: {
+    props: { size: ['sm', 'md', 'lg', 'xs'], status: ['default', 'danger', 'success', 'warning'], length: ['4', '6'] },
+    render: ({ size, status, length }) => (
+      <>
+        <NumericInputField key={`code-${length}`} label="Verification code" size={size} status={status} length={length === '6' ? 6 : 4} helperText={helper[status as NumericInputFieldStatus]} />
+        <NumericInputField key={`pin-${length}`} label="Your PIN" size={size} status={status} length={length === '6' ? 6 : 4} defaultValue={length === '6' ? '249013' : '2490'} />
+      </>
+    ),
+  },
   components: ['NumericInputField'],
   demo: {
     component: 'NumericInputField',

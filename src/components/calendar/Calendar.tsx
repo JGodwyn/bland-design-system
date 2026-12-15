@@ -1,4 +1,5 @@
 import {
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -125,7 +126,8 @@ export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
  */
 export function Calendar(props: CalendarProps) {
   const inner = props.range ? <RangeCalendarRoot {...props} /> : <SingleCalendarRoot {...props} />;
-  return props.locale ? <I18nProvider locale={props.locale}>{inner}</I18nProvider> : inner;
+  // It reads today's date, which Next.js allows while prerendering only inside a Suspense boundary (LEARNINGS.md).
+  return <Suspense>{props.locale ? <I18nProvider locale={props.locale}>{inner}</I18nProvider> : inner}</Suspense>;
 }
 
 function SingleCalendarRoot({ value, defaultValue, onValueChange, minValue, maxValue, isDateUnavailable, defaultFocusedValue, ...rest }: CalendarSingleProps) {

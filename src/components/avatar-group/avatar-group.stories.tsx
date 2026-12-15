@@ -34,6 +34,23 @@ export default {
     'The ring between avatars is the page color, `surface-100`. On another surface, set `--bland-avatar-group-ring` to that surface token.',
     'Avatar Group isn\'t interactive. Show the full list of people elsewhere, or wrap the group in a button that opens it.',
   ],
+  whenToUse: [
+    'Several people share something, such as a team, a document or a call, and there is little room.',
+    'Who is there matters less than how many, or the names are shown elsewhere.',
+  ],
+  whenNotToUse: [
+    'For one person, use Avatar.',
+    'For people someone has to pick, read or manage, use a list of ListItem rows.',
+  ],
+  variants: {
+    props: { size: ['lg', 'xl', '2xl', 'sm', 'md'], stack: ['first', 'last'] },
+    render: ({ size, stack }) => (
+      <>
+        <AvatarGroup size={size} stack={stack} items={people.slice(0, 4)} aria-label="Editors" />
+        <AvatarGroup size={size} stack={stack} items={people} max={4} aria-label="Viewers" />
+      </>
+    ),
+  },
   components: ['AvatarGroup'],
   demo: {
     component: 'AvatarGroup',
