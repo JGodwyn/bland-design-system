@@ -1,6 +1,6 @@
 {
   "name": "bland-ui",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Design tokens and accessible React 19 components, rebranded per project from one color, in light and dark",
   "keywords": [
     "design-system",

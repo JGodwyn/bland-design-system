@@ -266,7 +266,7 @@ test('the Changelog dates work from the keyboard and the address, and stay in vi
 
 test('picking a Changelog date with the pointer moves the tint and resizes both dates; the keyboard and reduced motion change at once', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#/changelog');
+  await page.goto('/#/changelog/2026-12-12'); // a fixed date: the latest changes with every release
   const link = (name: string) => page.locator('.docs-log-date', { hasText: name });
   // The animations the pick starts, by what they move. Slowed down, so they are still there to read.
   await page.evaluate(() => document.documentElement.style.setProperty('--duration-lg', '5000ms'));

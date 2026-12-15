@@ -3097,3 +3097,6 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 
 - Reviewed everything waiting since 0.5.1. A minor, not a patch: Notification's new close button changes its height and which class carries the card's CSS.
 - Removed the `dist/skill/` copy, as 0.5.0 announced: `scripts/build-skill.ts`, `package-smoke.ts`, README, CHANGELOG.
+- Checks: typecheck, CSS lint, the unit tests, `test:package` (again on 0.6.0) and the docs spec pass. Full Playwright run: 1780 passed, 15 skipped, 1 failed (`feature-row.spec.ts:136` in WebKit, the known timing flake; 8 of 8 alone). Token checksum 75f6a1a, token files unchanged.
+- Change report 0.5.1 to 0.6.0: 22 changed, 0 breaking by its rules (it does not see class names, so the Notification CSS change is only in the CHANGELOG).
+- The docs spec's Changelog motion test took the latest date for granted (2026-12-12), so dating this release broke it; it now opens that date by its address.

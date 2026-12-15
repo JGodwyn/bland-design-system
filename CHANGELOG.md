@@ -2,7 +2,7 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
-## Unreleased
+## 0.6.0 (2026-12-15)
 
 - **Notification: close button above the card, with a countdown.** The close button is now a round button above the card's end edge, the same on every status, and the ring around it counts down to when the notification leaves. The card is rounder (`--rad-lg`), has the far shadow and 12px padding in both orientations, and its actions sit 12px under the text. What to change: a notification placed directly on a page is 40px taller when it has `onClose`; CSS that restyled the card through `.bland-notification` (background, padding, radius) goes on `.bland-notification__card`.
 - **New: `useToaster().notify()`.** Shows a Notification on the screen: `notify('Ada will get an email.', { title: 'Invitation sent', orientation: 'vertical' })`. It wires up the close button and the countdown; `actions` can be a function that receives `dismiss`. `duration: null` keeps it until closed.
