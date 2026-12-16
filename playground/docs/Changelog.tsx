@@ -5,6 +5,7 @@ import { Banner } from '../../src/components/banner/Banner';
 import { IconButton } from '../../src/components/button/IconButton';
 import { CodeText } from '../../src/components/code-snippet/CodeText';
 import { Link } from '../../src/components/link/Link';
+import { tokenMs } from '../../src/components/overlay/floating';
 import { ScrollArea } from '../../src/components/scroll-area/ScrollArea';
 import { CaretLeftIcon, CaretRightIcon } from '../../src/icons';
 import { changelogIntro, releaseDays, releaseYears, shortDate, type Change, type Release } from './releases';
@@ -67,8 +68,7 @@ function readPlaces(list: HTMLElement) {
  * size and the former one shrinks into its own, and the dates between them shift over. Returns the running animations.
  */
 function movePlaces(list: HTMLElement, before: Map<string, Place>) {
-  const tokens = getComputedStyle(list);
-  const timing = { duration: parseFloat(tokens.getPropertyValue('--duration-lg')), easing: tokens.getPropertyValue('--easing-out') };
+  const timing = { duration: tokenMs('--duration-lg'), easing: getComputedStyle(list).getPropertyValue('--easing-out') };
   const now = readPlaces(list);
   return [...list.querySelectorAll<HTMLElement>('[data-move]')].flatMap((el) => {
     const from = before.get(el.dataset.move!);

@@ -57,7 +57,8 @@ export function ZoomStage({ children, focused }: { children: ReactNode; focused:
       return;
     }
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    // At 100% a demo taller than the stage (on a phone) starts from its top.
+    el.scrollTop = zoom === 1 ? 0 : (el.scrollHeight - el.clientHeight) / 2;
   }, [zoom, recenter]);
 
   // While the content is larger than the stage, the stage is a Tab stop, so the arrow keys can scroll it.

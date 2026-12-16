@@ -1183,3 +1183,9 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** right after a release, `pnpm add bland-ui` or `@latest` gives the version before it; npm, Bun and Yarn 4.9 give the new one.
 - **Cause:** pnpm 12 skips versions younger than a day by default (`minimumReleaseAge`), as protection against bad releases.
 - **Rule:** nothing to fix in Bland. Asking for the exact version installs it at once.
+
+### An animation that runs on the dev server but not on the built site (2026-12-16)
+
+- **Symptom:** the Changelog's dates eased on localhost and jumped on blandui.com.
+- **Cause:** the build shortens `--duration-lg: 250ms` to `.25s`; `parseFloat` read that as 0.25 ms.
+- **Rule:** read a Motion token in script with `tokenMs()` (`src/components/overlay/floating.ts`), never `parseFloat`. In a test, set the token in seconds, as a build writes it.

@@ -31,13 +31,19 @@
   gap: var(--space-xl);
 }
 .docs-play {
-  --_view: 384px; /* the preview's height (Figma 385); a story whose demo needs more sets its own. No token. */
-
   container: docs-play / inline-size;
 }
 .docs-play-box {
-  --_panel: 250px; /* Figma's panel; no token */
-  --_gap: calc(var(--space-sm) + var(--space-2xs)); /* the panel's 10 from the top and side */
+  /*
+   * Narrow: the preview and the panel fit the screen together, so a prop's effect shows as you change it. --_fits is the
+   * screen less the top bar (control/sm and its paddings) and the tray. --_view is the part of the preview the panel
+   * leaves free: Figma's 372, less on a short phone, more for a story whose demo needs it (a taller demo scrolls inside).
+   * The panel gets the rest, between 240 and Figma's 312. No tokens.
+   */
+  --_fits: calc(100lvh - var(--control-sm) - var(--space-4xl));
+  --_view: clamp(240px, var(--_story-view, 372px), var(--_fits) - 240px);
+  --_panel-height: clamp(240px, var(--_fits) - var(--_view), 312px);
+  --_gap: calc(var(--space-sm) + var(--space-2xs)); /* the panel's 10 from the box's edges */
 
   position: relative;
   overflow: clip; /* not hidden: that can still be scrolled, and focus in the panel while it slides in did */
@@ -50,13 +56,15 @@
 .docs-demo-view {
   position: relative;
   min-width: 0;
-  height: var(--_view);
+  height: calc(var(--_view) + var(--_panel-height));
 }
 .docs-demo-stage {
   position: absolute;
   inset: 0;
+  isolation: isolate; /* a demo's own layers (Sidebar's) stay under the panel and the zoom buttons */
   display: flex;
-  padding: var(--space-lg) var(--space-lg) var(--space-4xl);
+  /* Keeps the demo in the middle of what shows above the zoom buttons and the panel. */
+  padding: var(--space-lg) var(--space-lg) calc(var(--_panel-height) + var(--space-4xl));
   overflow: auto;
   scrollbar-width: none;
   /* A demo that fills its container can size to the stage with cqi units (Code snippet). */
@@ -81,7 +89,7 @@
 .docs-zoom {
   position: absolute;
   left: var(--space-md);
-  bottom: var(--space-md);
+  bottom: calc(var(--_panel-height) + var(--_gap));
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -93,86 +101,89 @@
 }
 .docs-play-reset.bland-button {
   position: absolute;
-  top: calc(var(--_view) - var(--control-sm) - var(--space-md));
   right: var(--space-md);
+  bottom: calc(var(--_panel-height) + var(--_gap));
 }
 .docs-play :is(.docs-zoom, .docs-play-reset) .bland-button[data-type="stroke"],
 .docs-play-reset.bland-button:not(:hover, :active) {
   background-color: var(--surface-100);
 }
 
-/* Narrow: the panel sits under the preview, all of it showing. */
+/*
+ * The panel floats over the preview and runs off its bottom edge, scrolling inside, so the demo stays in view while you
+ * go through its props. Narrow: across the bottom (Figma 7763:248866). Wide: down the end side.
+ */
 .docs-panel {
-  border-top: var(--stroke-sm) solid var(--border-bold);
+  position: absolute;
+  inset: auto var(--_gap) 0;
+  box-sizing: border-box;
+  height: var(--_panel-height);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface-raised);
+  border: var(--stroke-sm) solid var(--border-bold);
+  border-bottom: none;
+  border-radius: var(--rad-lg) var(--rad-lg) 0 0;
+  corner-shape: superellipse(2);
+  box-shadow: var(--elevation-neutral-far);
+  /* It pushes up from under the bottom edge as the page opens (Godwin 2026-12-15), fading in, a beat after the preview
+     so it is seen. */
+  animation: docs-panel-up var(--duration-lg) var(--easing-out) var(--duration-xs) backwards;
+}
+@supports (corner-shape: superellipse(2)) {
+  .docs-panel {
+    border-radius: calc(2 * var(--rad-lg)) calc(2 * var(--rad-lg)) 0 0;
+  }
+}
+.docs-panel-scroll {
+  flex: 1;
+  min-height: 0;
 }
 .docs-panel-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding: var(--space-md);
+  padding: var(--space-lg);
 }
 .docs-control-note {
   margin: 0;
   font: var(--type-body-sm);
   color: var(--text-subtle);
 }
-
-/* Wide: it floats over the preview's end side and runs off the bottom edge, scrolling inside. */
 @container docs-play (min-width: 640px) {
+  .docs-play-box {
+    --_view: var(--_story-view, 384px);
+    --_panel: 250px; /* Figma's panel; no token */
+  }
+  .docs-demo-view {
+    height: var(--_view);
+  }
   .docs-demo-stage {
+    padding-block-end: var(--space-4xl);
     padding-inline-end: calc(var(--_panel) + var(--_gap) + var(--space-lg));
   }
+  .docs-zoom {
+    bottom: var(--space-md);
+  }
   .docs-play-reset.bland-button {
-    top: auto;
     right: calc(var(--_panel) + var(--_gap) + var(--space-md));
     bottom: var(--space-md);
   }
   .docs-panel {
-    position: absolute;
     top: var(--_gap);
-    right: var(--_gap);
-    bottom: 0;
-    box-sizing: border-box;
+    left: auto;
     width: var(--_panel);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: var(--stroke-sm) solid var(--border-bold);
-    border-bottom: none;
-    border-radius: var(--rad-lg) var(--rad-lg) 0 0;
-    corner-shape: superellipse(2);
-    box-shadow: var(--elevation-neutral-far);
+    height: auto;
   }
-  .docs-panel-scroll {
-    flex: 1;
-    min-height: 0;
-  }
-  @supports (corner-shape: superellipse(2)) {
-    .docs-panel {
-      border-radius: calc(2 * var(--rad-lg)) calc(2 * var(--rad-lg)) 0 0;
-    }
-  }
-}
-
-/*
- * The panel pushes up from under the preview's bottom edge as the page opens (Godwin 2026-12-15), fading in, a beat after
- * the preview so it is seen. Under the preview (narrow) it only rises a little: its full height would be a long way.
- */
-.docs-panel {
-  --_rise: var(--space-6xl);
-
-  animation: docs-panel-up var(--duration-lg) var(--easing-out) var(--duration-xs) backwards;
-}
-@container docs-play (min-width: 640px) {
-  .docs-panel {
-    --_rise: 105%; /* its height and its shadow */
+  .docs-panel-list {
+    padding: var(--space-md);
   }
 }
 @keyframes docs-panel-up {
   from {
     opacity: 0;
-    translate: 0 var(--_rise);
+    translate: 0 105%; /* its height and its shadow */
   }
 }
 @media (prefers-reduced-motion: reduce) {

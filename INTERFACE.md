@@ -3066,3 +3066,12 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
 - Every docs page ends with links to the previous and next page in sidebar order, after uiarc.dev: "Previous" or "Next" over the page's title, with a caret. The two are joined into one rad-lg outline with a shared `stroke-sm` `border-subtle` edge, as stroke buttons are in a Button Group; hover is `surface-200`. Below `sm` they stack, still joined. They stand twice the space between sections below the content, and at the bottom of the window when a page is too short to fill it. On the first and last page the side with nowhere to go stays, disabled: "This is the first page", "This is the last page".
 - The buttons beside the page title are gone; that place holds only a page's own action (Copy for AI agent).
 - The color steps on Theming scroll sideways with the fade alone, no scrollbar.
+
+- **Changelog year on a phone** (Godwin 2026-12-16): below breakpoint/md the year switcher fills the row, a button at each end and the year centred. From md it hugs its content, and from xl it is centred over the dates.
+
+### The playground on a phone (Godwin 2026-12-16, Figma 7763:248866)
+
+- The action panel pops out on a phone as it does on desktop: it floats over the bottom of the preview, 10 from the sides, rounded at the top, running off the bottom edge. Its height is fixed and it scrolls inside, so the component stays in view while you go through its props. It used to sit under the preview at full length.
+- Preview 372 and panel 312 (Figma's). On a short screen both give way, down to 240 each, so the two fit under the top bar together. A story with its own height takes what the screen has left after a 240 panel.
+- A demo taller than that scrolls inside the preview and starts at its top. The zoom buttons and reset sit just above the panel.
+- A demo's own layers never draw over the panel (`isolation: isolate` on the stage; Sidebar did).

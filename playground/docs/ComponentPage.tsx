@@ -67,7 +67,7 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
 
   return (
     <section className="docs-section" id="playground" data-toc="Playground" aria-label="Playground">
-      <div className="docs-tray docs-play" style={demo.height ? ({ '--_view': `${demo.height}px` } as CSSProperties) : undefined}>
+      <div className="docs-tray docs-play" style={demo.height ? ({ '--_story-view': `${demo.height}px` } as CSSProperties) : undefined}>
         <div className="docs-tray-box docs-play-box">
           <ZoomStage focused={focused}>
             <div ref={rendered} className="docs-demo-render">

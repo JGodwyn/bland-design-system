@@ -264,12 +264,23 @@ test('the Changelog dates work from the keyboard and the address, and stay in vi
   expect(await shownVersions(page)).toEqual(versionsOn('2026-11-20'));
 });
 
+test('on desktop the Changelog year is centred over the dates', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/changelog');
+  const middle = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return box.x + box.width / 2;
+  };
+  expect(await middle('.docs-log-year')).toBeCloseTo(await middle('.docs-log-date[aria-current] > time'), 0);
+});
+
 test('picking a Changelog date with the pointer moves the tint and resizes both dates; the keyboard and reduced motion change at once', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/changelog/2026-12-12'); // a fixed date: the latest changes with every release
   const link = (name: string) => page.locator('.docs-log-date', { hasText: name });
-  // The animations the pick starts, by what they move. Slowed down, so they are still there to read.
-  await page.evaluate(() => document.documentElement.style.setProperty('--duration-lg', '5000ms'));
+  // The animations the pick starts, by what they move. Slowed down, so they are still there to read;
+  // in seconds, as a build writes every duration (250ms becomes .25s), which the dev server does not.
+  await page.evaluate(() => document.documentElement.style.setProperty('--duration-lg', '5s'));
   const moves = () =>
     page.evaluate(() =>
       document
@@ -528,6 +539,28 @@ test('the component page passes axe in dark, with an option list open', async ({
     await page.locator('#ctl-status').click();
     const { violations } = await new AxeBuilder({ page }).include('.docs-main').analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  }
+});
+
+test('the Numeric Input Field boxes sit in the middle of its Variants box, whatever is picked', async ({ page }) => {
+  await page.goto('/#/components/numeric-input-field');
+  const box = page.locator('.docs-variants-box');
+  const pick = async (name: string, value: string) => {
+    await page.locator('.docs-pick', { hasText: name }).locator('.docs-pick-button').click();
+    await page.getByRole('menuitemradio', { name: value, exact: true }).click();
+  };
+  const offsets = () =>
+    box.evaluate((el) => {
+      const middle = (a: DOMRect, b = a) => (a.left + b.right) / 2;
+      return [...el.querySelectorAll('.bland-numeric-input-field__boxes')].map((row) =>
+        Math.abs(Math.round(middle(row.firstElementChild!.getBoundingClientRect(), row.lastElementChild!.getBoundingClientRect()) - middle(el.getBoundingClientRect()))),
+      );
+    });
+  await expect.poll(offsets).toEqual([0, 0]);
+  await pick('size', 'xs');
+  for (const status of ['danger', 'success', 'warning', 'default']) {
+    await pick('status', status);
+    await expect.poll(offsets).toEqual([0, 0]);
   }
 });
 
@@ -1093,6 +1126,53 @@ test.describe('on a phone', () => {
       }
     });
   }
+
+  test('the Changelog year fills the row, a button at each end', async ({ page }) => {
+    await page.goto('/#/changelog');
+    const row = (await page.getByRole('navigation', { name: 'Release dates' }).boundingBox())!;
+    const year = (await page.locator('.docs-log-year').boundingBox())!;
+    expect(year.width).toBeCloseTo(row.width, 0);
+    const older = (await page.getByRole('button', { name: /^Previous year/ }).boundingBox())!;
+    const newer = (await page.getByRole('button', { name: /^Next year/ }).boundingBox())!;
+    expect(older.x - year.x).toBeCloseTo(year.x + year.width - newer.x - newer.width, 0);
+    expect(older.x - year.x).toBeLessThan(12);
+  });
+
+  // Godwin 2026-12-16 (Figma 7763:248866): the panel floats over the bottom of the preview at a fixed height.
+  for (const height of [568, 745])
+    test(`the playground and its panel fit a ${height} tall screen together, and only the panel scrolls`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height });
+      await page.goto('/#/components/button');
+      const box = page.locator('.docs-play-box');
+      const demo = page.locator('.docs-demo-stage .bland-button');
+      await expect(page.locator('.docs-panel')).toBeVisible();
+      await expect.poll(() => page.locator('.docs-panel').evaluate((el) => el.getAnimations().length)).toBe(0);
+      const top = (await page.locator('.docs-topbar').boundingBox())!.height;
+      expect((await box.boundingBox())!.height).toBeLessThanOrEqual(height - top);
+
+      const before = (await demo.boundingBox())!;
+      const boxTop = (await box.boundingBox())!.y;
+      const panel = (await page.locator('.docs-panel').boundingBox())!;
+      expect(before.y + before.height).toBeLessThan(panel.y);
+      const scroller = page.locator('.docs-panel .bland-scroll-area__viewport');
+      await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      expect((await demo.boundingBox())!.y - (await box.boundingBox())!.y).toBeCloseTo(before.y - boxTop, 0);
+    });
+
+  test('a demo taller than the phone preview starts at its top, under the panel', async ({ page }) => {
+    await page.goto('/#/components/sidebar');
+    const stage = page.getByTestId('demo-stage');
+    await expect(stage).toBeVisible();
+    expect(await stage.evaluate((el) => [el.scrollTop, el.scrollHeight > el.clientHeight])).toEqual([0, true]);
+    const covered = () =>
+      page.locator('.docs-panel').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + 40));
+      });
+    await page.locator('.docs-play-box').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await expect.poll(covered).toBe(true);
+  });
 
   test('picking a Changelog date keeps the row of dates in place, and the picked date in view', async ({ page }) => {
     await page.goto('/#/changelog');

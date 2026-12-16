@@ -3100,3 +3100,17 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 - Checks: typecheck, CSS lint, the unit tests, `test:package` (again on 0.6.0) and the docs spec pass. Full Playwright run: 1780 passed, 15 skipped, 1 failed (`feature-row.spec.ts:136` in WebKit, the known timing flake; 8 of 8 alone). Token checksum 75f6a1a, token files unchanged.
 - Change report 0.5.1 to 0.6.0: 22 changed, 0 breaking by its rules (it does not see class names, so the Notification CSS change is only in the CHANGELOG).
 - The docs spec's Changelog motion test took the latest date for granted (2026-12-12), so dating this release broke it; it now opens that date by its address.
+
+## Changelog dates did not animate on the live site (2026-12-16)
+
+- The live CSS has `--duration-lg:.25s`, read as 0.25 ms. `Changelog.tsx` now uses `tokenMs()`, as the package's components do; nothing else in `src`, `playground` or `site` had the mistake. The motion test sets the token in seconds.
+- Same session: the year switcher fills the width on a phone (`changelog.css`), with a test.
+
+## Docs: the playground's phone layout (2026-12-16)
+
+- Read Figma 7763:248866 through Figma Bridge. One floating panel now serves both layouts in `component-page.css`; the container query only moves it from the bottom to the end side.
+- Checked every component at 390 x 745 for demos that don't fit. Two do not: Code snippet and Sidebar, which now scroll from their top. First try let Sidebar draw over the panel and left the panel half off a 568 tall screen; both fixed and tested.
+
+## Docs: Numeric Input Field previews centred (2026-12-16)
+
+- Its boxes sat 13 left of centre in Variants and the playground: the helper text was wider than the boxes, so the field was centred and the boxes were not. Shorter helper text in both, and a test over every status at `xs`, the narrowest size. The component is unchanged.

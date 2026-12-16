@@ -11,6 +11,14 @@ const helper: Record<NumericInputFieldStatus, string> = {
   warning: 'The code expires in 1 minute',
 };
 
+/** Short enough to fit under four xs boxes: longer text makes the field wider than its boxes, which then sit off-centre in the docs' previews. */
+const shortHelper: Record<NumericInputFieldStatus, string> = {
+  default: 'Sent to your phone',
+  danger: 'That code is wrong',
+  success: 'Code accepted',
+  warning: 'Expires in 1 minute',
+};
+
 /** A controlled field that echoes its code and completions, so tests/numeric-input-field.spec.ts can check them. */
 function Controlled() {
   const [code, setCode] = useState('');
@@ -47,7 +55,7 @@ export default {
     props: { size: ['sm', 'md', 'lg', 'xs'], status: ['default', 'danger', 'success', 'warning'], length: ['4', '6'] },
     render: ({ size, status, length }) => (
       <>
-        <NumericInputField key={`code-${length}`} label="Verification code" size={size} status={status} length={length === '6' ? 6 : 4} helperText={helper[status as NumericInputFieldStatus]} />
+        <NumericInputField key={`code-${length}`} label="Verification code" size={size} status={status} length={length === '6' ? 6 : 4} helperText={shortHelper[status as NumericInputFieldStatus]} />
         <NumericInputField key={`pin-${length}`} label="Your PIN" size={size} status={status} length={length === '6' ? 6 : 4} defaultValue={length === '6' ? '249013' : '2490'} />
       </>
     ),
@@ -55,7 +63,7 @@ export default {
   components: ['NumericInputField'],
   demo: {
     component: 'NumericInputField',
-    args: { label: 'Verification code', helperText: helper.default, size: 'sm', status: 'default', length: 4, border: true, disabled: false, defaultValue: '' },
+    args: { label: 'Verification code', helperText: shortHelper.default, size: 'sm', status: 'default', length: 4, border: true, disabled: false, defaultValue: '' },
     controls: {
       border: { kind: 'boolean' },
       label: { kind: 'text' },
