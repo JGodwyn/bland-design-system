@@ -10,7 +10,7 @@ It is **built from this repository, never edited by hand**: `npm run design-syst
 
 | Output | From |
 | --- | --- |
-| `project/tokens.json` | `tokens/tokens.json` and `src/tokens/tokens.css` (`scripts/design-system/tokens.ts`): 287 colors in light and dark (Theme roles that alias a brand or neutral step stay aliases), the 28 text styles, spacing, radius, stroke, shadows, breakpoints, the grid's column counts, and the 171 sizes in three sections |
+| `project/tokens.json` | `tokens/tokens.json` and `src/tokens/tokens.css` (`scripts/design-system/tokens.ts`): 287 colors in light and dark (Theme roles that alias a brand or neutral step stay aliases), the 28 text styles, spacing, radius, stroke, shadows, breakpoints, the grid's column counts, and the sizes in four sections |
 | `project/components/bundle.js` | the whole library as one script assigning `window.Bland`, with its own React 19 and a `mount(element, node)` helper |
 | `project/components/bundle.css` | `tokens.css`, `base.css` and every component stylesheet |
 | `project/components/<Name>/preview.html` | `scripts/design-system/previews.ts`, one card per component |
@@ -27,7 +27,7 @@ The run prints the counts, any exported component without a preview, and which S
 
 - **The library carries its own React.** The artifact's preview frame offers React 18; Bland needs 19. So the index lists no libraries and previews use `window.Bland.React` and `window.Bland.mount`.
 - **The full stylesheet is inside `bundle.css`.** The artifact generates its own `tokens.css` from `tokens.json`, which has no motion, composites or chart roles; `bundle.css` loads after it and redefines everything with Bland's real `tokens.css`, so previews look exactly as in a project.
-- **Sizes in three sections.** The page shows at most 60 tokens per family, so the 171 Sizing tokens are split by what they size (`SIZE_SECTIONS` in `tokens.ts`): controls, components, panels. The build stops if one passes 60; a new prefix lands in panels until it is placed.
+- **Sizes in four sections.** The page shows at most 60 tokens per family, so the Sizing tokens are split by what they size (`SIZE_SECTIONS` in `tokens.ts`): controls and fields, small parts, component parts, panels (four since 0.8.0). The build stops if one passes 60; a new prefix lands in panels until it is placed.
 - **No motion family.** The artifact has none, so the Motion section lists the tokens (from their descriptions) with the rules.
 - **Logos as one-ink SVGs.** The asset store shows SVGs through `<img>`, where `currentColor` means nothing, so each logo variant and icon has its colors written in (from the tokens).
 

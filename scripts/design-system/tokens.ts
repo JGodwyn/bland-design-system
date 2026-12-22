@@ -38,8 +38,13 @@ const px = (v: string) => (v === '9999px' ? Infinity : parseFloat(v));
 const SIZE_SECTIONS: { key: string; note: string; prefixes: string[] }[] = [
   {
     key: 'size-controls',
-    note: 'Controls and small parts: touch targets, icons, fields, avatars, badges and chips.',
-    prefixes: ['control', 'icon', 'input', 'digit', 'selection', 'toggle', 'avatar-xs', 'avatar-sm', 'avatar-md', 'avatar-lg', 'avatar-xl', 'avatar-2xl', 'avatar-3xl', 'indicator', 'badge', 'chip', 'pill', 'spinner', 'logo', 'fade', 'scrollbar'],
+    note: 'Controls and fields: touch targets, inputs, digit and selection boxes, toggles and sliders.',
+    prefixes: ['control', 'input', 'digit', 'selection', 'toggle', 'slider'],
+  },
+  {
+    key: 'size-parts',
+    note: 'Small parts: icons, avatars, badges, chips, spinners, the logo, fades and scrollbars.',
+    prefixes: ['icon', 'avatar-xs', 'avatar-sm', 'avatar-md', 'avatar-lg', 'avatar-xl', 'avatar-2xl', 'avatar-3xl', 'indicator', 'badge', 'chip', 'pill', 'spinner', 'logo', 'fade', 'scrollbar'],
   },
   {
     key: 'size-components',
@@ -48,7 +53,7 @@ const SIZE_SECTIONS: { key: string; note: string; prefixes: string[] }[] = [
   },
   {
     key: 'size-panels',
-    note: 'Panels and larger components: tables, menus, modals, sheets, popovers, the sidebar, calendar, code, slider, upload and messaging.',
+    note: 'Panels and larger components: tables, menus, modals, sheets, popovers, the sidebar, calendar, code, upload and messaging.',
     prefixes: [],
   },
 ];
