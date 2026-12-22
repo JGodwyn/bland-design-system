@@ -13,7 +13,7 @@ export type MessageOrientation = 'horizontal' | 'vertical';
 
 const statusIcons = {
   info: InfoIcon,
-  neutral: InfoIcon, // Alert only: a subdued note
+  neutral: InfoIcon, // Alert and Banner only: a message with no urgency
   danger: WarningOctagonIcon,
   success: CheckCircleIcon,
   warning: WarningCircleIcon,
@@ -34,7 +34,7 @@ export function joinClass(base: string, className?: string) {
 }
 
 export interface MessageLayoutProps {
-  status: MessageStatus;
+  status: MessageStatus | 'neutral';
   orientation: MessageOrientation;
   icon?: MessageIcon;
   title?: ReactNode;

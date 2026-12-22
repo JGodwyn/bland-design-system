@@ -1189,3 +1189,43 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** the Changelog's dates eased on localhost and jumped on blandui.com.
 - **Cause:** the build shortens `--duration-lg: 250ms` to `.25s`; `parseFloat` read that as 0.25 ms.
 - **Rule:** read a Motion token in script with `tokenMs()` (`src/components/overlay/floating.ts`), never `parseFloat`. In a test, set the token in seconds, as a build writes it.
+
+### Figma: re-binding a paint can keep the placeholder color (2026-12-17, Banner)
+
+- **Symptom:** after a script set fills with `setBoundVariableForPaint` on a black base paint, instances drew correctly but the main components showed black, in a later run too. It hit the layers that were already bound to that same variable.
+- **Cause:** Figma kept the paint's stored `color` (black) instead of resolving the variable again.
+- **Rule:** make the base paint the variable's real color (`variable.resolveForConsumer(node).value`), and export the component set itself, not only instances, before calling it done.
+
+- **The same happens to an effect's number:** re-binding a shadow's `spread` to the variable it already had left `spread: 0`, so Banner's outline vanished on 24 variants while the binding still read as correct. → Set `effects = []`, then the effect with its real values, then bind; check the stored `spread`, not only that a binding exists, and look at the set zoomed in.
+
+### Figma: alignment that depends on wrapping (2026-12-17, Banner)
+
+- **Simplest, and what Banner uses (two sections, no absolute layers):** align everything to the top and add a 4 high spacer above the icon, the text and the close, its visibility tied to the button's boolean property. The first line, icon and button then share a middle whether the text wraps or not. The version below worked too but hid the structure (the icon was not inside its strip), so Godwin had it replaced.
+- An icon centred on one line but on the first line once the text wraps, beside a taller button, works with auto layout alone: put icon and text in one frame, centre that frame in the row, and set the button's frame to Fill height with its content at the top. A full-height colored strip behind the icon is an absolute frame (top and bottom constraints).
+- An end padding that shrinks when a button shows: give the row the smaller padding and the text the difference as its own end padding.
+- A start padding that must be bigger when a neighbour is hidden: give the section the bigger padding and the row a negative gap (Banner horizontal, -4, typed in: Figma has no negative variable). The gap only counts while both are visible.
+- Changing `layoutMode` on a variant drops its bound `width` (384 became 356). Bind it again and compare widths.
+
+### CSS: a block wrapper around an icon is taller than the icon (2026-12-17, Banner)
+
+- **Symptom:** a one-line banner was 43 tall instead of 40.
+- **Cause:** `.bland-icon` is inline-flex, so in a plain block wrapper it sits on a text baseline and the line box adds space under it.
+- **Rule:** a wrapper that holds only an icon is `display: flex`. Assert heights against Figma in the spec; the eye misses 3px.
+
+### Figma free plan: Dark values can't be changed (2026-12-17, File Upload)
+
+- **Symptom:** `setValueForMode` on a Theme variable's Dark mode failed with "cannot modify modes beyond limit of 1". Light, descriptions and new one-mode variables work.
+- **Cause:** the free plan allows one mode per collection; existing second modes can be read and used, not edited.
+- **Rule:** while the subscription is lapsed, a fix for dark mode has to use a token that already has the right Dark value. Look for one before promising a token change.
+
+### Figma: a truncated name that stays as tall as the wrapped text (2026-12-17, File Upload)
+
+- **Symptom:** a long filename ended in an ellipsis, yet its row was as tall as if the name had wrapped.
+- **Cause:** the text was moved from a Fill-height frame and kept `layoutSizingVertical: 'FILL'` inside a hugging one.
+- **Rule:** one-line text is `textAutoResize 'HEIGHT'`, `textTruncation 'ENDING'`, `maxLines 1` and `layoutSizingVertical 'HUG'`. Test a long name in a narrow instance, not only the default text.
+
+### Figma: `swapComponent` keeps the old icon's overrides (2026-12-17, File Upload)
+
+- **Symptom:** swapping WarningOctagon for WarningDiamond in an icon instance drew a solid red diamond.
+- **Cause:** color overrides are carried over by layer order, and the two icons order their vectors differently, so a fill landed on the outline.
+- **Rule:** don't swap a recolored icon by script. Clone an instance that is already right (or make a new one and recolor it), put it in the same place, then remove the old one.

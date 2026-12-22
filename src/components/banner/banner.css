@@ -1,10 +1,16 @@
 /*
- * Banner (Figma: Banner page, set "Banner"). Layout and status icon come from message.css.
+ * Banner (Figma: Banner page, set "Banner"). The status tokens, the text layout and the first-line offset
+ * come from message.css; the two sections and their spacing are the banner's own.
  *
- *   <div class="bland-banner bland-message bland-smooth" data-status="warning" data-orientation="horizontal">…</div>
+ *   <div class="bland-banner bland-message bland-smooth" data-status="warning" data-orientation="vertical"
+ *        data-colored="false" data-icon-placement="start">
+ *     <div class="bland-banner__icon-section">icon</div>
+ *     <div class="bland-banner__text-section">text, actions, close</div>
+ *   </div>
  *
- * Uncolored (default): surface-raised with a border-bold outline. Colored: the status's light surface
- * and border. No elevation either way.
+ * Uncolored (default): a pale strip behind the icon on surface-raised. Colored: a strong strip with an
+ * icon-on-color icon on the status's light surface. The status's border, and around it a space-2xs outline
+ * of the pale color. No elevation.
  *
  * Figma's banner/width (384) is only its default frame width: the description says to fill the
  * container in layouts, so in code the banner is a block that spans its container.
@@ -12,17 +18,128 @@
 
 .bland-message.bland-banner {
   --_bg: var(--surface-raised);
-  --_border: var(--border-bold);
+  --_strip: var(--_s-surface-light);
+  --_strip-icon: var(--_s-icon);
   --_actions-gap: var(--space-sm); /* Figma: space-sm between the text and the actions on vertical */
 
-  padding: var(--space-sm) var(--space-md);
+  position: relative;
+  align-items: stretch;
+  gap: var(--space-none);
+  overflow: clip; /* the strip follows the rounded corners */
   --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
   background-color: var(--_bg);
-  /* Figma's inside stroke: drawn inside the box, so it adds no size. */
-  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--_border);
+  /* The outline: outside the box, so it adds no size. */
+  box-shadow: var(--space-none) var(--space-none) var(--space-none) var(--space-2xs) var(--_s-surface-light);
 }
 
-.bland-banner[data-colored="true"] {
+/* Figma's inside stroke. Over the sections, because the strip's fill would cover the root's own inset shadow. */
+.bland-banner::after {
+  position: absolute;
+  inset: var(--space-none);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--_s-border);
+  content: "";
+  pointer-events: none;
+}
+
+.bland-message.bland-banner[data-colored="true"] {
   --_bg: var(--_s-surface-light);
-  --_border: var(--_s-border);
+  --_strip: var(--_s-surface-strong);
+  --_strip-icon: var(--icon-on-color);
+}
+
+/* Neutral (Godwin 2026-12-17): a message with no urgency. The pale strip is surface-300, because surface-200
+   is surface-raised's color in dark. The strong strip and its icon flip with the theme. */
+.bland-banner[data-status="neutral"] {
+  --_s-icon: var(--icon-subtle);
+  --_s-surface-light: var(--surface-200);
+  --_s-surface-strong: var(--surface-inverse);
+  --_s-border: var(--border-bold);
+}
+
+.bland-message.bland-banner[data-status="neutral"][data-colored="false"] {
+  --_strip: var(--surface-300);
+}
+
+.bland-message.bland-banner[data-status="neutral"][data-colored="true"] {
+  --_strip-icon: var(--icon-inverse);
+}
+
+/* ---- Icon section ---- */
+
+.bland-banner__icon-section {
+  display: flex; /* no line box around the icon, which would make a one-line banner 3px taller */
+  flex: none;
+  align-items: flex-start;
+  padding: var(--space-sm);
+  background-color: var(--_strip);
+}
+
+.bland-banner__icon-section .bland-message__icon {
+  color: var(--_strip-icon);
+}
+
+.bland-message.bland-banner[data-icon-placement="top"] {
+  flex-direction: column;
+}
+
+.bland-banner[data-icon-placement="top"] .bland-banner__icon-section {
+  padding: calc(var(--space-xs) + var(--space-3xs)) calc(var(--space-md) + var(--space-3xs));
+}
+
+.bland-banner[data-icon-placement="top"] .bland-message__icon {
+  margin-block-start: var(--space-none);
+}
+
+/* ---- Text section ---- */
+
+.bland-banner__text-section {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: var(--space-none);
+  padding: var(--space-sm);
+}
+
+/* space-md from the edge without a strip, and always on vertical. */
+.bland-banner__text-section:first-child,
+.bland-banner[data-orientation="vertical"] .bland-banner__text-section {
+  padding-inline-start: var(--space-md);
+}
+
+.bland-banner .bland-message__text {
+  gap: var(--space-2xs); /* Figma: title to description (Notification keeps space-xs) */
+}
+
+/* Text ends space-md from the edge; buttons and the close end space-sm from it, as far as from the top. */
+.bland-banner[data-orientation="horizontal"] .bland-message__content:not(:has(+ .bland-message__actions)),
+.bland-banner[data-orientation="vertical"] .bland-message__text {
+  margin-inline-end: var(--space-xs);
+}
+
+.bland-banner[data-orientation="vertical"] .bland-banner__text-section {
+  gap: var(--space-xs);
+}
+
+.bland-banner[data-orientation="vertical"] .bland-message__actions {
+  margin-block-end: var(--space-xs); /* space-md under the buttons */
+}
+
+/*
+ * First-line alignment: message.css sets this offset for actions that are the root's own children; here they
+ * sit one level down. Buttons taller than a line of text move the icon, the text and the close down by half
+ * the difference. Ordered by size: with mixed sizes the tallest button wins.
+ */
+.bland-banner[data-orientation="horizontal"]:has(.bland-message__actions .bland-button[data-size="sm"]) {
+  --_line-offset: calc((var(--control-sm) - var(--type-body-lg-line-height)) / 2);
+}
+
+.bland-banner[data-orientation="horizontal"]:has(.bland-message__actions .bland-button[data-size="md"]) {
+  --_line-offset: calc((var(--control-md) - var(--type-body-lg-line-height)) / 2);
+}
+
+.bland-banner[data-orientation="horizontal"]:has(.bland-message__actions .bland-button[data-size="lg"]) {
+  --_line-offset: calc((var(--control-lg) - var(--type-body-lg-line-height)) / 2);
 }

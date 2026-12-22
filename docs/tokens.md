@@ -165,3 +165,7 @@ Two Theme variables repointed in Figma for the Table's new tray (Godwin, after h
 Same day, dark mode (Godwin: the borderless tray vanished on the dark page): `Table/surface-header-rest` dark Neutral900, `Table/surface-cell-rest` dark Neutral800, `Table/surface-cell-hover` dark Neutral700. Drift: 3 changed, dark values only (plus the header description); `--apply`, `npm run tokens`. Checksum 677 / `2d2f3811`, equal in Figma and the repo.
 
 Same day again (Godwin: dark cells too bright, row lines invisible): `Table/surface-cell-rest` dark `Neutral/Alpha/AlphaWhite6`, `-cell-hover` dark `AlphaWhite10` (both emitted as `color-mix` of `--neutral-0`). Drift: 2 changed; `--apply`, `npm run tokens`. Checksum 677 / `75f6a1a`, equal in Figma and the repo.
+
+## Sync of 2026-12-17 (File Upload thumbnails)
+
+One Sizing variable added for the File Upload redesign: `file-upload/thumbnail` (80, alias of `unit/80`). Descriptions of `FileUpload/surface` and `FileUpload/close` (now unused) rewritten; `Surface/surface-600`'s description caught up with Notification's countdown. The check also listed 13 `Purple/*` and `popover/width-sm` descriptions: the repo held `&#39;` where Figma has an apostrophe, left from the Figma MCP's output; Figma Bridge returns them clean, so they were taken too. It reported all 15 elevation styles as changed, the known false alarm (compared, equal), so the collections and styles were left alone. `--apply`, `npm run tokens` (636 emitted). Checksum 678 / `e22678a9`, equal in Figma and the repo.

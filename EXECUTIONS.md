@@ -3114,3 +3114,35 @@ Godwin asked for a read of the npm page and stats. 2,387 downloads 29 Oct to 25 
 ## Docs: Numeric Input Field previews centred (2026-12-16)
 
 - Its boxes sat 13 left of centre in Variants and the playground: the helper text was wider than the boxes, so the field was centred and the boxes were not. Shorter helper text in both, and a test over every status at `xs`, the narrowest size. The component is unchanged.
+
+## Banner redesign in Figma (2026-12-17)
+
+- Read Godwin's 16 drawings (frame 7787:258201) through Figma Bridge, grouped them into 6 looks, agreed the properties in chat.
+- Tried the layout on a throwaway copy of the set first, then rebuilt the 16 variants of set 1472:26689 in place (same ids and property keys) and added 8 for `Icon placement=top`. Set description rewritten; set and page frame rearranged.
+- Dead end: the main components came out black (`LEARNINGS.md`); fixed by storing the real color in each paint.
+- Checked: one line, wrapped, with and without buttons, close, title and icon, at 384 and 600 wide; light and dark; no unbound values; all 17 instances in the file kept their text, buttons and settings.
+- Left alone: Godwin's sketches on the Stickersheet and the proposal frame. Code not started (`INTERFACE.md`, "Banner redesign").
+- Then `Status=neutral` (Godwin): 6 variants cloned from info and rebound to existing neutral tokens, set now 30; checked in light and dark. Growing the page frame moved the set (it was no longer at 180, 96), so its position was set again.
+- Outline fixed on the 24 older variants (spread had been stored as 0).
+- Rebuilt the structure as two sections, icon and text, at Godwin's request, with no absolute layers. Compared 1,280 combinations of variant, width, text length, buttons, close, icon and title before and after: the set's picture is identical and vertical is unchanged. Horizontal changes: wrapped text or a title beside a button starts 4 lower (banner 4 taller), and the close without buttons centres on the first line (4 higher). One banner in the file grew, 90 to 94 (Doc site, Brand theme).
+- **Code:** rebuilt Banner as two sections with `neutral` and `iconPlacement`; stories, specs, component map, skill and CHANGELOG (Unreleased) updated. Measured against Figma: first pass was 43 tall instead of 40 on one line (a line box around the inline-flex icon; the icon section is now flex). Compared in Chromium and WebKit, light and dark, at 320 wide, and where Banner is used (Theming, Changelog, the landing page's check picture, whose fold clipped the outline).
+
+## File Upload redesign in Figma (2026-12-17, side session)
+
+- Read Godwin's frame 7792:275323 and reviewed it in chat; he answered "Use your picks".
+- Built on throwaway copies of the sets first, then in place, so variant ids and property keys stayed: 4 drop zones rebuilt and 4 inline added; 4 rows rebuilt and 1 added; 3 thumbnails new; `File-upload` got `View`. The nested Progress-bar was removed from the uploading row.
+- Dead ends: the card's Dark value can't be changed on the free plan (tray changed to `surface-300` instead, after comparing three); a long filename kept the row tall (both in `LEARNINGS.md`).
+- New variable `file-upload/thumbnail`; descriptions of `FileUpload/surface` and `FileUpload/close` rewritten. Page rearranged, note updated.
+- Checked: light and dark, 280 and 384 wide, long names and messages, focus rings, no unbound values by script. The five existing instances (Stickersheet, Landing page) kept their settings.
+- Left alone: Godwin's proposal frame and two reference pictures. Code, token sync and the component map not started.
+- Godwin's review, same day: the Try again link replaced by a `Tap to try again` true/false variant (rows now 6), the green success tray back, the tile's close rebuilt as in his frame. Kept his own edits: the dashed line's corners, the tile badges' corners and the WarningDiamond. The tile's `👀 Try again` property went, since it would have hidden his icon. Checked again in light, dark, 280 wide and on the existing copies.
+- **Code** (Godwin: "Build it in code", with both picks): WarningDiamond swapped into the failed rows in Figma (`swapComponent` kept the old icon's overrides and filled the diamond; fresh copies of his icon fixed it). Token sync (`docs/tokens.md`, 2026-12-17). Two icons exported. FileUpload and its CSS rewritten; stories, specs, landing page card, design-system preview, component map, skill and CHANGELOG updated.
+- Checked against Figma at 4x in both themes: rows 36, cards 32, drop zones 120 and 84, tiles 80, the same numbers. 320 wide, the two landing page spots, keyboard retry, broken previews.
+- An unescaped apostrophe in the story's description broke the docs page while the full suite ran; Godwin saw the error first. Fixed, suite restarted. Rule: after a wording edit in a `.tsx`, run `npm run typecheck` before anything long.
+- Final: `npm test` 1,809 passed, 15 skipped (Chromium and WebKit); typecheck, CSS lint, the script tests and `npm run build` pass; `changes.json` lists 0 breaking. File Upload screenshots re-baselined and looked at. Not committed; tracker not updated.
+
+## File Upload: icons by file type, drag-over icon box (2026-12-18)
+
+- Godwin: default icon by file type (Image, FileArrowUp for documents, Paperclip otherwise, already in Figma rows) and drag-over icon box `surface-alpha` (already in Figma). Read both from Figma through the bridge; thumbnails still use File there.
+- Added Paperclip, Image, Video, MusicNote, Archive to `src/icons/` from Figma's SVGs (24 grid scaled to 32 by a script). Added `type` per file; MIME first, extension when the type is unknown. Stories gain Assets.zip and Handoff.fig rows; a new test checks six distinct icons and that type beats extension.
+- Swapped the thumbnail set's icon-file to Paperclip in Figma (Godwin: "Swap it"). Only the uploading variant was still File; the other two already showed Paperclip. Exported the icon to check: plain stroke, colors kept.

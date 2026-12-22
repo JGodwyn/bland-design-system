@@ -464,7 +464,8 @@
   flex-direction: column;
   gap: var(--space-sm);
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: var(--stroke-lg); /* the Banner's outline */
 }
 
 .check-pic__panel .check-pic__fold[data-open] > .check-pic__fold-inner {

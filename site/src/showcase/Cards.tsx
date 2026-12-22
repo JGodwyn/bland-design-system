@@ -107,6 +107,8 @@ function AvatarCard() {
 
 const CHECKS = ['one', 'two', 'three', 'four', 'five'];
 
+const fileSize = (bytes: number) => (bytes > 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
+
 /** Picked or dropped files become rows that climb to done; nothing is sent anywhere. One row at a time fits the card. */
 function UploadCard({ stepMs }: { stepMs: number }) {
   const [files, setFiles] = useState<FileUploadFile[]>([]);
@@ -117,7 +119,7 @@ function UploadCard({ stepMs }: { stepMs: number }) {
     if (!file) return;
     clearInterval(timer.current);
     const id = `${Date.now()}`;
-    setFiles([{ id, name: file.name, status: 'uploading', progress: 0 }]);
+    setFiles([{ id, name: file.name, type: file.type, size: fileSize(file.size), status: 'uploading', progress: 0 }]);
     timer.current = window.setInterval(() => {
       setFiles((list) =>
         list.map((f) => {

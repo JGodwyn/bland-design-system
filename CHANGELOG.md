@@ -2,6 +2,18 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## 0.7.0 (2026-12-22)
+
+- **File Upload: redesigned.** The drop zone is a soft filled tile with the dashed line inside it, and shorter. Each file is a row: a white card with its icon, name and size, and the close button beside it. Uploading shows a ring that fills, with the percentage. `success` turns the row green together with its check; set the status back to `uploaded` after a moment and both fade out. What to change: put the file's size in the new `size` (a `description` still shows, as a second line). A `success` file now has a close button when you pass `onRemove`. An `uploading` file without `progress` shows a spinner instead of an empty bar. A `danger` file without a `description` now says "File didn’t upload." (`failedText`). CSS that set the border or padding of `.bland-file-upload__dropzone` goes on `.bland-file-upload__zone`.
+- **New: File Upload `onRetry`.** Pass it and a failed file becomes a button that says "Tap to try again." Set `retry: false` on a file when trying again can't help. Nothing to change in a project.
+- **New: File Upload `view="thumbnails"` and `layout="inline"`.** Small tiles for pictures (give each file a `preview` URL), and a drop zone with its icon beside the text. Nothing to change in a project.
+- **New: File Upload picks each file's icon from its type.** A picture for images, a film for video, a note for audio, a box for archives, a page for documents and a paperclip for anything else. Pass `type: file.type` on each file for the best guess; without it the name's extension decides. A file's own `icon` still wins. While files are dragged over the zone, its icon box is now see-through (`--surface-alpha`).
+- **New token: `--file-upload-thumbnail`** (80px). `--file-upload-close` is no longer used by Bland and still works. Nothing to change in a project.
+- **New icons: `UploadSimpleIcon`, `WarningDiamondIcon`, `PaperclipIcon`, `ImageIcon`, `VideoIcon`, `MusicNoteIcon` and `ArchiveIcon`.** Nothing to change in a project.
+- **Banner: redesigned.** The status icon now sits in its own colored strip, at the side of the banner and as tall as it. Every banner has its status's border and a thin pale outline around it (2px, outside the box, so it takes no space). `colored` makes the strip strong and tints the surface. `icon={false}` removes the strip too. What to change: a banner without `colored` used to have a gray border; for a gray one, use `status="neutral"`. CSS that set the padding of `.bland-banner` goes on `.bland-banner__text-section`. A container that clips its content (`overflow: hidden`) right at the banner's edge cuts the outline off.
+- **New: Banner `status="neutral"`.** Gray, with the info icon, for a message with no urgency. Nothing to change in a project.
+- **New: Banner `iconPlacement`.** On a vertical banner, `"top"` runs the icon strip across the top instead of down the side (`"start"`, the default). Nothing to change in a project.
+
 ## 0.6.0 (2026-12-15)
 
 - **Notification: close button above the card, with a countdown.** The close button is now a round button above the card's end edge, the same on every status, and the ring around it counts down to when the notification leaves. The card is rounder (`--rad-lg`), has the far shadow and 12px padding in both orientations, and its actions sit 12px under the text. What to change: a notification placed directly on a page is 40px taller when it has `onClose`; CSS that restyled the card through `.bland-notification` (background, padding, radius) goes on `.bland-notification__card`.

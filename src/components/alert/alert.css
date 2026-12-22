@@ -19,7 +19,7 @@
 }
 
 /* Neutral, Alert's own status (Godwin 2026-11-20): a subdued note, the info icon and the text in the subtle
-   gray. Only the two tokens Alert draws with; Banner, Toast and Notification have no neutral. */
+   gray. Only the two tokens Alert draws with; Banner names its own neutral, Toast and Notification have none. */
 .bland-alert[data-status="neutral"] {
   --_s-icon: var(--icon-subtle);
   --_s-text: var(--text-subtle);

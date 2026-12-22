@@ -3,7 +3,7 @@ import type { Story } from '../../../playground/story';
 import { Button } from '../button/Button';
 import { Banner, type BannerOrientation, type BannerStatus } from './Banner';
 
-const statuses: BannerStatus[] = ['info', 'danger', 'success', 'warning'];
+const statuses: BannerStatus[] = ['info', 'danger', 'success', 'warning', 'neutral'];
 
 /** A primary Button, then a stroke one (its emotion follows what it does, not the status). No size: Banner's actions default to sm. */
 function actionsFor(_orientation: BannerOrientation, count: number) {
@@ -34,9 +34,10 @@ export default {
   description:
     'A message that sits in the page layout, usually across the top of a page or section, and stays until it is dismissed or the condition clears.',
   usage: [
-    '`status` sets the icon and its color. Turn on `colored` when the message needs more weight than the default neutral surface.',
+    '`status` sets the icon, the strip it sits in and the border. Use `neutral` for a message with no urgency.',
+    'Turn on `colored` when the message needs more weight: the strip turns strong and the surface takes the status color.',
     'Add up to two `actions`: a primary Button, then a `stroke` Button whose emotion follows what it does (`brand`, or `danger` for a destructive action), not the status. Add `onClose` to let people dismiss it; a banner never hides itself.',
-    '`orientation="vertical"` gives the title its own line and puts the actions under the text.',
+    '`orientation="vertical"` gives the title its own line and puts the actions under the text; there, `iconPlacement="top"` moves the icon strip across the top.',
   ],
   whenToUse: [
     'A message is about the whole page or section, such as planned maintenance or a failed payment.',
@@ -63,7 +64,7 @@ export default {
   components: ['Banner'],
   demo: {
     component: 'Banner',
-    args: { children: 'Banners display important announcements', title: 'Banner title', status: 'info', orientation: 'vertical', colored: false, actions: 'two', onClose: true, icon: true },
+    args: { children: 'Banners display important announcements', title: 'Banner title', status: 'info', orientation: 'vertical', iconPlacement: 'start', colored: false, actions: 'two', onClose: true, icon: true },
     controls: {
       children: { kind: 'text' },
       title: { kind: 'text' },
@@ -87,7 +88,7 @@ export default {
   render: () => (
     <>
       <div className="pg-stack">
-        <span className="pg-label"><code>orientation="horizontal"</code>: <code>status</code> <code>info</code>, <code>danger</code>, <code>success</code>, <code>warning</code></span>
+        <span className="pg-label"><code>orientation="horizontal"</code>: <code>status</code> <code>info</code>, <code>danger</code>, <code>success</code>, <code>warning</code>, <code>neutral</code></span>
         {statuses.map((status) => (
           <Banner key={status} status={status}>
             Banners display important announcements ({status})
@@ -105,7 +106,7 @@ export default {
       </div>
 
       <div className="pg-stack">
-        <span className="pg-label"><code>colored</code>: a tinted surface and border, <code>horizontal</code> then <code>vertical</code></span>
+        <span className="pg-label"><code>colored</code>: a strong strip on the status's light surface, <code>horizontal</code> then <code>vertical</code></span>
         {statuses.map((status) => (
           <Banner key={status} status={status} colored>
             Banners display important announcements ({status})
@@ -116,6 +117,23 @@ export default {
             Banners display important announcements ({status})
           </Banner>
         ))}
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label"><code>iconPlacement="top"</code> (vertical only): the strip runs across the top</span>
+        {statuses.map((status) => (
+          <Banner key={status} status={status} orientation="vertical" iconPlacement="top" title="Banner title" colored={status === 'danger' || status === 'neutral'} actions={status === 'info' ? actionsFor('vertical', 2) : undefined} onClose={status === 'info' ? () => {} : undefined}>
+            Banners display important announcements ({status})
+          </Banner>
+        ))}
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label"><code>icon={'{false}'}</code> removes the strip too</span>
+        <Banner icon={false}>No icon, horizontal</Banner>
+        <Banner icon={false} orientation="vertical" iconPlacement="top" title="No icon">
+          Vertical, without a strip
+        </Banner>
       </div>
 
       <div className="pg-stack">
@@ -148,6 +166,9 @@ export default {
         <span className="pg-label">Long text wraps; the banner spans its container</span>
         <Banner status="warning" onClose={() => {}}>
           Your trial ends in three days. Add a payment method before then to keep your projects, your history and every teammate you invited.
+        </Banner>
+        <Banner status="danger" data-testid="wrapping" colored actions={actionsFor('horizontal', 1)} onClose={() => {}}>
+          We could not charge the card on file. Check it and try again before Friday, or every project in this workspace turns read only until the balance is paid in full.
         </Banner>
         <Dismissible />
       </div>

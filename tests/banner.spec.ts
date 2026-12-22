@@ -1,5 +1,5 @@
 // Behaviour of Banner: no live role by default, the close button, keyboard and layout.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { css, tokenColor } from './feedback-helpers';
 import { openStory } from './stories';
 
@@ -14,19 +14,58 @@ test('a banner has no live role unless one is passed, and spans its container', 
   expect((await banner.boundingBox())!.width).toBe(frame.width);
 });
 
-test('uncolored is surface-raised with a border-bold inside stroke; colored takes the status tint and border, no shadow', async ({ page }) => {
-  for (const [status, tint] of [['info', 'brand'], ['danger', 'danger'], ['success', 'success'], ['warning', 'warning']]) {
-    const plain = page.locator(`.bland-banner[data-status="${status}"][data-colored="false"]`).first();
-    expect(await css(plain, 'background-color')).toBe(await tokenColor(page, '--surface-raised'));
-    expect(await css(plain, 'box-shadow')).toContain(await tokenColor(page, '--border-bold'));
+const statuses: [status: string, tint: string][] = [['info', 'brand'], ['danger', 'danger'], ['success', 'success'], ['warning', 'warning']];
 
-    const colored = page.locator(`.bland-banner[data-status="${status}"][data-colored="true"]`).first();
-    expect(await css(colored, 'background-color')).toBe(await tokenColor(page, `--surface-${tint}-light`));
-    const shadow = await css(colored, 'box-shadow');
-    expect(shadow).toContain(await tokenColor(page, `--border-${tint}`));
-    expect(shadow.split('inset').length - 1).toBe(1);
-    expect(shadow).not.toContain(await tokenColor(page, `--shadow-${tint}-key`));
+test('the icon sits in a pale strip on surface-raised; colored makes the strip strong and the surface pale', async ({ page }) => {
+  for (const [status, tint] of statuses) {
+    for (const colored of [false, true]) {
+      const banner = page.locator(`.bland-banner[data-status="${status}"][data-colored="${colored}"]`).first();
+      const strip = banner.locator('.bland-banner__icon-section');
+      expect(await css(banner, 'background-color')).toBe(await tokenColor(page, colored ? `--surface-${tint}-light` : '--surface-raised'));
+      expect(await css(strip, 'background-color')).toBe(await tokenColor(page, `--surface-${tint}-${colored ? 'strong' : 'light'}`));
+      expect(await css(strip.locator('.bland-icon'), 'color')).toBe(await tokenColor(page, colored ? '--icon-on-color' : `--icon-${tint}`));
+      // The pale outline outside; the status border is drawn over the sections.
+      expect(await css(banner, 'box-shadow')).toBe(`${await tokenColor(page, `--surface-${tint}-light`)} 0px 0px 0px 2px`);
+      const border = await banner.evaluate((el) => getComputedStyle(el, '::after').boxShadow);
+      expect(border).toBe(`${await tokenColor(page, `--border-${tint}`)} 0px 0px 0px 1px inset`);
+    }
   }
+});
+
+test('neutral is gray, with an inverse strip when colored', async ({ page }) => {
+  for (const [colored, bg, strip, icon] of [[false, '--surface-raised', '--surface-300', '--icon-subtle'], [true, '--surface-200', '--surface-inverse', '--icon-inverse']]) {
+    const banner = page.locator(`.bland-banner[data-status="neutral"][data-colored="${colored}"]`).first();
+    const section = banner.locator('.bland-banner__icon-section');
+    expect(await css(banner, 'background-color')).toBe(await tokenColor(page, bg as string));
+    expect(await css(section, 'background-color')).toBe(await tokenColor(page, strip as string));
+    expect(await css(section.locator('.bland-icon'), 'color')).toBe(await tokenColor(page, icon as string));
+    expect(await banner.evaluate((el) => getComputedStyle(el, '::after').boxShadow)).toContain(await tokenColor(page, '--border-bold'));
+  }
+});
+
+test('heights match Figma: 40 on one line, 48 with sm Buttons, 66 vertical, 96 with the strip on top', async ({ page }) => {
+  const height = async (selector: string, hasText: string) => (await page.locator(`.bland-banner${selector}`, { hasText }).first().boundingBox())!.height;
+  expect(await height('[data-orientation="horizontal"]', 'Banners display important announcements (info)')).toBe(40);
+  expect(await height('[data-orientation="horizontal"]', 'A new version is available')).toBe(48);
+  expect(await height('[data-orientation="vertical"]', 'Banners display important announcements (danger)')).toBe(66);
+  expect(await height('[data-icon-placement="top"]', 'Banners display important announcements (danger)')).toBe(96);
+});
+
+test('the strip is full height at the side, or full width across the top; no icon, no strip', async ({ page }) => {
+  const side = page.getByTestId('wrapping');
+  const root = (await side.boundingBox())!;
+  const strip = (await side.locator('.bland-banner__icon-section').boundingBox())!;
+  expect([strip.width, strip.height]).toEqual([36, root.height]);
+
+  const top = page.locator('.bland-banner[data-icon-placement="top"]').first();
+  const topRoot = (await top.boundingBox())!;
+  const topStrip = (await top.locator('.bland-banner__icon-section').boundingBox())!;
+  expect([topStrip.width, topStrip.height]).toEqual([topRoot.width, 30]);
+
+  const bare = page.locator('.bland-banner', { hasText: 'No icon, horizontal' });
+  await expect(bare.locator('.bland-banner__icon-section')).toHaveCount(0);
+  const text = (await bare.locator('.bland-message__text').boundingBox())!;
+  expect(text.x - (await bare.boundingBox())!.x).toBe(12); // space-md without a strip
 });
 
 test('the close button is a named 24px Icon Button with a 20px icon-subtle X, and works by keyboard', async ({ page }) => {
@@ -48,7 +87,7 @@ test('vertical banners put the actions under the text; horizontal ones keep them
   const vertical = page.locator('.bland-banner', { hasText: 'Payment failed' });
   const text = (await vertical.locator('.bland-message__text').boundingBox())!;
   const actions = (await vertical.locator('.bland-message__actions').boundingBox())!;
-  expect(actions.y - (text.y + text.height)).toBe(8); // space-sm (Figma; Notification keeps space-lg)
+  expect(actions.y - (text.y + text.height)).toBe(8); // space-sm (Figma; Notification has space-md)
   expect(actions.height).toBe(32); // Buttons default to sm
 
   const horizontal = page.locator('.bland-banner', { hasText: 'A new version is available' }).first();
@@ -69,14 +108,29 @@ test("Buttons in the actions default to sm; a Button's own size wins", async ({ 
   await expect(page.locator('.bland-banner .bland-message__close').first()).toHaveAttribute('data-size', 'xs');
 });
 
-test('on a horizontal banner the first line centres on its sm Buttons', async ({ page }) => {
-  const banner = page.locator('.bland-banner', { hasText: 'A new version is available' }).first();
+for (const [name, pick] of [
+  ['one line', (page: Page) => page.locator('.bland-banner', { hasText: 'A new version is available' }).first()],
+  ['wrapped', (page: Page) => page.getByTestId('wrapping')],
+] as const) test(`on a horizontal banner the first line centres on its sm Buttons (${name})`, async ({ page }) => {
+  if (name === 'wrapped') await page.setViewportSize({ width: 800, height: 900 });
+  const banner = pick(page);
   const mid = async (sel: string) => {
     const b = (await banner.locator(sel).first().boundingBox())!;
     return b.y + b.height / 2;
   };
   const button = await mid('.bland-message__actions .bland-button');
-  expect(Math.abs((await mid('.bland-message__description')) - button)).toBeLessThanOrEqual(0.5);
+  const text = (await banner.locator('.bland-message__description').boundingBox())!;
+  if (name === 'wrapped') expect(text.height).toBeGreaterThanOrEqual(48);
+  expect(Math.abs(text.y + 12 - button)).toBeLessThanOrEqual(0.5); // half of the first 24px line
   expect(Math.abs((await mid('.bland-message__icon')) - button)).toBeLessThanOrEqual(0.5);
   expect(Math.abs((await mid('.bland-message__close')) - button)).toBeLessThanOrEqual(0.5);
+});
+
+test('a horizontal banner with a close and no Buttons keeps it on the first line of wrapped text', async ({ page }) => {
+  const banner = page.locator('.bland-banner', { hasText: 'Your trial ends in three days' });
+  await page.setViewportSize({ width: 700, height: 900 });
+  const text = (await banner.locator('.bland-message__description').boundingBox())!;
+  const close = (await banner.locator('.bland-message__close').boundingBox())!;
+  expect(text.height).toBeGreaterThanOrEqual(48);
+  expect(close.y).toBe(text.y);
 });

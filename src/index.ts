@@ -76,7 +76,7 @@ export {
 export { Accordion, type AccordionProps, type AccordionSize } from './components/accordion/Accordion';
 export * from './icons';
 export { Alert, type AlertProps, type AlertSize, type AlertStatus } from './components/alert/Alert';
-export { Banner, type BannerProps, type BannerStatus, type BannerOrientation } from './components/banner/Banner';
+export { Banner, type BannerProps, type BannerStatus, type BannerOrientation, type BannerIconPlacement } from './components/banner/Banner';
 export { Toast, type ToastProps, type ToastStatus } from './components/toast/Toast';
 export {
   Toaster,
@@ -257,6 +257,8 @@ export {
   type FileUploadProps,
   type FileUploadFile,
   type FileUploadStatus,
+  type FileUploadLayout,
+  type FileUploadView,
   type FileUploadAnnouncements,
 } from './components/file-upload/FileUpload';
 export {

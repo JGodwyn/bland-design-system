@@ -13,7 +13,7 @@ How the Figma file is kept, for anyone (Godwin or an agent) editing it. Code rul
 - Scripts are the standard Plugin API with top-level `await` and `return`, as for `use_figma`, without its extras (`$fig`, `figma.createAutoLayout()`, `node.screenshot()`). The `figma-bridge` skill has the rules and an image export script.
 - `figma.fileKey` is undefined here. A script that needs the key falls back to the known one (`scripts/figma/dump-tokens.js`).
 - Look first with a read-only script, and export the frame before and after an edit. Ask before deleting or bulk changes ("Destructive file-wide writes" below).
-- Free plan limits: one mode in a new collection, 3 pages per file, no library publishing. Never delete a Light or Dark mode: it may not be possible to add it back.
+- Free plan limits: an existing Dark value can't be changed (Light can), one mode in a new collection, 3 pages per file, no library publishing. Never delete a Light or Dark mode: it may not be possible to add it back.
 
 ## File rules
 

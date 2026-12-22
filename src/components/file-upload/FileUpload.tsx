@@ -1,39 +1,70 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
+  type CSSProperties,
   type DragEvent,
   type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react';
 import { useVisuallyHidden } from 'react-aria';
-import { CheckCircleIcon, CloudArrowUpIcon, FileArrowUpIcon, WarningOctagonIcon, XIcon } from '../../icons';
+import {
+  ArchiveIcon,
+  CheckCircleIcon,
+  FileArrowUpIcon,
+  ImageIcon,
+  MusicNoteIcon,
+  PaperclipIcon,
+  UploadSimpleIcon,
+  VideoIcon,
+  WarningDiamondIcon,
+  XIcon,
+} from '../../icons';
 import { Icon } from '../icon/Icon';
-import { ProgressBar } from '../progress-bar/ProgressBar';
+import { Spinner } from '../spinner/Spinner';
 import './file-upload.css';
 
 /** `Status`. */
 export type FileUploadStatus = 'uploading' | 'uploaded' | 'success' | 'danger';
 
-/** One row of the file list (Figma `_file-upload-progress`). */
+/** `Layout`: the drop zone's icon above its text, or beside it. */
+export type FileUploadLayout = 'centered' | 'inline';
+
+/** `View`: the files as rows, or as small tiles. */
+export type FileUploadView = 'list' | 'thumbnails';
+
+/** One file (Figma `_file-upload-progress` as a row, `_file-upload-thumbnail` as a tile). */
 export interface FileUploadFile {
-  /** Stable key, passed back to `onRemove`. */
+  /** Stable key, passed back to `onRemove` and `onRetry`. */
   id: string;
   /** One line, truncated with an ellipsis. */
   name: string;
   /**
-   * uploading shows a progress bar and the close button cancels; uploaded shows the close button
-   * to remove the file; success shows a check and no close button; danger shows a warning, a danger border and
-   * description, and the close button removes the file. Defaults to uploaded.
+   * uploading shows how far it got; uploaded shows the size; success adds a green check and turns the row green,
+   * until you set the status back to uploaded; danger turns it red and says what went wrong. Defaults to uploaded.
    */
   status?: FileUploadStatus;
-  /** Under the name, such as the size, or why the upload failed. */
+  /** The file's size, at the end of an uploaded or success row. */
+  size?: ReactNode;
+  /** A line under the name. On a danger file, why the upload failed (default `failedText`). */
   description?: ReactNode;
-  /** Upload progress from 0 to 100, shown while `status` is uploading. */
+  /** Upload progress from 0 to 100, as a ring while `status` is uploading. Leave it out when you can't tell: a spinner shows. */
   progress?: number;
+  /** The file's MIME type, such as `file.type`. With the name's extension, it picks the default icon. */
+  type?: string;
+  /**
+   * An icon for the file. Defaults to one picked from `type` and the name's extension: a picture for images,
+   * a film for video, a note for audio, a box for archives, a page for documents, a paperclip for anything else.
+   */
+  icon?: ReactNode;
+  /** In thumbnails: the URL of the picture that fills the tile, such as `URL.createObjectURL(file)`. Without one, the icon and name show. */
+  preview?: string;
+  /** Set false when trying again can't help, such as a file that is too large: this file then isn't a retry button. */
+  retry?: boolean;
 }
 
 /** What the polite live region says. Each one returns the sentence to announce. */
@@ -51,7 +82,9 @@ interface FileUploadBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   description?: ReactNode;
   /** The small line in the drop zone, such as "SVG, PNG, JPG, or GIF". */
   fileTypes?: ReactNode;
-  /** The drop zone's instruction. Defaults to "Drag and drop files here or / click to upload", on two lines. */
+  /** `centered` puts the drop zone's icon above its text; `inline` beside it, in a shorter zone. */
+  layout?: FileUploadLayout;
+  /** The drop zone's instruction. Defaults to "Drag and drop files here or click to upload". */
   instruction?: ReactNode;
   /** Native `accept`: filters the file picker, and dropped files that don't match go to `onFilesReject`. */
   accept?: string;
@@ -68,11 +101,19 @@ interface FileUploadBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   onFilesAdd?: (files: File[]) => void;
   /** Called with dropped files that don't match `accept`. */
   onFilesReject?: (files: File[]) => void;
-  /** The rows under the drop zone. The list shows while it has rows. */
+  /** The files under the drop zone. The list shows while it has any. */
   files?: FileUploadFile[];
-  /** Called when a row's close button is pressed: cancel the upload (uploading) or remove the file. */
+  /** `list` shows each file as a row; `thumbnails` as a small tile, for pictures. */
+  view?: FileUploadView;
+  /** Called when a file's close button is pressed: cancel the upload (uploading) or remove the file. Without it, there is no close button. */
   onRemove?: (id: string) => void;
-  /** Accessible name of a row's close button. Defaults to "Remove <name>", or "Cancel upload of <name>" while uploading. */
+  /** Makes a failed file a button that tries again: the row ends with `retryText`, and pressing it calls this. */
+  onRetry?: (id: string) => void;
+  /** What a failed file says when it has no `description`. Defaults to "File didn’t upload." */
+  failedText?: ReactNode;
+  /** Added after a failed file's message when it can be tried again. Defaults to "Tap to try again." */
+  retryText?: ReactNode;
+  /** Accessible name of a file's close button. Defaults to "Remove <name>", or "Cancel upload of <name>" while uploading. */
   removeLabel?: (file: FileUploadFile) => string;
   /** Accessible name of the file list. Defaults to "Files". */
   filesLabel?: string;
@@ -113,16 +154,7 @@ const defaultAnnouncements: Required<FileUploadAnnouncements> = {
   danger: (name) => `${name} failed to upload`,
 };
 
-/** Figma breaks the line after "or". */
-const defaultInstruction = (
-  <>
-    Drag and drop files here or
-    <br />
-    click to upload
-  </>
-);
-
-const defaultRemoveLabel =(file: FileUploadFile) =>
+const defaultRemoveLabel = (file: FileUploadFile) =>
   file.status === 'uploading' ? `Cancel upload of ${file.name}` : `Remove ${file.name}`;
 
 /** A drop zone people click or drop files on, with the list of added files. Figma: File Upload page, set "File-upload". */
@@ -130,7 +162,8 @@ export function FileUpload({
   title,
   description,
   fileTypes,
-  instruction = defaultInstruction,
+  layout = 'centered',
+  instruction = 'Drag and drop files here or click to upload',
   accept,
   multiple,
   name,
@@ -138,7 +171,11 @@ export function FileUpload({
   onFilesAdd,
   onFilesReject,
   files = [],
+  view = 'list',
   onRemove,
+  onRetry,
+  failedText = 'File didn’t upload.',
+  retryText = 'Tap to try again.',
   removeLabel = defaultRemoveLabel,
   filesLabel = 'Files',
   announcements,
@@ -280,23 +317,36 @@ export function FileUpload({
           aria-describedby={describedBy}
           onChange={onChange}
         />
-        <span className="bland-file-upload__disc">
-          <Icon>
-            <CloudArrowUpIcon />
-          </Icon>
-        </span>
-        <span className="bland-file-upload__instruction">{instruction}</span>
-        {fileTypes != null && (
-          <span id={typesId} className="bland-file-upload__types">
-            {fileTypes}
+        <span className="bland-file-upload__zone bland-smooth" data-layout={layout}>
+          <span className="bland-file-upload__line">
+            <span className="bland-file-upload__icon bland-smooth">
+              <Icon>
+                <UploadSimpleIcon />
+              </Icon>
+            </span>
+            <span className="bland-file-upload__instruction">{instruction}</span>
           </span>
-        )}
+          {fileTypes != null && (
+            <span id={typesId} className="bland-file-upload__types bland-smooth">
+              {fileTypes}
+            </span>
+          )}
+        </span>
       </label>
 
       {!disabled && files.length > 0 && (
-        <ul className="bland-file-upload__files" aria-label={filesLabel}>
+        <ul className="bland-file-upload__files" data-view={view} aria-label={filesLabel}>
           {files.map((file) => (
-            <FileRow key={file.id} file={file} onRemove={onRemove} removeLabel={removeLabel} />
+            <FileItem
+              key={file.id}
+              file={file}
+              view={view}
+              onRemove={onRemove}
+              onRetry={onRetry}
+              failedText={failedText}
+              retryText={retryText}
+              removeLabel={removeLabel}
+            />
           ))}
         </ul>
       )}
@@ -308,55 +358,236 @@ export function FileUpload({
   );
 }
 
-/** One file, with its icon, name, description, progress and close button. */
-function FileRow({
+/** One file: a card on a tray, with the close button on the tray (a row) or over the card's corner (a tile). */
+function FileItem({
   file,
+  view,
   onRemove,
+  onRetry,
+  failedText,
+  retryText,
   removeLabel,
 }: {
   file: FileUploadFile;
+  view: FileUploadView;
   onRemove?: (id: string) => void;
+  onRetry?: (id: string) => void;
+  failedText: ReactNode;
+  retryText: ReactNode;
   removeLabel: (file: FileUploadFile) => string;
 }) {
-  const nameId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const retried = useRef(false);
+  const { visuallyHiddenProps } = useVisuallyHidden();
   const status = file.status ?? 'uploaded';
-  const closable = status !== 'success' && onRemove != null;
+  const failed = status === 'danger';
+  const retry = failed && onRetry != null && file.retry !== false;
+
+  // Trying again turns the card back into plain text, so focus moves to the close button instead of getting lost.
+  useLayoutEffect(() => {
+    if (retry || !retried.current) return;
+    retried.current = false;
+    const close = closeRef.current;
+    const active = close?.ownerDocument.activeElement;
+    // Only when focus really was lost: people may have moved on by the time the status changes.
+    if (close && (!active || active === close.ownerDocument.body)) close.focus({ preventScroll: true });
+  }, [retry]);
+
+  const message = failed ? (
+    <>
+      {file.description ?? failedText}
+      {retry && <> {retryText}</>}
+    </>
+  ) : (
+    file.description
+  );
+
+  const content =
+    view === 'thumbnails' ? (
+      <>
+        <TileFace file={file} />
+        {status === 'uploading' && (
+          <span className="bland-file-upload__mark bland-smooth">
+            <FileProgress file={file} />
+          </span>
+        )}
+        {failed && (
+          <>
+            <span className="bland-file-upload__mark bland-smooth">
+              <Icon>
+                <WarningDiamondIcon />
+              </Icon>
+            </span>
+            <span {...visuallyHiddenProps}> {message}</span>
+          </>
+        )}
+      </>
+    ) : (
+      <>
+        <span className="bland-file-upload__file-icon">
+          <Icon>{file.icon ?? defaultFileIcon(file)}</Icon>
+        </span>
+        <span className="bland-file-upload__file-content">
+          <span className="bland-file-upload__file-line">
+            <span className="bland-file-upload__file-name">{file.name}</span>
+            <span className="bland-file-upload__file-end">
+              {status === 'uploading' && <FileProgress file={file} />}
+              {(status === 'uploaded' || status === 'success') && file.size != null && <span>{file.size}</span>}
+              {failed ? (
+                <span className="bland-file-upload__file-status">
+                  <Icon>
+                    <WarningDiamondIcon />
+                  </Icon>
+                </span>
+              ) : (
+                // Always there, so it can fade out as well as in, together with the row's green.
+                <span className="bland-file-upload__file-check">
+                  <Icon>
+                    <CheckCircleIcon />
+                  </Icon>
+                </span>
+              )}
+            </span>
+          </span>
+          {message != null && <span className="bland-file-upload__file-description"> {message}</span>}
+        </span>
+      </>
+    );
 
   return (
     <li className="bland-file-upload__file bland-smooth" data-status={status}>
-      <span className="bland-file-upload__file-icon">
-        <Icon>{status === 'danger' ? <WarningOctagonIcon /> : <FileArrowUpIcon />}</Icon>
-      </span>
-      <span className="bland-file-upload__file-content">
-        <span className="bland-file-upload__file-text">
-          <span id={nameId} className="bland-file-upload__file-name">
-            {file.name}
-          </span>
-          {file.description != null && <span className="bland-file-upload__file-description">{file.description}</span>}
-        </span>
-        {status === 'uploading' && (
-          <ProgressBar className="bland-file-upload__progress" value={file.progress ?? 0} aria-labelledby={nameId} />
-        )}
-      </span>
-      {status === 'success' && (
-        <span className="bland-file-upload__file-status">
-          <Icon>
-            <CheckCircleIcon />
-          </Icon>
-        </span>
-      )}
-      {closable && (
+      {retry ? (
         <button
           type="button"
-          className="bland-file-upload__close bland-focus-ring"
+          className="bland-file-upload__card bland-smooth bland-focus-ring"
+          onClick={(event) => {
+            retried.current = event.currentTarget === event.currentTarget.ownerDocument.activeElement;
+            onRetry(file.id);
+          }}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className="bland-file-upload__card bland-smooth">{content}</div>
+      )}
+      {onRemove != null && (
+        <button
+          ref={closeRef}
+          type="button"
+          className="bland-file-upload__close bland-smooth bland-focus-ring"
           aria-label={removeLabel(file)}
           onClick={() => onRemove(file.id)}
         >
-          <Icon>
-            <XIcon />
-          </Icon>
+          <span className="bland-file-upload__close-icon bland-smooth">
+            <Icon>
+              <XIcon />
+            </Icon>
+          </span>
         </button>
       )}
     </li>
+  );
+}
+
+const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|heic|heif|bmp|tiff?|ico)$/;
+const VIDEO = /\.(mp4|m4v|mov|webm|mkv|avi|wmv)$/;
+const AUDIO = /\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff?)$/;
+const ARCHIVE = /\.(zip|rar|7z|tar|gz|tgz|bz2|xz)$/;
+const DOCUMENT = /\.(pdf|docx?|odt|rtf|txt|md|pages|xlsx?|csv|ods|numbers|pptx?|odp|key)$/;
+const ARCHIVE_TYPE = /^application\/(zip|x-zip-compressed|vnd\.rar|x-rar-compressed|x-7z-compressed|x-tar|gzip|x-gzip|x-bzip2|x-xz)$/;
+const DOCUMENT_TYPE = /^(text\/|application\/(pdf|msword|rtf|vnd\.openxmlformats-officedocument\.|vnd\.ms-|vnd\.oasis\.opendocument\.|vnd\.apple\.))/;
+
+type FileKind = 'image' | 'video' | 'audio' | 'archive' | 'document';
+
+function kindFromType(type: string): FileKind | undefined {
+  if (type.startsWith('image/')) return 'image';
+  if (type.startsWith('video/')) return 'video';
+  if (type.startsWith('audio/')) return 'audio';
+  if (ARCHIVE_TYPE.test(type)) return 'archive';
+  if (DOCUMENT_TYPE.test(type)) return 'document';
+}
+
+function kindFromName(name: string): FileKind | undefined {
+  const lower = name.toLowerCase();
+  if (IMAGE.test(lower)) return 'image';
+  if (VIDEO.test(lower)) return 'video';
+  if (AUDIO.test(lower)) return 'audio';
+  if (ARCHIVE.test(lower)) return 'archive';
+  if (DOCUMENT.test(lower)) return 'document';
+}
+
+const KIND_ICONS = {
+  image: ImageIcon,
+  video: VideoIcon,
+  audio: MusicNoteIcon,
+  archive: ArchiveIcon,
+  document: FileArrowUpIcon,
+} as const;
+
+/** The default icon for a file: from its MIME type, else (an unknown or missing type) from its name's extension. */
+function defaultFileIcon({ name, type = '' }: FileUploadFile) {
+  const kind = kindFromType(type) ?? kindFromName(name);
+  const KindIcon = kind ? KIND_ICONS[kind] : PaperclipIcon;
+  return <KindIcon />;
+}
+
+/** A tile's picture, or its icon and name when there is none or it fails to load. */
+function TileFace({ file }: { file: FileUploadFile }) {
+  const [broken, setBroken] = useState<string>();
+  if (file.preview != null && file.preview !== broken) {
+    return (
+      <img
+        className="bland-file-upload__preview bland-smooth"
+        src={file.preview}
+        alt={file.name}
+        onError={() => setBroken(file.preview)}
+      />
+    );
+  }
+  return (
+    <>
+      <span className="bland-file-upload__file-icon">
+        <Icon>{file.icon ?? defaultFileIcon(file)}</Icon>
+      </span>
+      <span className="bland-file-upload__file-name">{file.name}</span>
+    </>
+  );
+}
+
+/** A ring that fills, with the percentage; a spinner while the progress is unknown. */
+function FileProgress({ file }: { file: FileUploadFile }) {
+  const value = file.progress == null ? undefined : Math.min(100, Math.max(0, file.progress));
+  return (
+    <>
+      <span
+        role="progressbar"
+        className="bland-file-upload__progress"
+        aria-label={file.name}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value == null ? undefined : Math.round(value)}
+      >
+        {value == null ? (
+          <Spinner type="spokes" color="subtle" decorative />
+        ) : (
+          <svg className="bland-file-upload__ring" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle className="bland-file-upload__ring-track" cx="8" cy="8" r="7" />
+            <circle
+              className="bland-file-upload__ring-arc"
+              cx="8"
+              cy="8"
+              r="7"
+              pathLength={1}
+              style={{ '--_left': 1 - value / 100 } as CSSProperties}
+            />
+          </svg>
+        )}
+      </span>
+      {value != null && (
+        <span className="bland-file-upload__percent" aria-hidden="true">
+          {Math.round(value)}%
+        </span>
+      )}
+    </>
   );
 }
