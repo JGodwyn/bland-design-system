@@ -201,7 +201,8 @@ when), `docs/components.md` (how to build one).
 - Bland ships no icon pack. Every icon prop takes any SVG node, so projects can
   use Phosphor at any weight, Lucide or their own.
 - `<Icon>` sizes the SVG from `icon/*` and colors it with `currentColor`.
-  Stroked icons get `stroke-md` (1.5) at every size with
+  Stroked icons get `stroke-sm` (1) up to 16 and `stroke-md` (1.5) from 20
+  (Godwin 2026-12-22; it was 1.5 at every size) with
   `vector-effect: non-scaling-stroke`; filled icons keep their own weight.
 - A component sets its icon size with `--bland-icon-size` on the slot's parent;
   the default lives on `:root` (see LEARNINGS).
@@ -1207,8 +1208,16 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   short for that (a one-line side tooltip, 36 against a 32 trigger) the
   inset shrinks as in Floating UI's `arrow()`, so an end placement's pointer
   can sit up to 1px off the trigger's centre. The distance
-  from the trigger is `tooltip/pointer-depth` + `tooltip/offset` (4, the
-  gap between the tip and the trigger; added to Figma 2026-10-19). `shift`
+  from the trigger is `tooltip/pointer-depth` - `space-xs` + `tooltip/offset`
+  (4, the gap between the tip and the trigger; added to Figma 2026-10-19).
+  **Shorter tip** (Godwin 2026-12-22, "reduce how far the tip protrudes";
+  Figma stickersheet frame 7819:195819): the pointer's base tucks `space-xs`
+  (4) into the content box (`--_pointer-overlap` in tooltip.css; same fill,
+  so no seam), so it reaches 8 past the box instead of 12 and its visible
+  base is narrower. Figma draws it as a -4 gap between Content and Pointer
+  on all 12 variants of the set (applied 2026-12-22), unbound (Figma cannot
+  bind a negative gap; was space-none); the pointer shape and
+  `tooltip/pointer-*` are unchanged. The scale origin follows the tip. `shift`
   keeps space-sm from the screen edge with `limitShift()`, so it slides
   along the trigger but never off it: without the limiter a left or right
   tooltip stayed pinned to the top of the screen after its trigger
@@ -3006,6 +3015,8 @@ Modelled on shadcn's skill, not Arc's (Godwin: Arc ships blocks and design opini
   - **No icon: start padding space-lg instead of space-md** (Godwin 2026-12-15). Code only, as Button's optical padding: Figma padding cannot follow a boolean.
   - No swipe to dismiss yet.
   - Docs: the Notification playground has Show on screen (a sm stroke Button; the preview itself does not close, Godwin 2026-12-15) plus position, from and countdown controls; a story's `demo.snippet` writes the whole code block, here the `notify()` call.
+  - **Toast `type`** (Godwin 2026-12-22, Figma 7818:3072): `primary` (default) is the strong fill with white content; `secondary` is surface-{status}-light with a stroke-sm border-{status} inside (an inset shadow), text-{status} and icon-{status}, info text text-brand (Alert's info text is text-bold). Named as Badge's and Indicator's types. Both types got tighter: padding space-xs space-md (32 tall on one line, was 40; sides 12, and 8 on the icon side while there is an icon, Godwin's call: optical padding as Button's, through `:has()`; Figma's set has space-sm at the start since its icon is on by default) and Elevation/{status}/far (was mid). Danger secondary keeps WarningOctagon (the proposal frame showed Info, a copy slip). `toast()` takes `type`. Figma's Toast set has `Type` beside `Status`, 8 variants.
+  - Docs: the Toast playground has the same Show on screen (2026-12-22): the preview stays put, the button calls `toast()` with the status and icon controls, plus position and from (on the Toaster) and autoDismiss (off = `duration: null`; named so since a toast has no countdown ring). The snippet writes the `toast()` call.
 
 ### Dropdown caret flips (Godwin 2026-12-15)
 
@@ -3115,3 +3126,71 @@ From Godwin's frame 7792:275323, with his "use your picks" on the review's six q
 - **How it decides:** files take a new optional `type` (pass `file.type`); a known MIME type wins, and with none or an unknown one (`application/octet-stream`, an empty type) the name's extension decides. A project's own `icon` always wins. Same icon in rows and tiles.
 - **Drag-over icon box is `surface-alpha`** (Godwin, Figma), not `surface-100`.
 - Figma's `_file-upload-thumbnail` icon-file is Paperclip too (swapped 2026-12-18, Godwin's go-ahead), matching rows and code.
+
+### Progress-bar redesign (2026-12-22)
+- Godwin explored concepts in Figma ("Edit progress bar in this frame", 7805:1762) and kept six: the tray bar, indeterminate, segmented, the thick bar with the value inside or after the fill, the value bubble, and a usage meter. All are **one `ProgressBar`**: the look (tray, white track, striped fill) is shared and the options are props.
+- **Look:** a `Surface/surface-alpha` tray (rad-sm, space-2xs padding; space-3xs on xl) around a white box (`Progress/bar-track`, stroke-xs `border-subtle` inside line, rad-xs, rad-sm on xl, space-3xs padding) holding the fill. The fill has Figma's hairline stripes (`surface-alpha` stroke-sm lines, space-xs apart horizontally, rising), drawn as a `repeating-linear-gradient`.
+- **Height (Godwin: any height):** `size` sm 12 / md 16 / lg 24 are track heights (`progress/track-*`); default **sm**. First built as sm 4 / md 8 / lg 12 / xl 24 (default lg); Godwin found 4 and 8 too small, so the 12 became sm and the scale moved up (track-sm/md revalued, track-xl removed before release). `--bland-progress-height` (a token) wins over the size. The tray adds its padding; the end value's text may use that padding, so trays are 16 high from sm to lg.
+- **Value placement (Godwin picked all four):** `end` (default, in the tray, a grid cell as wide as "100%" so the track never changes length, centred), `inside` (white at the fill's end, its box the fill's width with `min-width: max-content`), `after` (a `::before` spacer `flex: 0 1 value` so it stops at the track's end), `bubble` (a `surface-alpha` pill above the bar; `left: value; translate: -value`, so it slides from flush start to flush end without measuring). inside and after are drawn twice over the track, dark, and white clipped to the fill (`clip-path: inset(0 calc(100% - value) 0 0)`), so the text changes color where the fill edge crosses it. They need text room: xl or a custom height ≥ 24 (documented, not enforced). On a segmented bar they fall back to end.
+- **Fill motion:** the fill is now cut with `clip-path: inset(… round radius)` instead of sliding with `transform`: a translated fill left a 1px sliver at 0 inside the padded box, and the stripes would slide. Linear over duration/md, at once under reduced motion.
+- **Segments (Godwin: partly fill):** `segments` ≥ 2 equal white boxes space-3xs apart in the tray; each has its own fill cut to its share, so 30% of 4 fills one and a fifth of the next. A reached segment's fill covers its line.
+- **Indeterminate:** no `value` (as native `<progress>`). A quarter-width fill slides 0 → 300% of its width and back, `alternate`, half of `duration/progress` (new, 1600, Godwin chose its own token over reusing pulse) each way, `easing/in-out`. Reduced motion: centred, opacity 1 ↔ 0.4. No `aria-valuenow`; `meter` is ignored.
+- **Usage meter (Godwin: a prop):** `meter` sets `role="meter"`; the project picks `status`. No thresholds in Bland.
+- **Track token split:** Godwin had turned `Progress/track` white in Figma for the bar, which made the wizard's unreached bars vanish. He chose a new `Progress/bar-track` (surface-100 light, surface-300 dark since the same day) for the bar; `Progress/track` went back to surface-300 for the wizard.
+- **Second pass (Godwin, same day):** the **status icon sits in the tray before the value** (icon/xs, CheckCircle for success, Figma's Phosphor Warning triangle, new `WarningIcon`, for danger; space-2xs gap; value in text-success / text-danger), not after the tray. **The end value hugs** with Figma's padding (space-sm after the track, space-xs to the tray's edge); the "100%"-wide column is gone, so the track gives a few pixels as the digits grow. **The bubble is absolutely placed** and takes no room; a project leaves space above the bar. **The stripes move:** a seamless space-xs tile (two lines per tile diagonal) shifted four tiles per `duration/progress`, linear, infinite; still on success and danger and under reduced motion. Inside/after need lg (24).
+- **Third pass (Godwin, same day):** text scales with the size (sm body-sm-bold, md body-md-bold, lg body-lg-bold, xl title-md; no bold body style above 16, so xl takes Title's weight) and the icon with it (icon/xs, sm, sm, md); **xl** added (`progress/track-xl` 32). **sm accepts only `end`** (inside/after/bubble fall back), md and up take any placement. **success fills the bar** (`aria-valuenow` = max), except on a meter, where success only means the amount is fine. **Status changes animate File Upload's way:** the icon slot opens from no width (with the gap) while fading in, over duration/md easing/out; fill, value, icon and helper colors cross over duration/md easing/ease; the fill runs to 100% by its clip-path. The last status icon stays drawn while it fades back out. Reduced motion keeps the fades and drops the slide. **Status icon strokes are lighter:** stroke-sm up to md, stroke-md on lg and xl.
+
+### Toggle redesign: four sizes, square shape, knob shadow (Godwin 2026-12-22)
+- From Godwin's "Toggle design" section in Figma (7826:196172). Supersedes the sizes, padding and radius in "Toggle (2026-10-18)" and "Toggle xs"; the native switch, label, hit area, colors and motion stay.
+- **Sizes** (Godwin: shift the scale, note it in the CHANGELOG): xs 32 x 16 knob 12, sm 40 x 20 knob 16 (default), md 48 x 24 knob 20, **lg** 56 x 32 knob 28 (the old md). Tokens: `toggle/height-sm` (20), `toggle/track-lg` (56) and `toggle/knob-lg` (28, on the new primitive `unit/28`) are new; `toggle/track-md` went 56 → 48 and `toggle/knob-md` 24 → 20 under the same names (a prop value can't be aliased, so no deprecation entry). md uses control/xs for its height, lg control/sm.
+- **Inset** space-2xs on every size (was space-xs on sm and md). The travel is still track width minus track height.
+- **Shape** → `shape` square (default, Godwin) / round. Square: track rad-sm; knob rad-xs on xs and sm, rad-sm on md and lg; both `.bland-smooth` (added in the TSX only for square, so round pills never become squircles). Round: rad-rd on both, plain rounding.
+- **Knob shadow**: `Elevation/neutral/near` on every knob, disabled too (Godwin: on every knob; Figma's sm unchecked frame was missing it).
+- **Hit area** (Godwin): sm's 20 track sits space-2xs down in a control/xs (24) line, so the label stays 24 tall with or without text and a body-lg first line centres on the track. md's 24 track lines up with the body-lg line as it is; lg keeps the label space-xs down. xs stays under the touch target, for dense layouts.
+- Code: `data-shape` on the label; `ToggleShape` exported. The landing slide's dark mode toggle moved md → lg to keep its 56 x 32.
+
+### Slider thick line and inset (2026-12-22)
+- Godwin asked to "explore fatter line and an inset slider" from a volume-control reference (a tall tray, a fill inset by an even gap that grows from the start, icon and value on it, no thumb), structure only. Sketched in Figma on the Slider page (frame 7820:195839); Godwin set the structure in his own frame 7827:196265 and on the thick bars (7820:195924): corners not fully round, no shadows, a white fill on a new token, a grip line at the fill's end. Then: the value at the end opposite the icon, icon, value and grip each toggleable.
+- **One prop, `track`**: thin (default, today's 4px line) / thick / inset, as Figma's new `Track` variant property. First built as `variant` + `track`; merged so code and Figma match one to one. A range takes thin or thick only (typed), since two fill ends in one tray read as nothing.
+- **Thick:** bars `slider/track-thick-sm/md/lg` (new Sizing variables, unit/8, 12, 16), corners rad-xs on sm and rad-sm on md and lg (Godwin's), the thumb and its space-2xs gap unchanged.
+- **Inset geometry:** the tray is the track element (`surface-alpha`, space-2xs padding, `.bland-smooth` rad-sm on sm, rad-md on md and lg; md and lg are my call, Godwin drew sm only). The fill is `control/xs`, `sm`, `md` high (trays 28 / 36 / 44), `Slider/surface-track` (new, Neutral0 in light, Neutral500 in dark; Godwin set dark himself, 2026-12-22) with a stroke-xs `border-bold` line inside as an inset shadow. React Aria still drives a thumb: it is see-through, as tall as the fill and `--_thumb` wide, sitting on the fill's end, and the rail is inset by the padding plus half of it, so press, drag, keys and snap are the line's maths unchanged. A press on the tray jumps the fill there (as the line does); a drag on the fill's end moves by the pointer's travel.
+- **Shortest fill:** the fill's height, or with an icon `space-sm * 2 + icon + space-2xs + space-xs` (38 / 42 / 46), so at the minimum the fill still holds the icon and the grip (the first sketch had the grip on the icon at 0).
+- **Content:** `icon` at space-sm from the tray's inner start (icon/sm, md, lg, `icon-subtle` since later that day, Godwin; was `icon-bold`), the value at space-sm from its inner end (body-md-bold, body-lg-bold, title-md; `text-bold`; tabular numbers; `aria-hidden`, the range input reads it), both above the fill and on the tray alike, so the text needs no second copy. `grip` (default true): a `space-2xs` wide, icon-tall `surface-400` bar, rad-xs, space-xs from the fill's end. `showValue` (default true). The tooltip defaults to off while the value shows.
+- **States:** keyboard focus rings the tray (stroke-lg, offset space-2xs), not the thumb; hover turns the tray `surface-alpha-hover`; disabled: line `border-subtle`, grip `surface-300`, text-minimal, icon-minimal. No shadows anywhere (Godwin).
+- **Figma set:** `Track` property added to Slider (289:10407): the 12 old variants became `Track=thin`, 12 copies `Track=thick` (bars rebound), 6 `Type=single, Track=inset` (sm, md, lg, rest and disabled; resize the fill to set the value). New properties `👀 Icon`, `🌟 Icon` (SpeakerHigh), `👀 Value`, `👀 Grip`, acting on inset only. The page's Notes, `_knob` and `_slider-labels` moved down 532 to make room.
+
+### Toggle sizes renamed sm, md, lg, xl (Godwin 2026-12-22)
+- Supersedes the size names in "Toggle redesign" above: sm 32 x 16, **md 40 x 20 (default)**, lg 48 x 24, xl 56 x 32. The default stays the same drawing, so a toggle without `size` does not change with the names. Tokens follow: `toggle/{track,height,knob}-sm`, `-md`, `toggle/{track,knob}-lg`, `-xl` (lg and xl take control/xs and control/sm for their height).
+- `size="xs"` and `--toggle-track-xs`, `--toggle-height-xs`, `--toggle-knob-xs` (published up to 0.7.0) keep working as sm until 0.9.0, the prop with a development warning. `sm` and `md` changed meaning and can't be aliased: the CHANGELOG says what to pass instead.
+- Figma's Toggle set has 48 variants (Checked x Size x State x Shape). The variants that were there became the square ones, so instances already placed follow code's default; the old md ones became xl and keep their 56 x 32.
+- **Docs list sizes from small to large**, on every component: `bySize` (`playground/docs/sizeOrder.ts`) sorts a size prop's options in the generated props (tables, playground, the skill's references) and in the Variants pickers. A story's first option is still the one shown first.
+- **Progress-bar, fourth pass (Godwin, 2026-12-22):** segments fill one after the other on a value change: one registered number on the tray (`--bland-progress-filled`, how many segments are filled) transitions over duration/md linear, and each segment's fill reads its own share with no clip-path transition of its own. `sm` takes `bubble` too (it sits above the bar); only `inside` and `after` fall back to `end`. The line on every track (box and segment) is `border-bold`, still stroke-xs.
+
+### Slider inset: zero, corners and movement (2026-12-22)
+Godwin's second pass; where it differs from "Slider thick line and inset", this wins.
+- **Corners:** rad-sm on every inset size, tray and fill (Godwin's edit in Figma; md and lg were rad-md). The thick bars take `.bland-smooth`.
+- **Grip:** 4 from the fill's end on sm, 6 on md and lg (Godwin's edit). There is no 6 token, so it is `space-xs + space-2xs`.
+- **Zero is empty** (Godwin): the fill's width is the value's share of the tray's inside, 0 at the minimum. The "shortest fill" is gone. The icon and the value sit on the tray, not on the fill, so both stay at 0. The maths: `--_thumb` is twice the padding, so the line's rail and label formulas span the tray's inside; the see-through grab area is space-lg wide, centred on the fill's end.
+- **The grip never runs over the icon or the value:** it lives in the room between them, whose `clip-path` cuts it off at each side, so it is not drawn at very low and very high values. My call.
+- **Movement** (Godwin: "animate the slider movements"), all three tracks: thumb, bars, fill and grip glide together over `duration/md` `easing/out` on a press, a hop between checkpoints, a typed value or a controlled change. The value tooltip follows. A drag is direct: past 3px of travel `data-direct` on the root turns the glide off until the pointer is let go, or the thumb would trail the pointer. With `snap`, or 20 steps or fewer, a drag hops, so each hop glides. Arrow keys, Page Up and Down, Home and End go at once (the motion rule for keyboard actions), as does everything under reduced motion.
+- **Dark fill stays Neutral500** (Godwin, 2026-12-22). White on it is 4.17:1, under 4.5:1, where the fill runs under the value; Neutral600 (6.16:1) was shown beside it and looked too dark for an active slider. The accessibility test exempts only the full slider's value, in dark.
+- **Icon color** (Godwin, 2026-12-22): `Slider/icon`, a token of its own because no Icon/* token is subtle in light and bold in dark. Neutral600 in light (as icon-subtle); in dark icon-subtle was 1.91:1 on the Neutral500 fill. Disabled stays icon-minimal.
+- **Progress-bar, fifth pass (Godwin, 2026-12-22):** File Upload's success motion runs on **every** status change. Each status icon has its own place at the end of the tray, closed to zero width (gap included); one closes as the other opens over duration/md, so success to danger is a move, not a swap. The end of the tray is always rendered, so a bar with its value inside, after, in a bubble or hidden eases too, and the cancel button closes up and fades instead of vanishing. **`valuePlacement="none"`** hides the value (still in `aria-valuenow`); `showValue` (published in 0.7.0) is deprecated for it and goes in 0.9.0.
+- **Progress-bar in Figma (Godwin, 2026-12-22):** set 796:1048 rebuilt to match code, 82 variants (Size sm/md/lg/xl; Status; Progress in quarters or indeterminate; Value placement end/inside/after/bubble; Segments none/4). The 14 old variants kept their ids. Hiding the value stays the `👀 Value` boolean (code `valuePlacement="none"`), and inside/after start at md. **The status icon stays before the percentage** (Godwin, over File Upload's icon after the text). Fills scale with the bar (constraint Scale), and the stripes are one vector per fill.
+- **Progress-bar value inside the fill is `text-inverse`** (Godwin, 2026-12-22), not text-on-color: the fills lighten in dark, where white was 2.7:1 and near-black is 7.2:1. White in light as before.
+- **Slider uses no title fonts** (Godwin, 2026-12-22): the inset value tops out at body-lg-bold, so md and lg share it (lg was title-md).
+- **Progress-bar uses no title fonts either** (Godwin, 2026-12-22): the xl value is body-lg-bold, as lg (was title-md).
+
+## Body bold one weight up (Godwin 2026-12-22)
+
+- Godwin: regular and bold body text looked too alike. `Body/body-lg-bold`, `-md-bold`, `-sm-bold` and `body-lg-bold-underline` move from Inter Medium (500, `weight/medium`) to Semi Bold (600, `weight/semibold`), the weight Title, Heading and Display already use. Changed in Figma (the four text styles' font style binding), synced (`docs/tokens.md`, "Sync of 2026-12-22 (Body bold weight)"); components change nothing, they read the `--type-*` composites.
+- `weight/medium` stays: the Code title and heading styles (Geist Mono Medium) use it. Code `-bold` styles were already 600.
+- Fonts: no new file, `fonts.css` already loads Inter 600; Inter 500 stays in it for text that sets it (the landing page). A project with its own body font loads 400 and 600 (was 400 and 500): `docs/brand.md`, the skill, the Fonts tab's install list (`fontInstalls`) and the font tester say so.
+
+### Icon stroke follows the icon's size (2026-12-22)
+Godwin: "when icons drop to around 16 in size, it's always a good idea to drop the stroke size to 1 so they don't appear too bold/bulky". General, every component.
+- 16 and under: `stroke-sm` (1). 20 and up: `stroke-md` (1.5). Filled icons keep their own weight. Avatar's placeholder keeps `stroke-lg` (2) from xl. Rings (File Upload's progress, Notification's countdown) and the Spinner are not icons and are unchanged.
+- One formula in `icon.css` reads `--bland-icon-size`, so a component only ever sets its icon size. The patches in Button xs, Progress Bar and the docs Changelog are gone.
+- A Link without a `size` draws its icon at 1em of the text and always at 1: the slot can't read an em size without loosening the lint.
+- `tests/icon-stroke.spec.ts` checks every icon in every story.
+- Figma matches (same day): every icon at 16 and under in every component is bound to `stroke-sm`. An icon swapped in by hand keeps its own 1.5, so set its stroke there; code does it by itself.

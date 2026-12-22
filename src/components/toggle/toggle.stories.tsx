@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { Story } from '../../../playground/story';
-import { Toggle, type ToggleSize } from './Toggle';
+import { Toggle, type ToggleShape, type ToggleSize } from './Toggle';
 
-const sizes: ToggleSize[] = ['xs', 'sm', 'md'];
+const sizes: ToggleSize[] = ['sm', 'md', 'lg', 'xl'];
+const shapes: ToggleShape[] = ['square', 'round'];
 const states = [false, true];
 
 /** A controlled toggle that reports its state, so tests/toggle.spec.ts can check onCheckedChange. */
@@ -22,7 +23,8 @@ export default {
   usage: [
     'Name the setting, not the action: Notifications, not Turn on notifications.',
     'Without a visible label, give it an `aria-label`.',
-    'Keep `size="xs"` for dense layouts such as table rows and toolbars: its track is under the 24px touch target, so keep a label beside it.',
+    'Pick one `shape` for a product: `square` (the default) or `round`.',
+    'Keep `size="sm"` for dense layouts such as table rows and toolbars: its track is under the 24px touch target, so keep a label beside it.',
   ],
   whenToUse: [
     'A setting is on or off and changes the moment people press it, such as notifications.',
@@ -33,13 +35,13 @@ export default {
     'For a filter over a list, use Pill.',
   ],
   variants: {
-    props: { size: ['sm', 'md', 'xs'], disabled: [false, true] },
-    render: ({ size, disabled }) => (
+    props: { size: ['md', 'sm', 'lg', 'xl'], shape: ['square', 'round'], disabled: [false, true] },
+    render: ({ size, shape, disabled }) => (
       <>
-        <Toggle size={size} disabled={disabled} defaultChecked>
+        <Toggle size={size} shape={shape} disabled={disabled} defaultChecked>
           Email updates
         </Toggle>
-        <Toggle size={size} disabled={disabled}>
+        <Toggle size={size} shape={shape} disabled={disabled}>
           Quiet hours
         </Toggle>
       </>
@@ -48,9 +50,10 @@ export default {
   components: ['Toggle'],
   demo: {
     component: 'Toggle',
-    args: { children: 'Label', size: 'sm', defaultChecked: true, disabled: false },
+    args: { children: 'Label', size: 'md', shape: 'square', defaultChecked: true, disabled: false },
     controls: {
       children: { kind: 'text' },
+      size: { kind: 'select', options: sizes },
       defaultChecked: { kind: 'boolean' },
       disabled: { kind: 'boolean' },
       checked: false,
@@ -60,32 +63,46 @@ export default {
   },
   render: () => (
     <>
-      {sizes.map((size) => (
-        <div key={size} className="pg-stack">
-          <span className="pg-label"><code>size="{size}"</code>: off, on; then <code>disabled</code>; then without a label</span>
-          <div className="pg-row">
-            {states.map((c) => (
-              <Toggle key={String(c)} size={size} checked={c} readOnly>
-                {c ? 'On' : 'Off'}
-              </Toggle>
-            ))}
-            {states.map((c) => (
-              <Toggle key={String(c)} size={size} checked={c} readOnly disabled>
-                Disabled
-              </Toggle>
-            ))}
-            {states.map((c) => (
-              <Toggle key={String(c)} size={size} checked={c} readOnly aria-label={`No label ${c ? 'on' : 'off'}`} />
-            ))}
+      {shapes.map((shape) =>
+        sizes.map((size) => (
+          <div key={`${shape}-${size}`} className="pg-stack">
+            <span className="pg-label">
+              <code>shape="{shape}" size="{size}"</code>: off, on; then <code>disabled</code>; then without a label
+            </span>
+            <div className="pg-row">
+              {states.map((c) => (
+                <Toggle key={String(c)} shape={shape} size={size} checked={c} readOnly>
+                  {c ? 'On' : 'Off'}
+                </Toggle>
+              ))}
+              {states.map((c) => (
+                <Toggle key={String(c)} shape={shape} size={size} checked={c} readOnly disabled>
+                  Disabled
+                </Toggle>
+              ))}
+              {states.map((c) => (
+                <Toggle
+                  key={String(c)}
+                  shape={shape}
+                  size={size}
+                  checked={c}
+                  readOnly
+                  aria-label={`No label ${shape} ${size} ${c ? 'on' : 'off'}`}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        )),
+      )}
 
       <div className="pg-stack">
         <span className="pg-label">Keyboard focus: the ring shows when people tab to it (turned on here to show it)</span>
         <div className="pg-row pg-focus">
           <Toggle>Focused</Toggle>
-          <Toggle size="md" defaultChecked>
+          <Toggle size="xl" defaultChecked>
+            Focused
+          </Toggle>
+          <Toggle shape="round" defaultChecked>
             Focused
           </Toggle>
           <Toggle defaultChecked aria-label="Focused without a label" />
@@ -95,13 +112,19 @@ export default {
       <div className="pg-stack">
         <span className="pg-label">Try it: uncontrolled, controlled, <code>disabled</code></span>
         <div className="pg-row">
+          <Toggle size="sm" data-testid="uncontrolled-sm">
+            Small
+          </Toggle>
           <Toggle data-testid="uncontrolled">Uncontrolled</Toggle>
           <Controlled />
-          <Toggle size="md" data-testid="uncontrolled-md">
-            Medium
+          <Toggle size="lg" data-testid="uncontrolled-lg">
+            Large
           </Toggle>
-          <Toggle size="xs" data-testid="uncontrolled-xs">
-            Small
+          <Toggle size="xl" data-testid="uncontrolled-xl">
+            Extra large
+          </Toggle>
+          <Toggle shape="round" data-testid="uncontrolled-round">
+            Round
           </Toggle>
           <Toggle disabled data-testid="disabled">
             Disabled

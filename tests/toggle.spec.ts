@@ -43,9 +43,11 @@ test('controlled: onCheckedChange reports the new state', async ({ page }) => {
 
 test('tracks and knobs follow toggle/* and control/*, and the knob slides to the end when on', async ({ page }) => {
   for (const [id, track, knobSize, inset] of [
-    ['uncontrolled-xs', [32, 16], 12, 2],
-    ['uncontrolled', [40, 24], 16, 4],
-    ['uncontrolled-md', [56, 32], 24, 4],
+    ['uncontrolled-sm', [32, 16], 12, 2],
+    ['uncontrolled', [40, 20], 16, 2],
+    ['uncontrolled-lg', [48, 24], 20, 2],
+    ['uncontrolled-xl', [56, 32], 28, 2],
+    ['uncontrolled-round', [40, 20], 16, 2],
   ] as const) {
     const toggle = page.getByTestId(id);
     const t = (await toggle.boundingBox())!;
@@ -60,8 +62,8 @@ test('tracks and knobs follow toggle/* and control/*, and the knob slides to the
   }
 });
 
-test('xs: a body-md label, and the 16 track centred on its first line', async ({ page }) => {
-  const toggle = page.getByTestId('uncontrolled-xs');
+test('sm: a body-md label, and the 16 track centred on its first line', async ({ page }) => {
+  const toggle = page.getByTestId('uncontrolled-sm');
   const text = label(toggle).locator('.bland-toggle__label');
   expect(await text.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
   const t = (await toggle.boundingBox())!;
@@ -69,8 +71,48 @@ test('xs: a body-md label, and the 16 track centred on its first line', async ({
   expect(t.y - l.y).toBe(2);
 });
 
+test('md: the 20 track centres on a body-lg first line and the hit area stays 24 tall', async ({ page }) => {
+  const toggle = page.getByTestId('uncontrolled');
+  const t = (await toggle.boundingBox())!;
+  const l = (await label(toggle).boundingBox())!;
+  expect(t.y - l.y).toBe(2);
+  expect(l.height).toBeGreaterThanOrEqual(24);
+  const bare = page.getByRole('switch', { name: 'No label square md off' });
+  expect((await label(bare).boundingBox())!.height).toBe(24);
+});
+
+test('shape: square is the default, smoothed rad-sm track and rad-xs / rad-sm knob; round is a pill', async ({ page }) => {
+  const radius = (el: Locator) => el.evaluate((e) => getComputedStyle(e).getPropertyValue('--bland-radius').trim());
+  const sm = page.getByTestId('uncontrolled');
+  await expect(label(sm)).toHaveAttribute('data-shape', 'square');
+  await expect(sm).toHaveClass(/bland-smooth/);
+  await expect(knob(sm)).toHaveClass(/bland-smooth/);
+  expect(await radius(sm)).toBe('4px');
+  expect(await radius(knob(sm))).toBe('2px');
+  expect(await radius(knob(page.getByTestId('uncontrolled-xl')))).toBe('4px');
+
+  const round = page.getByTestId('uncontrolled-round');
+  await expect(round).not.toHaveClass(/bland-smooth/);
+  expect(await round.evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('100000px');
+  expect(await knob(round).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('100000px');
+});
+
+test('the knob casts Elevation/neutral/near', async ({ page }) => {
+  const shadow = await knob(page.getByTestId('uncontrolled')).evaluate((e) => getComputedStyle(e).boxShadow);
+  const expected = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.boxShadow = 'var(--elevation-neutral-near)';
+    document.body.append(probe);
+    const v = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return v;
+  });
+  expect(shadow).toBe(expected);
+});
+
 test('the label is the hit area: clicking beside the track toggles it', async ({ page }) => {
   const toggle = page.getByTestId('uncontrolled');
+  await label(toggle).scrollIntoViewIfNeeded();
   const l = (await label(toggle).boundingBox())!;
   await page.mouse.click(l.x + l.width - 2, l.y + l.height / 2);
   await expect(toggle).toBeChecked();

@@ -18,6 +18,37 @@ test('a toast is its strong status fill with white content and the status elevat
   }
 });
 
+test('type secondary is the light status fill with a stroke-sm status border, text and icon in the status color', async ({ page }) => {
+  for (const [status, tint, text] of [['info', 'brand', 'brand'], ['danger', 'danger', 'danger'], ['success', 'success', 'success'], ['warning', 'warning', 'warning']]) {
+    const toast = page.locator(`.bland-toast[data-type="secondary"][data-status="${status}"]`).first();
+    expect(await css(toast, 'background-color')).toBe(await tokenColor(page, `--surface-${tint}-light`));
+    const shadow = await css(toast, 'box-shadow');
+    expect(shadow).toContain(`${await tokenColor(page, `--border-${tint}`)} 0px 0px 0px 1px inset`);
+    expect(shadow).toContain(await tokenColor(page, `--shadow-${tint}-key`));
+    expect(await css(toast.locator('.bland-toast__label'), 'color')).toBe(await tokenColor(page, `--text-${text}`));
+    expect(await css(toast.locator('.bland-message__icon'), 'color')).toBe(await tokenColor(page, `--icon-${tint}`));
+  }
+});
+
+test('both types: space-xs space-md padding, space-sm on the icon side, 32 tall on one line, far elevation', async ({ page }) => {
+  const bare = page.locator('.bland-toast', { hasText: 'Copied' });
+  expect(await css(bare, 'padding')).toBe('4px 12px');
+  for (const type of ['primary', 'secondary']) {
+    const toast = page.locator(`.bland-toast[data-type="${type}"][data-status="info"]`).first();
+    expect(await css(toast, 'padding')).toBe('4px 12px 4px 8px');
+    expect(Math.round((await toast.boundingBox())!.height)).toBe(32);
+    const far = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.boxShadow = 'var(--elevation-brand-far)';
+      document.body.append(probe);
+      const value = getComputedStyle(probe).boxShadow;
+      probe.remove();
+      return value;
+    });
+    expect(await css(toast, 'box-shadow')).toContain(far);
+  }
+});
+
 test('the Toaster is a named polite live region that exists before any toast', async ({ page }) => {
   const region = page.getByRole('region', { name: 'Notifications' });
   await expect(region).toHaveCount(1);
@@ -227,6 +258,27 @@ test.describe('the stack', () => {
     await page.clock.runFor(450);
     await expect(items(page)).toHaveCount(0);
   });
+});
+
+test('the playground shows the toast on the screen, as the controls set it, and it leaves on its own', async ({ page }) => {
+  await page.goto('/#/components/toast');
+  await page.locator('#ctl-children').fill('Shown for real');
+  await pickOption(page, 'status', 'success');
+  await pickOption(page, 'position', 'top-start');
+  const button = page.getByRole('button', { name: 'Show on screen' });
+  await button.click();
+  await button.click();
+  const items = page.locator('.docs-demo-render .bland-toaster__item');
+  await expect(items).toHaveCount(2);
+  const front = items.last().locator('.bland-toast');
+  await expect(front).toHaveAttribute('data-status', 'success');
+  await expect(front.getByText('Shown for real')).toBeVisible();
+  await expect.poll(async () => Math.round((await items.last().boundingBox())!.x)).toBe(16); // space-lg from the start edge
+  expect((await items.last().boundingBox())!.y).toBeLessThan(100);
+  await expect(page.locator('.docs-example-code')).toContainText(`toast('Shown for real', { status: 'success' })`);
+  await expect(page.locator('.docs-example-code')).toContainText('position="top-start"');
+  await page.clock.runFor(6000);
+  await expect(items).toHaveCount(0);
 });
 
 test('position and from: the stack sits on that edge and its toasts come from that side', async ({ page }) => {

@@ -41,7 +41,7 @@ test('selected segment: Segment/selected fill, the near elevation and the bold l
   expect(await thumb.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await tokenColor(page, '--segment-selected'));
   expect(await thumb.evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none');
   expect(await thumb.boundingBox()).toEqual(await item('Week').boundingBox());
-  expect(await item('Week').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('500');
+  expect(await item('Week').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('600');
   // Segments are rad-md (8) since 2026-10-19, drawn doubled by .bland-smooth where corner-shape works.
   expect(await item('Week').evaluate((e) => getComputedStyle(e).getPropertyValue('--bland-radius').trim())).toBe('8px');
   const widths = await group.locator('.bland-segmented-bar__item').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));

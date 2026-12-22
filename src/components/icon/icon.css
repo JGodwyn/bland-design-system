@@ -5,7 +5,8 @@
  *
  * Size comes from data-size, or from --bland-icon-size set by the component that holds the slot.
  * Color is currentColor, so it follows the text color the parent sets (an Icon/* token).
- * Stroked icons get stroke-md at every size; filled icons keep their own weight.
+ * Stroked icons get stroke-sm (1) up to icon/sm (16) and stroke-md (1.5) above it, so small ones don't look bulky
+ * (Godwin 2026-12-22); filled icons keep their own weight.
  */
 /* The default lives on :root so a component's --bland-icon-size reaches the icon by inheritance. */
 :root {
@@ -33,10 +34,11 @@
   height: 100%;
 }
 
-/* Stroked icons: one stroke weight at every size, whatever the SVG's viewBox. */
+/* Stroked icons, whatever the SVG's viewBox: the weight follows the slot's size, stroke-sm until it passes icon/sm and
+   stroke-md soon after (20 and up). */
 .bland-icon > svg[stroke]:not([stroke="none"]),
 .bland-icon > svg [stroke]:not([stroke="none"]) {
-  stroke-width: var(--stroke-md);
+  stroke-width: clamp(var(--stroke-sm), calc(var(--stroke-sm) + var(--bland-icon-size) - var(--icon-sm)), var(--stroke-md));
 }
 .bland-icon > svg * {
   vector-effect: non-scaling-stroke;

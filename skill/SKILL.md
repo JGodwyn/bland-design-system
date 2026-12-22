@@ -46,7 +46,7 @@ Media queries are the one place `var()` can't work: use `min-width` on Bland's b
 | Brand and status | `--surface-brand`, `-brand-strong` (carries white text), `-brand-light`; the same for `danger`, `success`, `warning`; `--text-brand`, `--border-brand` |
 | Space | `--space-none`, `--space-2xs` 2, `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16, `--space-xl` 24 … `--space-9xl` 256 |
 | Radius | `--rad-xs` 2, `--rad-sm` 4, `--rad-md` 8, `--rad-lg` 16, `--rad-xl` 24, `--rad-rd` full |
-| Stroke | `--stroke-sm` 1 (borders), `--stroke-md` 1.5 (icons), `--stroke-lg` 2 (focus) |
+| Stroke | `--stroke-sm` 1 (borders, icons up to 16), `--stroke-md` 1.5 (icons from 20), `--stroke-lg` 2 (focus) |
 | Type | `font: var(--type-body-md)` + `letter-spacing: var(--type-body-md-letter-spacing)`; styles: display, heading, title, body (`-bold`, `-underline`), code; sizes sm, md, lg |
 | Shadow | `box-shadow: var(--elevation-neutral-mid)`; near, mid, far; also brand, danger, success, warning |
 | Motion | `--duration-xs` … `--duration-lg` with `--easing-out` |

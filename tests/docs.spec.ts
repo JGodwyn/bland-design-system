@@ -1011,10 +1011,10 @@ test('the Fonts tab: How to use gives the font lines, the install line and the i
   await expect(css).not.toContainText('--font-code');
   await expect(page.locator('.docs-font-install pre')).toHaveText('npm install @fontsource/source-serif-4 @fontsource/geist');
   await expect(page.locator('.docs-font-imports pre')).toHaveText(
-    ['@import "@fontsource/source-serif-4/400.css";', '@import "@fontsource/source-serif-4/500.css";', '@import "@fontsource/geist/600.css";'].join('\n'),
+    ['@import "@fontsource/source-serif-4/400.css";', '@import "@fontsource/source-serif-4/600.css";', '@import "@fontsource/geist/600.css";'].join('\n'),
   );
 
-  // While headings follow the body font, the body font brings its 600 too.
+  // While headings follow the body font, it needs the same weights: body 400 and 600 (Body -bold is 600 since 2026-12-22).
   await page.getByRole('tab', { name: 'Fonts' }).click();
   await pickFont(page, 'Heading', 'Same as body');
   await page.getByRole('tab', { name: 'How to use' }).click();

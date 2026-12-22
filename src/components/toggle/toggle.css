@@ -1,10 +1,12 @@
 /*
- * Toggle (Figma: Toggle page, set "Toggle").
+ * Toggle (Figma: Toggle page, set "Toggle"). Redesigned 2026-12-22 (Godwin): four sizes, the knob space-2xs in
+ * from the track at every size, a square shape (the default) beside the round one, and a knob that casts
+ * Elevation/neutral/near.
  *
- *   <label class="bland-toggle" data-size="sm">
+ *   <label class="bland-toggle" data-size="md" data-shape="square">
  *     <span class="bland-toggle__control">                                       holds the track and the knob
- *       <input type="checkbox" role="switch" class="bland-toggle__track bland-focus-ring">   Figma track
- *       <span class="bland-toggle__knob"></span>                                  Figma knob
+ *       <input type="checkbox" role="switch" class="bland-toggle__track bland-focus-ring bland-smooth">   Figma track
+ *       <span class="bland-toggle__knob bland-smooth"></span>                     Figma knob
  *     </span>
  *     <span class="bland-toggle__label">Label</span>
  *   </label>
@@ -12,15 +14,18 @@
  * The native input is the track itself (appearance: none), so Space, forms, :checked, :disabled and the focus ring
  * stay native, and the ring sits 2px off the track as Figma's focus-ring frame does. The knob is a sibling laid over
  * the track (an input has no children) and slides by track width minus track height, which is the knob's travel
- * (track - knob - 2 x the inset: space-xs, space-2xs on xs). The label element is the whole hit area. Track and knob are full-radius, so no
- * .bland-smooth (Figma's smoothing has no straight edge to spread over).
+ * (track - knob - 2 x space-2xs). The label element is the whole hit area, at least control/xs (24) tall from md up.
+ * Square: track rad-sm, knob rad-xs (sm, md) or rad-sm (lg, xl), both smoothed (.bland-smooth, added in Toggle.tsx).
+ * Round: both full-radius without .bland-smooth (smoothing has no straight edge to spread over).
  */
 
 .bland-toggle {
-  --_track-w: var(--toggle-track-sm);
-  --_track-h: var(--control-xs);
-  --_knob: var(--toggle-knob-sm);
-  --_inset: var(--space-xs);
+  --_track-w: var(--toggle-track-md);
+  --_track-h: var(--toggle-height-md);
+  --_knob: var(--toggle-knob-md);
+  --_inset: var(--space-2xs);
+  --_track-radius: var(--rad-sm);
+  --_knob-radius: var(--rad-xs);
 
   display: inline-flex;
   align-items: flex-start;
@@ -34,20 +39,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.bland-toggle[data-size="xs"] {
-  --_track-w: var(--toggle-track-xs);
-  --_track-h: var(--toggle-height-xs);
-  --_knob: var(--toggle-knob-xs);
-  --_inset: var(--space-2xs);
+.bland-toggle[data-size="sm"] {
+  --_track-w: var(--toggle-track-sm);
+  --_track-h: var(--toggle-height-sm);
+  --_knob: var(--toggle-knob-sm);
 
   font: var(--type-body-md);
   letter-spacing: var(--type-body-md-letter-spacing);
 }
 
-.bland-toggle[data-size="md"] {
-  --_track-w: var(--toggle-track-md);
+.bland-toggle[data-size="lg"] {
+  --_track-w: var(--toggle-track-lg);
+  --_track-h: var(--control-xs);
+  --_knob: var(--toggle-knob-lg);
+  --_knob-radius: var(--rad-sm);
+}
+
+.bland-toggle[data-size="xl"] {
+  --_track-w: var(--toggle-track-xl);
   --_track-h: var(--control-sm);
-  --_knob: var(--toggle-knob-md);
+  --_knob: var(--toggle-knob-xl);
+  --_knob-radius: var(--rad-sm);
 }
 
 .bland-toggle__control {
@@ -64,37 +76,52 @@
   flex: none;
   width: var(--_track-w);
   height: var(--_track-h);
+  --bland-radius: var(--_track-radius);
+
   margin: var(--space-none);
-  border-radius: var(--rad-rd);
   background-color: var(--_bg);
   cursor: inherit;
   transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
 .bland-toggle__knob {
+  --bland-radius: var(--_knob-radius);
+
   position: absolute;
   top: var(--_inset);
   left: var(--_inset);
   width: var(--_knob);
   height: var(--_knob);
-  border-radius: var(--rad-rd);
   background-color: var(--toggle-knob-rest);
+  box-shadow: var(--elevation-neutral-near);
   pointer-events: none;
   transition: transform var(--duration-xs) var(--easing-out);
 }
 
-/* The first line of the label centres on the track: body-lg is 24 high, so md's 32 track needs space-xs above
-   the label; on xs the 16 track sits half the difference down a body-md line (20). */
+/* Round: pills, plain full rounding (the elements carry no .bland-smooth in this shape). */
+.bland-toggle[data-shape="round"] .bland-toggle__track,
+.bland-toggle[data-shape="round"] .bland-toggle__knob {
+  border-radius: var(--rad-rd);
+}
+
+/* The first line of the label centres on the track: body-lg is 24 high, so xl's 32 track needs space-xs above the
+   label and lg's 24 track lines up as it is; md's 20 track sits space-2xs down, which also keeps the label (the hit
+   area) control/xs (24) tall without a text label; on sm the 16 track sits half the difference down a body-md line
+   (20) and stays under the touch target, for dense layouts. */
 .bland-toggle__label {
   min-width: var(--space-none);
   overflow-wrap: break-word;
 }
 
-.bland-toggle[data-size="md"] .bland-toggle__label {
+.bland-toggle[data-size="xl"] .bland-toggle__label {
   padding-top: var(--space-xs);
 }
 
-.bland-toggle[data-size="xs"]:has(.bland-toggle__label) .bland-toggle__control {
+.bland-toggle[data-size="md"] .bland-toggle__control {
+  margin-block: calc((var(--control-xs) - var(--_track-h)) / 2);
+}
+
+.bland-toggle[data-size="sm"]:has(.bland-toggle__label) .bland-toggle__control {
   margin-top: calc((var(--type-body-md-line-height) - var(--_track-h)) / 2);
 }
 

@@ -17,7 +17,7 @@ import {
 import { CountdownContext } from '../message/countdown';
 import { joinClass, type MessageIcon } from '../message/Message';
 import { Notification, type NotificationProps } from '../notification/Notification';
-import { Toast, type ToastStatus } from './Toast';
+import { Toast, type ToastStatus, type ToastType } from './Toast';
 import './toast.css';
 
 export interface ToastOptions {
@@ -36,7 +36,7 @@ export interface NotifyOptions
 
 export interface ToasterApi {
   /** Shows a Toast with this message. Returns its id. */
-  toast: (message: ReactNode, options?: ToastOptions & { status?: ToastStatus; icon?: MessageIcon }) => string;
+  toast: (message: ReactNode, options?: ToastOptions & { status?: ToastStatus; type?: ToastType; icon?: MessageIcon }) => string;
   /** Shows a Notification with this message, its close button wired up and ringed by the countdown. Returns its id. */
   notify: (message: ReactNode, options?: NotifyOptions) => string;
   /** Shows any content. A function receives `dismiss`, for a close button. Returns its id. */
@@ -224,9 +224,9 @@ export function Toaster({
     return {
       show,
       dismiss,
-      toast: (message, { status, icon, ...options } = {}) =>
+      toast: (message, { status, type, icon, ...options } = {}) =>
         show(
-          <Toast status={status} icon={icon}>
+          <Toast status={status} type={type} icon={icon}>
             {message}
           </Toast>,
           options,

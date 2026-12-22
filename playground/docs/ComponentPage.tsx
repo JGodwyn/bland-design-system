@@ -17,6 +17,7 @@ import { highlight } from './highlight';
 import { ArrowBendDownRightIcon, ArrowsClockwiseIcon, ArrowUUpLeftIcon } from './icons';
 import { storyDescription } from './pages';
 import { PageHeader, Prose, Section } from './parts';
+import { bySize } from './sizeOrder';
 import './component-page.css';
 
 /** A value as the panel shows it. Names and values keep their case from the code (Godwin 2026-12-15); one left unset is the default. */
@@ -134,7 +135,7 @@ function ToggleRow({ name, checked, onChange }: { name: string; checked: boolean
   return (
     <div className="docs-row docs-row-toggle bland-smooth">
       <label htmlFor={`ctl-${name}`}>{name}</label>
-      <Toggle id={`ctl-${name}`} size="xs" checked={checked} onCheckedChange={onChange} />
+      <Toggle id={`ctl-${name}`} size="sm" checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
@@ -287,7 +288,7 @@ function Pick({ name, options, value, onChange }: { name: string; options: (stri
   return (
     <Menu
       className="docs-pick-menu"
-      items={options.map((o) => ({ id: String(o), label: String(o) }))}
+      items={bySize(options).map((o) => ({ id: String(o), label: String(o) }))}
       selectionMode="single"
       selectedKeys={[String(value)]}
       onSelectionChange={([key]) => {

@@ -1229,3 +1229,28 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** swapping WarningOctagon for WarningDiamond in an icon instance drew a solid red diamond.
 - **Cause:** color overrides are carried over by layer order, and the two icons order their vectors differently, so a fill landed on the outline.
 - **Rule:** don't swap a recolored icon by script. Clone an instance that is already right (or make a new one and recolor it), put it in the same place, then remove the old one.
+
+### Figma variables on a free plan: one mode only through the Plugin API (2026-12-22)
+- **Symptom:** creating a Theme variable with Figma Bridge and setting its Dark value failed with "cannot modify modes beyond limit of 1"; the Light value had been set, the Dark one stayed the default (white).
+- **Cause:** with the subscription lapsed the file is on a free plan, and the Plugin API refuses to write any mode but the first, even in a collection that already has two.
+- **Rule:** while on a free plan, new Theme (Light/Dark) variables need Godwin to set the Dark value by hand in the Variables panel; script only the Light value, then run the drift check after he has.
+
+**A script-bound alpha color paint exports as its placeholder (2026-12-22).** Binding `Surface/surface-alpha` with `setBoundVariableForPaint` on a placeholder `{r:.5,g:.5,b:.5}` paint drew solid gray in `exportAsync`, though the binding was there. Cause: the paint keeps the placeholder's opacity 1, and an alpha variable's opacity is not applied from the binding. Rule: for alpha variables, copy a paint that already resolves (from a node Godwin drew, or set `opacity` to the primitive's) instead of a fresh placeholder.
+
+### Cloning a variant in Figma drops its property links (2026-12-22, Toggle)
+
+- **Symptom:** the new round toggles showed no label with `👀 Label` on, though the variants looked right.
+- **Cause:** `variant.clone()` lands outside the set, so `componentPropertyReferences` (label text, label and focus ring visibility) are lost and don't come back when the clone is appended to the set.
+- **Rule:** after appending clones, set `componentPropertyReferences` again from the set's property keys, and check with an instance that turns every property on.
+
+### A bound width or height does nothing below a layer's `minWidth` / `minHeight` (2026-12-22, Toggle)
+
+- **Symptom:** tracks rebound to 40 x 20 and 48 x 24 stayed 40 x 24 and 56 x 32, and `resize()` had no effect.
+- **Cause:** the layers carried a raw `minWidth` and `minHeight` from before.
+- **Rule:** when a rebound layer keeps its old size, clear `minWidth` / `minHeight` first; measure every variant after a rebuild.
+- Symptom: a segmented progress bar grew every segment at once on a value change. Cause: each segment transitioned its own `clip-path` over the same duration. Rule: for parts that must move in sequence, transition one registered (`@property`, `<number>`, inherited) value on the parent and derive each part's share with `clamp()`; no per-part delays, and it stays right when interrupted.
+
+**The placeholder gray also sticks to opaque colors (2026-12-22).** Inset Slider icons bound to `Icon/icon-bold` stayed `#808080` when the instance's stroke was already bound to that variable. Rule: when binding a paint by script, start from `variable.resolveForConsumer(node).value` (color, and its alpha as `opacity`), never a placeholder, and compare the two afterwards. New rounded layers made by script also need `cornerSmoothing = 1`.
+
+**`--update-snapshots` leaves a stale screenshot alone (2026-12-22).** After the inset Slider's redesign the baseline still showed the old fill and even an old label: on a long story the change was inside `maxDiffPixelRatio` (0.002), so the test passed and the update skipped it. Rule: after an intended change run `npx playwright test tests/visual.spec.ts -g "<name> looks" --project=chromium --update-snapshots=all`, then look at the PNG.
+- Symptom: a Figma script failed with "Component set has existing errors". Cause: `componentPropertyDefinitions` throws while some variants in a set lack a property others have (halfway through adding one). Rule: read the property keys before renaming variants, or rename them all in the same script.

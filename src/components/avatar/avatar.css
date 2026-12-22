@@ -129,7 +129,7 @@
   letter-spacing: var(--type-heading-md-letter-spacing);
 }
 
-/* Placeholder icon: stroke-lg (2) from xl up, so the larger figure keeps its weight (Godwin 2026-12-03); xs to lg keep stroke-md. */
+/* Placeholder icon: stroke-lg (2) from xl up, so the larger figure keeps its weight (Godwin 2026-12-03); below it, the icon slot decides. */
 .bland-avatar:is([data-size="xl"], [data-size="2xl"], [data-size="3xl"]) .bland-avatar__icon > svg[stroke]:not([stroke="none"]),
 .bland-avatar:is([data-size="xl"], [data-size="2xl"], [data-size="3xl"]) .bland-avatar__icon > svg [stroke]:not([stroke="none"]) {
   stroke-width: var(--stroke-lg);

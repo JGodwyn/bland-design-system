@@ -32,6 +32,13 @@
   /* Scale from the pointer's tip, wherever Floating UI put it. */
   --_tip: calc(var(--_origin, 50%) + var(--tooltip-pointer-width) / 2);
 
+  /*
+   * The pointer tucks space-xs into the content box, so less of it shows (Godwin 2026-12-22; Figma's Pointer
+   * frame sits at a -4 gap under Content, which Figma cannot bind). How far the tip reaches past the content edge.
+   */
+  --_pointer-overlap: var(--space-xs);
+  --_pointer-reach: calc(var(--tooltip-pointer-depth) - var(--_pointer-overlap));
+
   /* Shows and leaves along the same path: opacity and a small scale from the trigger side. */
   opacity: 0;
   transform: scale(0.96);
@@ -64,10 +71,10 @@
   transition: none;
 }
 
-.bland-tooltip[data-side="top"] { transform-origin: var(--_tip) calc(100% + var(--tooltip-pointer-depth)); }
-.bland-tooltip[data-side="bottom"] { transform-origin: var(--_tip) calc(var(--tooltip-pointer-depth) * -1); }
-.bland-tooltip[data-side="left"] { transform-origin: calc(100% + var(--tooltip-pointer-depth)) var(--_tip); }
-.bland-tooltip[data-side="right"] { transform-origin: calc(var(--tooltip-pointer-depth) * -1) var(--_tip); }
+.bland-tooltip[data-side="top"] { transform-origin: var(--_tip) calc(100% + var(--_pointer-reach)); }
+.bland-tooltip[data-side="bottom"] { transform-origin: var(--_tip) calc(var(--_pointer-reach) * -1); }
+.bland-tooltip[data-side="left"] { transform-origin: calc(100% + var(--_pointer-reach)) var(--_tip); }
+.bland-tooltip[data-side="right"] { transform-origin: calc(var(--_pointer-reach) * -1) var(--_tip); }
 
 /* ---- Content: Figma's Content frame ---- */
 
@@ -126,10 +133,11 @@
   height: var(--tooltip-pointer-width);
 }
 
-.bland-tooltip[data-side="top"] .bland-tooltip__pointer { top: 100%; }
-.bland-tooltip[data-side="bottom"] .bland-tooltip__pointer { bottom: 100%; }
-.bland-tooltip[data-side="left"] .bland-tooltip__pointer { left: 100%; }
-.bland-tooltip[data-side="right"] .bland-tooltip__pointer { right: 100%; }
+/* Its base sits --_pointer-overlap inside the content box (same fill, so the seam does not show). */
+.bland-tooltip[data-side="top"] .bland-tooltip__pointer { top: calc(100% - var(--_pointer-overlap)); }
+.bland-tooltip[data-side="bottom"] .bland-tooltip__pointer { bottom: calc(100% - var(--_pointer-overlap)); }
+.bland-tooltip[data-side="left"] .bland-tooltip__pointer { left: calc(100% - var(--_pointer-overlap)); }
+.bland-tooltip[data-side="right"] .bland-tooltip__pointer { right: calc(100% - var(--_pointer-overlap)); }
 
 .bland-tooltip[data-side="bottom"] .bland-tooltip__pointer > svg { rotate: 180deg; }
 .bland-tooltip[data-side="left"] .bland-tooltip__pointer > svg { rotate: -90deg; }

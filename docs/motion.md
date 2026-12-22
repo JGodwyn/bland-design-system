@@ -18,6 +18,7 @@ How Bland components move. The rules come from Emil Kowalski's animation skills 
 | `--duration-spin` | 800ms | One full turn of a loading spinner, repeated, with `--easing-linear`. Added 2026-10-17 for the Button's loading state. The Spinner's spokes use it too (2026-11-21): each spoke comes in at full strength and fades to 0.25 over one lap, an eighth of a lap after the one before, so the bright spoke goes round clockwise; opacity only, so it keeps going under reduced motion, while the ring stands still |
 | `--duration-typing` | 1200ms | One wave of a typing Chat bubble's dots, repeated, with `--easing-in-out`: each dot brightens and lifts by space-xs in turn, a sixth of the cycle apart. A loop, like the spinner, so it sits above the 250ms UI limit. Reduced motion keeps the color wave and drops the lift. Added 2026-10-20 |
 | `--duration-pulse` | 1600ms | One Skeleton pulse, repeated, with `--easing-in-out`: the fill eases from `--surface-alpha` to `--surface-alpha-hover` and back. A loop, so above the 250ms limit. Reduced motion stands it still. Added 2026-11-21 |
+| `--duration-progress` | 1600ms | One cycle of an indeterminate ProgressBar, repeated, with `--easing-in-out`: the quarter-length fill slides from the start of the track to the end and back (each way half the cycle, `alternate`). A loop, so above the 250ms limit. Reduced motion holds it in the middle and pulses its opacity instead. Added 2026-12-22 |
 | `--easing-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Default. Anything entering or exiting |
 | `--easing-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Moving or morphing while on screen |
 | `--easing-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sidebar and sheets |
@@ -31,6 +32,7 @@ The lint rejects raw `ms`/`s` values, easing keywords, `cubic-bezier()`, `steps(
 - **Never ease-in on UI.** It starts slow, so the interface feels late to respond. Entering and exiting use `--easing-out`.
 - **Stay at or under 250ms** (`--duration-lg`). Only Toast (`xl`) and Sidebar or sheets (`2xl`) go above, because they travel further and are not on the hot path.
 - **Don't animate what people do constantly.** No motion on keyboard-initiated actions (shortcuts, arrow-key navigation, command palettes) or anything used hundreds of times a day. Motion there reads as lag.
+- **A dragged thing stays under the pointer.** Animate the jump (a press on a Slider's track glides the thumb there over `--duration-md`), never the drag itself; hops between far apart values may glide (Slider, Godwin 2026-12-22).
 - **Never scale from 0.** Nothing in the world appears from nothing. Start at `scale(0.95)` to `scale(0.97)` with `opacity: 0`.
 - **Scale from the origin.** Popovers, dropdowns and tooltips scale from their trigger (`transform-origin` set from Floating UI's placement). Modals stay centered.
 - **Press feedback** is `transform: scale(0.97)` on `:active`, over `--duration-sm` with `--easing-out`.

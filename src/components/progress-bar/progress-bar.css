@@ -1,27 +1,60 @@
 /*
- * Progress-bar (Figma: Progress indicators page, set "Progress-bar").
+ * Progress-bar (Figma: Progress indicators page, set "Progress-bar"). Redesigned 2026-12-22 (Godwin):
+ * the track sits in a see-through tray and the fill is striped.
  *
- *   <div class="bland-progress-bar" data-size="sm" data-status="default">
+ *   <div class="bland-progress-bar" data-size="lg" data-status="default" data-value-placement="end"
+ *        style="--_value: 40%">
  *     <span class="bland-progress-bar__label">Uploading</span>
  *     <div class="bland-progress-bar__row">
- *       <div class="bland-progress-bar__track" role="progressbar" aria-valuenow="40" …>
- *         <span class="bland-progress-bar__fill" style="--_value: 40%"></span>
+ *       <div class="bland-progress-bar__tray">                                   Surface/surface-alpha
+ *         <div class="bland-progress-bar__track" role="progressbar" …>          the track's height
+ *           <span class="bland-progress-bar__bubble">40%</span>                  (bubble)
+ *           <span class="bland-progress-bar__box">                               Progress/bar-track, border-bold line
+ *             <span class="bland-progress-bar__clip">
+ *               <span class="bland-progress-bar__fill"></span>
+ *               <span class="bland-progress-bar__over">…</span>                  (inside, after: dark copy)
+ *               <span class="bland-progress-bar__over" data-on-fill>…</span>     (white copy, clipped to the fill)
+ *             </span>
+ *           </span>
+ *           (or, with segments: <span class="bland-progress-bar__segment" style="--_index: 0"><span class="…__fill"></span></span> × n,
+ *            and style="--bland-progress-filled: 1.6" on the tray: how many segments are filled)
+ *         </div>
+ *         <span class="bland-progress-bar__end" data-empty>                     (data-empty: no value and no status)
+ *           <span class="bland-progress-bar__status" data-for="success" data-open>…</span>
+ *           <span class="bland-progress-bar__status" data-for="danger">…</span>  (closed)
+ *           <span class="bland-progress-bar__value">40%</span>
+ *         </span>
  *       </div>
- *       <span class="bland-progress-bar__value">40%</span>
- *       <span class="bland-icon bland-progress-bar__status-icon">…</span>        (success, danger)
- *       <button class="bland-progress-bar__cancel bland-focus-ring bland-smooth">…</button>  (default + onCancel)
+ *       <button class="bland-progress-bar__cancel">…</button>                     (onCancel; closed once a status is set)
  *     </div>
  *     <span class="bland-progress-bar__helper">Helper text</span>
  *   </div>
  *
- * Figma draws the fill as four quarter segments; code draws one bar the full track length and
- * slides it in from the left (transform only), so its rounded end is kept at any value.
+ * Height: `--bland-progress-height` (any token) wins over the size's progress/track-*.
+ * Each fill is as long as its box and is cut to the value with a rounded clip-path, so its end
+ * stays rounded at any value. The stripes travel along while the work runs.
  */
 
+/*
+ * How many segments are filled (1.6 = one and 60% of the next). Registered, so it can transition as
+ * one number: every segment reads its share of it, so they fill one after the other, never together.
+ */
+@property --bland-progress-filled {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .bland-progress-bar {
+  --_height: var(--bland-progress-height, var(--progress-track-sm));
+  --_tray-pad: var(--space-2xs);
+  --_radius: var(--rad-xs);
   --_fill: var(--progress-fill-brand);
+  --_type: var(--type-body-sm-bold);
+  --_type-spacing: var(--type-body-sm-bold-letter-spacing);
+  --_icon-size: var(--icon-xs);
   --_helper: var(--text-bold);
-  --_icon: var(--icon-bold);
+  --_status: var(--text-bold);
 
   display: flex;
   flex-direction: column;
@@ -32,18 +65,47 @@
   letter-spacing: var(--type-body-lg-letter-spacing);
 }
 
+/* ---- Sizes: the track's height ---- */
+
+.bland-progress-bar[data-size="md"] {
+  --_height: var(--bland-progress-height, var(--progress-track-md));
+  --_type: var(--type-body-md-bold);
+  --_type-spacing: var(--type-body-md-bold-letter-spacing);
+  --_icon-size: var(--icon-sm);
+}
+
+.bland-progress-bar[data-size="lg"] {
+  --_height: var(--bland-progress-height, var(--progress-track-lg));
+  --_type: var(--type-body-lg-bold);
+  --_type-spacing: var(--type-body-lg-bold-letter-spacing);
+  --_icon-size: var(--icon-sm);
+}
+
+.bland-progress-bar[data-size="xl"] {
+  --_height: var(--bland-progress-height, var(--progress-track-xl));
+  --_type: var(--type-body-lg-bold);
+  --_type-spacing: var(--type-body-lg-bold-letter-spacing);
+  --_icon-size: var(--icon-md);
+}
+
+/* The tall bars: a thinner tray edge and rounder corners, as Figma's. */
+.bland-progress-bar:is([data-size="lg"], [data-size="xl"]) {
+  --_tray-pad: var(--space-3xs);
+  --_radius: var(--rad-sm);
+}
+
 /* ---- Status: fill, helper and icon colors ---- */
 
 .bland-progress-bar[data-status="success"] {
   --_fill: var(--progress-fill-success);
   --_helper: var(--text-success);
-  --_icon: var(--icon-success);
+  --_status: var(--text-success);
 }
 
 .bland-progress-bar[data-status="danger"] {
   --_fill: var(--progress-fill-danger);
   --_helper: var(--text-danger);
-  --_icon: var(--icon-danger);
+  --_status: var(--text-danger);
 }
 
 /* ---- Parts ---- */
@@ -58,42 +120,268 @@
   gap: var(--space-sm);
 }
 
+.bland-progress-bar__tray {
+  --bland-radius: var(--rad-sm); /* drawn by .bland-smooth */
+
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: var(--space-none);
+  padding: var(--_tray-pad);
+  background-color: var(--surface-alpha);
+  transition: padding var(--duration-md) var(--easing-out);
+}
+
+.bland-progress-bar__tray:has(> .bland-progress-bar__end:not([data-empty])) {
+  padding-inline-end: var(--space-xs);
+}
+
 .bland-progress-bar__track {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: var(--space-3xs);
+  min-width: var(--space-none);
+  height: var(--_height);
+}
+
+/* The white track, or one segment: a stroke-xs line inside its edge. */
+.bland-progress-bar__box,
+.bland-progress-bar__segment {
+  --bland-radius: var(--_radius); /* drawn by .bland-smooth */
+
   display: flex;
   flex: 1;
   min-width: var(--space-none);
-  height: var(--progress-track-sm);
-  overflow: hidden;
-  border-radius: var(--rad-rd);
-  background-color: var(--progress-track);
+  background-color: var(--progress-bar-track);
+  box-shadow: inset 0 0 0 var(--stroke-xs) var(--border-bold);
 }
 
-.bland-progress-bar[data-size="md"] .bland-progress-bar__track {
-  height: var(--progress-track-md);
+.bland-progress-bar__box {
+  padding: var(--space-3xs);
+}
+
+/* A segment's fill covers it edge to edge, line and all. */
+.bland-progress-bar__segment {
+  overflow: hidden;
+}
+
+.bland-progress-bar__clip {
+  --bland-radius: var(--_radius); /* drawn by .bland-smooth */
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
 }
 
 .bland-progress-bar__fill {
+  --bland-radius: var(--_radius); /* drawn by .bland-smooth */
+
   flex: 1;
-  border-radius: var(--rad-rd);
   background-color: var(--_fill);
-  transform: translateX(calc(var(--_value) - 100%));
+  /*
+   * Hairline stripes, Figma's: lines space-xs apart, rising to the end, in a space-xs tile that
+   * repeats seamlessly (two lines per tile diagonal), so they can travel along forever.
+   */
+  background-image: linear-gradient(
+    -45deg,
+    var(--surface-alpha) 0 17.7%,
+    transparent 17.7% 50%,
+    var(--surface-alpha) 50% 67.7%,
+    transparent 67.7%
+  );
+  background-size: var(--space-xs) var(--space-xs);
+  animation: bland-progress-stripes var(--duration-progress) var(--easing-linear) infinite;
+  /* Cut to the value (round at the cut, so the end stays rounded); the stripes stay still. */
+  clip-path: inset(0 calc(100% - var(--_value)) 0 0 round var(--_radius));
   transition:
-    transform var(--duration-md) var(--easing-linear),
-    background-color var(--duration-xs) var(--easing-ease);
+    clip-path var(--duration-md) var(--easing-linear),
+    background-color var(--duration-md) var(--easing-ease);
 }
 
-.bland-progress-bar__value {
-  flex: none;
-  width: var(--progress-value-width);
-  font: var(--type-body-sm);
-  font-variant-numeric: tabular-nums;
+/* Segments: the tray's number moves, and each fill follows its own share of it, with no transition of its own. */
+.bland-progress-bar__tray[data-segmented] {
+  transition:
+    --bland-progress-filled var(--duration-md) var(--easing-linear),
+    padding var(--duration-md) var(--easing-out);
 }
+
+.bland-progress-bar__segment > .bland-progress-bar__fill {
+  --_value: calc(clamp(0, var(--bland-progress-filled) - var(--_index), 1) * 100%);
+
+  transition: background-color var(--duration-md) var(--easing-ease);
+}
+
+/* Indeterminate: a quarter-length fill slides to the end and back, one cycle per duration/progress. */
+.bland-progress-bar__fill--indeterminate {
+  flex: none;
+  width: 25%;
+  clip-path: none;
+  animation:
+    bland-progress-slide calc(var(--duration-progress) / 2) var(--easing-in-out) infinite alternate,
+    bland-progress-stripes var(--duration-progress) var(--easing-linear) infinite;
+}
+
+/* The stripes travel four tiles along per duration/progress; still once the work has ended. */
+@keyframes bland-progress-stripes {
+  to {
+    background-position: calc(var(--space-xs) * 4) 0;
+  }
+}
+
+.bland-progress-bar:is([data-status="success"], [data-status="danger"]) .bland-progress-bar__fill {
+  animation: none;
+}
+
+@keyframes bland-progress-slide {
+  from {
+    transform: translateX(0%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes bland-progress-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* ---- The value ---- */
+
+.bland-progress-bar__value,
+.bland-progress-bar__over-text,
+.bland-progress-bar__bubble {
+  font: var(--_type);
+  letter-spacing: var(--_type-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* At the end of the tray: the status icon, then the value, in the status color. */
+.bland-progress-bar__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  /* The text may use the tray's padding, so an sm tray is 16 high, as Figma's. */
+  margin-block: calc(var(--_tray-pad) * -1);
+  color: var(--_status);
+  transition:
+    color var(--duration-md) var(--easing-ease),
+    margin var(--duration-md) var(--easing-out);
+}
+
+/* Nothing to show: closed up, the gap before it included. */
+.bland-progress-bar__end[data-empty] {
+  margin-inline-start: calc(var(--space-sm) * -1);
+}
+
+/*
+ * The status icons, File Upload's way, on every change of status: one place per icon, closed up (gap
+ * included) until its status. It opens while the icon fades in; from one status to the other, one
+ * place closes as the other opens.
+ */
+.bland-progress-bar__status {
+  display: flex;
+  justify-content: flex-end;
+  width: var(--space-none);
+  margin-inline-end: var(--space-none);
+  overflow: clip;
+  opacity: 0;
+  transition:
+    width var(--duration-md) var(--easing-out),
+    margin var(--duration-md) var(--easing-out),
+    opacity var(--duration-md) var(--easing-ease);
+}
+
+.bland-progress-bar__status[data-open] {
+  width: var(--_icon-size);
+  opacity: 1;
+}
+
+/* The gap before the value, when there is one here. */
+.bland-progress-bar__status[data-open]:has(~ .bland-progress-bar__value) {
+  margin-inline-end: var(--space-2xs);
+}
+
+/* Inside or just after the fill: laid over the track twice, one in text-bold and one in text-inverse cut to the fill. */
+.bland-progress-bar__over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-bold);
+  pointer-events: none;
+}
+
+.bland-progress-bar__over[data-on-fill] {
+  color: var(--text-inverse); /* the fills lighten in dark, where white would be 2.7:1 */
+  clip-path: inset(0 calc(100% - var(--_value)) 0 0);
+}
+
+.bland-progress-bar__over-text {
+  flex: none;
+  padding-inline: var(--space-sm);
+}
+
+/* Inside: ends at the fill's end; past the start while the fill is shorter than the text. */
+.bland-progress-bar[data-value-placement="inside"] .bland-progress-bar__over-text {
+  display: flex;
+  justify-content: flex-end;
+  width: var(--_value);
+  min-width: max-content;
+  transition: width var(--duration-md) var(--easing-linear);
+}
+
+/* After: starts at the fill's end; held at the track's end once there is no room left. */
+.bland-progress-bar[data-value-placement="after"] .bland-progress-bar__over::before {
+  content: "";
+  flex: 0 1 var(--_value);
+  transition: flex-basis var(--duration-md) var(--easing-linear);
+}
+
+.bland-progress-bar__over[data-on-fill] {
+  transition: clip-path var(--duration-md) var(--easing-linear);
+}
+
+/* Bubble: above the fill's end, sliding from flush with the start to flush with the end. */
+.bland-progress-bar__bubble {
+  --bland-radius: var(--rad-sm); /* drawn by .bland-smooth */
+
+  align-self: flex-start;
+  padding: var(--space-3xs) var(--space-xs);
+  background-color: var(--surface-alpha);
+}
+
+.bland-progress-bar__track > .bland-progress-bar__bubble {
+  position: absolute;
+  bottom: calc(100% + var(--_tray-pad) + var(--space-xs));
+  left: var(--_value);
+  translate: calc(var(--_value) * -1) 0;
+  transition:
+    left var(--duration-md) var(--easing-linear),
+    translate var(--duration-md) var(--easing-linear);
+}
+
+/* ---- After the bar ---- */
 
 .bland-progress-bar__status-icon {
-  --bland-icon-size: var(--icon-sm);
+  --bland-icon-size: var(--_icon-size);
 
   flex: none;
-  color: var(--_icon);
+  color: var(--icon-success);
+}
+
+.bland-progress-bar__status[data-for="danger"] .bland-progress-bar__status-icon {
+  color: var(--icon-danger);
 }
 
 .bland-progress-bar__cancel {
@@ -114,7 +402,21 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--duration-sm) var(--easing-out);
+  transition:
+    transform var(--duration-sm) var(--easing-out),
+    width var(--duration-md) var(--easing-out),
+    margin var(--duration-md) var(--easing-out),
+    opacity var(--duration-md) var(--easing-ease),
+    visibility var(--duration-md);
+}
+
+/* The work has ended: nothing left to cancel, so the button closes up (gap included) as it fades out. */
+.bland-progress-bar__cancel[data-closed] {
+  width: var(--space-none);
+  margin-inline-start: calc(var(--space-sm) * -1);
+  overflow: clip;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .bland-progress-bar__cancel:active {
@@ -124,15 +426,53 @@
 .bland-progress-bar__helper {
   font: var(--type-body-sm);
   color: var(--_helper);
+  transition: color var(--duration-md) var(--easing-ease);
 }
 
-/* The fill jumps to its value; the cancel button keeps no press motion. */
+/*
+ * Reduced motion: values jump, the cancel button keeps no press motion, and the indeterminate fill
+ * stays in the middle, pulsing its opacity instead of sliding.
+ */
 @media (prefers-reduced-motion: reduce) {
   .bland-progress-bar__fill {
     transition-property: background-color;
   }
 
+  .bland-progress-bar__tray,
+  .bland-progress-bar__tray[data-segmented] {
+    transition: none;
+  }
+
+  .bland-progress-bar__end {
+    transition-property: color;
+  }
+
+  .bland-progress-bar__cancel {
+    transition-property: opacity, visibility;
+  }
+
+  .bland-progress-bar__over[data-on-fill],
+  .bland-progress-bar__over-text,
+  .bland-progress-bar__over::before,
+  .bland-progress-bar__track > .bland-progress-bar__bubble {
+    transition: none;
+  }
+
+  .bland-progress-bar__fill {
+    animation: none;
+  }
+
+  .bland-progress-bar__fill--indeterminate {
+    transform: translateX(150%);
+    animation: bland-progress-pulse calc(var(--duration-progress) / 2) var(--easing-in-out) infinite alternate;
+  }
+
   .bland-progress-bar__cancel:active {
     transform: none;
+  }
+
+  /* The icon still fades; its place opens and closes at once. */
+  .bland-progress-bar__status {
+    transition-property: opacity;
   }
 }

@@ -24,7 +24,7 @@ export interface Story {
   whenNotToUse?: string[];
   /**
    * The page's Variants box: at most two previews, and a picker for each prop in `props` (its options, the first shown
-   * first; `{}` for none). Anything else is for the playground to show.
+   * first, though a picker lists sizes from small to large; `{}` for none). Anything else is for the playground to show.
    */
   variants?: {
     props: Record<string, (string | boolean)[]>;

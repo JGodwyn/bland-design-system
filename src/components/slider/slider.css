@@ -22,7 +22,23 @@
  * draws them; where two thumbs meet the middle bar is simply gone. Fields line up with the track row, under which
  * the labels sit space-xs down (Figma centres the field on track and labels together). Labels sit on their values
  * (Godwin 2026-10-19; Figma spreads them space-between), the ones at min and max flush with the ends.
- * Track bars, thumb and dot are full-radius, so no .bland-smooth. Not RTL-aware yet.
+ * Thin bars, thumb and dot are full-radius, so no .bland-smooth. Not RTL-aware yet.
+ *
+ * track="thick" (Godwin 2026-12-22): bars slider/track-thick-* (8, 12, 16), corners rad-xs on sm and rad-sm on md
+ * and lg (not full), the thumb as before.
+ *
+ * track="inset" (Godwin 2026-12-22, Figma exploration 7827:196265): no line and no visible thumb.
+ *
+ *   <div class="bland-slider__track bland-smooth">                                the tray: surface-alpha, space-2xs padding
+ *     <span class="bland-slider__rail"></span>
+ *     <span class="bland-slider__fill bland-smooth"></span>                        nothing at the minimum, the whole tray at the maximum
+ *     <span class="bland-icon bland-slider__icon">…</span>                         icon, at the start
+ *     <span class="bland-slider__grip-area"><span class="bland-slider__grip"></span></span>
+ *     <span class="bland-slider__value" aria-hidden="true">52</span>                value, at the end
+ *     <div class="bland-slider__thumb">…<input type="range"></div>                 see-through, on the fill's end
+ *   </div>
+ *
+ * The fill is the handle: its end sits on the value, so the rail is the tray's inside. Focus rings the tray.
  */
 
 .bland-slider {
@@ -98,9 +114,13 @@
   right: var(--space-none);
   left: var(--space-none);
   height: var(--slider-track);
-  border-radius: var(--rad-rd);
   background-color: var(--_inactive);
   translate: var(--space-none) -50%;
+}
+
+/* The thin line is a full round; the thick one takes .bland-smooth and --bland-radius below. */
+.bland-slider:not([data-track]) .bland-slider__bar {
+  border-radius: var(--rad-rd);
 }
 
 .bland-slider__bar[data-part="active"] {
@@ -126,7 +146,6 @@
   border-radius: var(--rad-rd);
   background-color: var(--_thumb-bg);
   translate: var(--space-none) -50%;
-  transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
 .bland-slider__dot {
@@ -151,6 +170,184 @@
   .bland-slider:not([data-disabled]) .bland-slider__thumb:hover {
     background-color: var(--_thumb-hover);
   }
+}
+
+/* ---- Thick line ---- */
+
+.bland-slider[data-track="thick"] .bland-slider__bar {
+  height: var(--slider-track-thick-sm);
+  --bland-radius: var(--rad-xs);
+}
+
+.bland-slider[data-track="thick"][data-size="md"] .bland-slider__bar {
+  height: var(--slider-track-thick-md);
+  --bland-radius: var(--rad-sm);
+}
+
+.bland-slider[data-track="thick"][data-size="lg"] .bland-slider__bar {
+  height: var(--slider-track-thick-lg);
+  --bland-radius: var(--rad-sm);
+}
+
+/* ---- Inset: a tray, a fill that is the handle, an icon at the start and the value at the end ---- */
+
+/* --_thumb is twice the padding, so the line's rail and label maths (half a thumb in from each end) span the tray's
+   inside exactly: the fill is nothing at the minimum and fills the tray at the maximum. */
+.bland-slider[data-track="inset"] {
+  --_pad: var(--space-2xs);
+  --_thumb: calc(var(--_pad) * 2);
+  --_fill: var(--control-xs);
+  --_icon: var(--icon-sm);
+  --_grip-inset: var(--space-xs);
+  --_value-font: var(--type-body-md-bold);
+  --_value-spacing: var(--type-body-md-bold-letter-spacing);
+  --_tray: var(--surface-alpha);
+  --_fill-bg: var(--slider-surface-track);
+  --_fill-line: var(--border-bold);
+  --_grip: var(--surface-400);
+  --_content: var(--text-bold);
+  --_content-icon: var(--slider-icon);
+}
+
+.bland-slider[data-track="inset"][data-size="md"] {
+  --_fill: var(--control-sm);
+  --_icon: var(--icon-md);
+  --_grip-inset: calc(var(--space-xs) + var(--space-2xs));
+  --_value-font: var(--type-body-lg-bold);
+  --_value-spacing: var(--type-body-lg-bold-letter-spacing);
+}
+
+.bland-slider[data-track="inset"][data-size="lg"] {
+  --_fill: var(--control-md);
+  --_icon: var(--icon-lg);
+  --_grip-inset: calc(var(--space-xs) + var(--space-2xs));
+  --_value-font: var(--type-body-lg-bold);
+  --_value-spacing: var(--type-body-lg-bold-letter-spacing);
+}
+
+.bland-slider[data-track="inset"] .bland-slider__track {
+  --bland-radius: var(--rad-sm);
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(var(--_fill) + var(--_pad) * 2);
+  padding-inline: calc(var(--_pad) + var(--space-sm));
+  background-color: var(--_tray);
+}
+
+.bland-slider__fill {
+  --bland-radius: var(--rad-sm);
+  position: absolute;
+  top: var(--_pad);
+  left: var(--_pad);
+  width: calc(var(--_p) * (100% - var(--_thumb)));
+  height: var(--_fill);
+  background-color: var(--_fill-bg);
+  box-shadow: inset 0 0 0 var(--stroke-xs) var(--_fill-line);
+  pointer-events: none;
+}
+
+/* The room between the icon and the value. The clip cuts the grip off at its edges, so the grip never runs over
+   either one; it is not positioned, so the grip still measures from the track. */
+.bland-slider__grip-area {
+  flex: 1;
+  align-self: stretch;
+  min-width: var(--space-none);
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+.bland-slider__grip {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--_pad) + var(--_p) * (100% - var(--_thumb)) - var(--_grip-inset) - var(--space-2xs));
+  width: var(--space-2xs);
+  height: var(--_icon);
+  border-radius: var(--rad-xs);
+  background-color: var(--_grip);
+  translate: var(--space-none) -50%;
+}
+
+/* Both are positioned to sit above the fill. */
+.bland-slider__icon {
+  --bland-icon-size: var(--_icon);
+  position: relative;
+  color: var(--_content-icon);
+  pointer-events: none;
+}
+
+.bland-slider__value {
+  position: relative;
+  color: var(--_content);
+  font: var(--_value-font);
+  letter-spacing: var(--_value-spacing);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The thumb is a see-through grab area, space-lg wide, centred on the fill's end. */
+.bland-slider[data-track="inset"] .bland-slider__thumb {
+  top: var(--_pad);
+  left: calc(var(--_pad) + var(--_p) * (100% - var(--_thumb)));
+  width: var(--space-lg);
+  height: var(--_fill);
+  border-radius: var(--rad-null);
+  background-color: transparent;
+  translate: -50%;
+}
+
+.bland-slider[data-track="inset"] .bland-slider__dot {
+  display: none;
+}
+
+/* No thumb to ring: the tray takes the ring while the range input has keyboard focus. */
+.bland-slider[data-track="inset"] .bland-slider__thumb:has(input:focus-visible) {
+  outline: none;
+}
+
+.bland-slider[data-track="inset"] .bland-slider__track:has(input:focus-visible) {
+  outline: var(--stroke-lg) solid var(--border-focused);
+  outline-offset: var(--space-2xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bland-slider[data-track="inset"]:not([data-disabled]) .bland-slider__thumb:hover {
+    background-color: transparent;
+  }
+
+  .bland-slider[data-track="inset"]:not([data-disabled]) .bland-slider__track:hover {
+    --_tray: var(--surface-alpha-hover);
+  }
+}
+
+/* ---- Movement (Godwin 2026-12-22) ---- */
+
+/* Thumbs, bars, fill and grip glide to a new value together: a press on the track, a hop between checkpoints, a typed
+   or controlled value. data-direct, set while a drag follows the pointer or an arrow key moves the value, turns it off. */
+.bland-slider__bar,
+.bland-slider__fill,
+.bland-slider__grip {
+  transition:
+    left var(--duration-md) var(--easing-out),
+    right var(--duration-md) var(--easing-out),
+    width var(--duration-md) var(--easing-out);
+}
+
+.bland-slider__thumb {
+  transition:
+    left var(--duration-md) var(--easing-out),
+    background-color var(--duration-xs) var(--easing-ease);
+}
+
+.bland-slider[data-direct] :is(.bland-slider__bar, .bland-slider__fill, .bland-slider__grip) {
+  transition: none;
+}
+
+.bland-slider[data-direct] .bland-slider__thumb {
+  transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
 /* ---- Labels: body-md under the track, each on its value ---- */
@@ -193,12 +390,19 @@
   --_label: var(--text-minimal);
 }
 
+.bland-slider[data-track="inset"][data-disabled] {
+  --_fill-line: var(--border-subtle);
+  --_grip: var(--surface-300);
+  --_content: var(--text-minimal);
+  --_content-icon: var(--icon-minimal);
+}
+
 .bland-slider[data-disabled] .bland-slider__track {
   cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bland-slider__thumb {
+  .bland-slider :is(.bland-slider__bar, .bland-slider__fill, .bland-slider__grip, .bland-slider__thumb) {
     transition: none;
   }
 }

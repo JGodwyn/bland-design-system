@@ -118,6 +118,10 @@ test('the pointer aims at the trigger, tooltip/offset away, and the tooltip keep
     // The tip sits tooltip/offset from the trigger edge.
     const gap = placement.startsWith('top') ? t.y - (p.y + p.height) : placement.startsWith('bottom') ? p.y - (t.y + t.height) : placement.startsWith('left') ? t.x - (p.x + p.width) : p.x - (t.x + t.width);
     expect(Math.abs(gap - gapToken)).toBeLessThan(1);
+    // Its base tucks space-xs (4) into the content box, so less of it shows (Godwin 2026-12-22).
+    const c = (await tooltip.locator('.bland-tooltip__content').boundingBox())!;
+    const tuck = placement.startsWith('top') ? c.y + c.height - p.y : placement.startsWith('bottom') ? p.y + p.height - c.y : placement.startsWith('left') ? c.x + c.width - p.x : p.x + p.width - c.x;
+    expect(Math.abs(tuck - 4)).toBeLessThan(1);
   }
 });
 

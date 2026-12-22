@@ -91,12 +91,6 @@
   font: var(--type-body-md-bold);
 }
 
-/* xs icons: stroked icons draw at stroke-sm (1) instead of stroke-md, so the 12px glyph stays light (Godwin 2026-11-25). */
-.bland-button[data-size="xs"] .bland-icon > svg[stroke]:not([stroke="none"]),
-.bland-button[data-size="xs"] .bland-icon > svg [stroke]:not([stroke="none"]) {
-  stroke-width: var(--stroke-sm);
-}
-
 /*
  * Optical padding (Godwin 2026-11-25, code only: Figma cannot tie padding to a visible icon).
  * The side that holds an icon or the loading spinner is one space step tighter than a bare side,

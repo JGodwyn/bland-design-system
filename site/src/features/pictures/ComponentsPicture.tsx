@@ -154,7 +154,7 @@ export function ComponentsPicture({ active, reduced }: PictureProps) {
             <SegmentedBar aria-label="" items={SEGMENTS} value="week" onValueChange={noop} />
           </span>
           <span {...part({ width: 'progress' })}>
-            <ProgressBar value={72} showValue={false} aria-label="" />
+            <ProgressBar value={72} valuePlacement="none" aria-label="" />
           </span>
           <span {...part()}>
             <IconButton icon={<CopyIcon />} aria-label="" emotion="brand" type="stroke" size="sm" />

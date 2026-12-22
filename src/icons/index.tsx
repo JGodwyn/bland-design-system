@@ -98,6 +98,15 @@ export const WarningOctagonIcon = (p: P) => (
   </svg>
 );
 
+/** Figma: Warning (6080:106481). A danger ProgressBar's status icon. */
+export const WarningIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M17.8012 5.0275L28.7337 24.0112C29.5 25.3488 28.51 27 26.9325 27H5.0675C3.49 27 2.5 25.3488 3.2663 24.0112L14.1988 5.0275C14.9863 3.6575 17.0137 3.6575 17.8012 5.0275Z" />
+    <path d="M16 18V13" />
+    <path d="M16 24C16.8284 24 17.5 23.3284 17.5 22.5C17.5 21.6716 16.8284 21 16 21C15.1716 21 14.5 21.6716 14.5 22.5C14.5 23.3284 15.1716 24 16 24Z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 /** Figma: WarningDiamond (6080:106686). A failed File Upload row or tile. */
 export const WarningDiamondIcon = (p: P) => (
   <svg {...stroked} {...p}>

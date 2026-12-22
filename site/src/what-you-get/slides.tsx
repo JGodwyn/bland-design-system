@@ -131,7 +131,7 @@ function CyclingTabs({ live }: PartProps) {
 
 function FlippingToggle({ live }: PartProps) {
   const i = useCycle(live, useContext(LiveTiming).toggleMs, 2);
-  return <Toggle size="md" checked={i === 0} onChange={() => {}} aria-label="Dark mode" />;
+  return <Toggle size="xl" checked={i === 0} onChange={() => {}} aria-label="Dark mode" />;
 }
 
 function OpeningAccordion({ live }: PartProps) {

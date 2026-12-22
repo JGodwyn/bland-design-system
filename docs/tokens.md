@@ -169,3 +169,15 @@ Same day again (Godwin: dark cells too bright, row lines invisible): `Table/surf
 ## Sync of 2026-12-17 (File Upload thumbnails)
 
 One Sizing variable added for the File Upload redesign: `file-upload/thumbnail` (80, alias of `unit/80`). Descriptions of `FileUpload/surface` and `FileUpload/close` (now unused) rewritten; `Surface/surface-600`'s description caught up with Notification's countdown. The check also listed 13 `Purple/*` and `popover/width-sm` descriptions: the repo held `&#39;` where Figma has an apostrophe, left from the Figma MCP's output; Figma Bridge returns them clean, so they were taken too. It reported all 15 elevation styles as changed, the known false alarm (compared, equal), so the collections and styles were left alone. `--apply`, `npm run tokens` (636 emitted). Checksum 678 / `e22678a9`, equal in Figma and the repo.
+
+## Sync of 2026-12-22 (Slider thick track)
+Three Sizing variables added in Figma for the Slider's thick line: `slider/track-thick-sm`, `-md`, `-lg` (unit/8, 12, 16). `Slider/surface-track` (Theme, Neutral0 light) was already in the raw export from an earlier sync the same day; its dark value, Neutral500, was set by Godwin and synced later that day (690 variables, checksum `a6b35a04`). Drift: 3 added; `--apply`, `npm run tokens` (647 emitted). Checksum 690 / `9bb65014`, equal in Figma and the repo.
+
+## Sync of 2026-12-22 (Progress-bar)
+Added `Progress/bar-track` (Theme, Surface/surface-100 light, Surface/surface-300 dark, set by Godwin by hand), `progress/track-lg` and `-xl` (24, 32) and `duration/progress` (1600ms). `progress/track-sm` and `-md` went from 4 and 8 to 12 and 16. Checksum 690 / 50fa87a1.
+
+## Sync of 2026-12-22 (Slider icon)
+One Theme variable added: `Slider/icon` (Neutral600 light; dark is white until Godwin links it to Neutral50). Drift: 1 added; 648 emitted, checksum 691 / `aeb96c86`, equal in Figma and the repo.
+
+## Sync of 2026-12-22 (Body bold weight)
+Godwin: regular and bold body text looked too alike. In Figma `Body/body-lg-bold`, `-md-bold`, `-sm-bold` and `body-lg-bold-underline` now bind `weight/semibold` (Inter Semi Bold, 600) instead of `weight/medium` (500); `weight/medium` stays for the Code title and heading styles, and both weight descriptions say so. Full export through Figma Bridge (only those two variables and four styles differed; Figma returned the chunks in a different order), `npm run tokens` (647 emitted). Checksum 690 / `dc454a5`, equal in Figma and the repo.

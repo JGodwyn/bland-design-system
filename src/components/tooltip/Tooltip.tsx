@@ -138,8 +138,13 @@ export function Tooltip({
     transform: false,
     platform: zoomAwarePlatform,
     middleware: [
-      // The pointer's tip sits tooltip/offset from the trigger.
-      offset(({ elements }) => tokenPx(elements.floating, '--tooltip-pointer-depth') + tokenPx(elements.floating, '--tooltip-offset')),
+      // The pointer's tip sits tooltip/offset from the trigger; the pointer tucks space-xs into the content box
+      // (tooltip.css, --_pointer-overlap), so it reaches pointer-depth less space-xs past the box.
+      offset(({ elements }) =>
+        tokenPx(elements.floating, '--tooltip-pointer-depth') -
+        tokenPx(elements.floating, '--space-xs') +
+        tokenPx(elements.floating, '--tooltip-offset'),
+      ),
       flip(),
       // Slides along the edge to stay on screen, but never past the trigger (limitShift), so it stays attached.
       shift(({ elements }) => ({ padding: tokenPx(elements.floating, '--space-sm'), limiter: limitShift() })),

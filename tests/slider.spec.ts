@@ -13,6 +13,12 @@ async function pointAt(page: Page, groupName: string, fraction: number) {
   return { x: rail.x + rail.width * fraction, y: track.y + track.height / 2 };
 }
 
+/** Waits for a slider's glide to a new value to end. */
+const settled = (page: Page, groupName: string) =>
+  group(page, groupName).evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+  });
+
 test.beforeEach(async ({ page }) => {
   await openStory(page, 'slider', 'light');
 });
@@ -56,6 +62,7 @@ test('a press on the track moves the thumb there, and a drag follows the pointer
   const at = await pointAt(page, 'Single md', 0.8);
   await page.mouse.click(at.x, at.y);
   await expect(input).toHaveValue('80');
+  await settled(page, 'Single md');
   const thumb = (await thumbOf(input).boundingBox())!;
   await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
   await page.mouse.down();
@@ -161,6 +168,7 @@ test('snap: a drag and a track press land on the nearest checkpoint', async ({ p
   const near = await pointAt(page, 'Snap single', 0.68);
   await page.mouse.click(near.x, near.y);
   await expect(input).toHaveValue('75');
+  await settled(page, 'Snap single');
   const thumb = (await thumbOf(input).boundingBox())!;
   await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
   await page.mouse.down();
@@ -168,6 +176,7 @@ test('snap: a drag and a track press land on the nearest checkpoint', async ({ p
   await page.mouse.move(to.x, to.y, { steps: 8 });
   await expect(input).toHaveValue('25');
   // The thumb sits on its checkpoint, not under the pointer.
+  await settled(page, 'Snap single');
   const moved = (await thumbOf(input).boundingBox())!;
   const at = await pointAt(page, 'Snap single', 0.25);
   expect(Math.abs(moved.x + moved.width / 2 - at.x)).toBeLessThan(1);
@@ -262,5 +271,121 @@ for (const theme of themes) {
     await expect(page).toHaveScreenshot(`slider-tooltip-${theme}.png`, {
       clip: { x: box.x - 16, y: box.y - 64, width: box.width + 32, height: box.height + 80 },
     });
+  });
+}
+
+test('track="thick": bars slider/track-thick-* high, corners rad-xs on sm and rad-sm on md and lg', async ({ page }) => {
+  for (const [size, height, radius] of [
+    ['sm', 8, '2px'],
+    ['md', 12, '4px'],
+    ['lg', 16, '4px'],
+  ] as const) {
+    const bar = group(page, `Thick ${size}`).locator('.bland-slider__bar[data-part="active"]');
+    expect((await bar.boundingBox())!.height).toBe(height);
+    // .bland-smooth draws twice the radius as a superellipse where the browser can, else the plain radius.
+    const smooth = await page.evaluate(() => CSS.supports('corner-shape: superellipse(2)'));
+    await expect(bar).toHaveCSS('border-radius', smooth ? `${parseInt(radius) * 2}px` : radius);
+  }
+});
+
+test('inset: a tray around a fill that is nothing at the minimum and fills the tray at the maximum', async ({ page }) => {
+  const smooth = await page.evaluate(() => CSS.supports('corner-shape: superellipse(2)'));
+  for (const [size, tray, fill, gripInset] of [
+    ['sm', 28, 24, 4],
+    ['md', 36, 32, 6],
+    ['lg', 44, 40, 6],
+  ] as const) {
+    const g = group(page, `Inset ${size}`);
+    const t = (await g.locator('.bland-slider__track').boundingBox())!;
+    const f = (await g.locator('.bland-slider__fill').boundingBox())!;
+    const grip = (await g.locator('.bland-slider__grip').boundingBox())!;
+    expect([t.height, f.height, f.x - t.x, f.y - t.y]).toEqual([tray, fill, 2, 2]);
+    expect(f.width).toBeCloseTo(0.52 * (t.width - 4), 0);
+    expect(f.x + f.width - (grip.x + grip.width)).toBeCloseTo(gripInset, 0);
+    // rad-sm at every size.
+    await expect(g.locator('.bland-slider__track')).toHaveCSS('border-radius', smooth ? '8px' : '4px');
+    await expect(g.locator('.bland-slider__thumb')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+  const width = (name: string) => group(page, name).locator('.bland-slider__fill').evaluate((el) => el.getBoundingClientRect().width);
+  const t = (await group(page, 'Inset at 100').locator('.bland-slider__track').boundingBox())!;
+  expect(await width('Inset at 0')).toBe(0);
+  expect(await width('Inset at 100')).toBe(t.width - 4);
+});
+
+test('inset: the icon, the value and the grip each turn off; the value follows the keys', async ({ page }) => {
+  const g = group(page, 'Inset md');
+  await expect(g.locator('.bland-slider__icon')).toHaveCount(1);
+  await expect(g.locator('.bland-slider__grip')).toHaveCount(1);
+  await expect(g.locator('.bland-slider__value')).toHaveText('52');
+  await expect(g.locator('.bland-slider__value')).toHaveAttribute('aria-hidden', 'true');
+  await expect(group(page, 'Inset, no icon').locator('.bland-slider__icon')).toHaveCount(0);
+  await expect(group(page, 'Inset, no value').locator('.bland-slider__value')).toHaveCount(0);
+  await expect(group(page, 'Inset, no grip').locator('.bland-slider__grip')).toHaveCount(0);
+  const input = slider(page, 'Inset md');
+  await input.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(g.locator('.bland-slider__value')).toHaveText('53');
+  // No visible thumb: keyboard focus rings the tray.
+  await expect(g.locator('.bland-slider__track')).toHaveCSS('outline-style', 'solid');
+  await expect(g.locator('.bland-slider__thumb')).toHaveCSS('outline-style', 'none');
+  // The value shows in the tray, so no tooltip.
+  await expect(page.locator('.bland-tooltip:popover-open')).toHaveCount(0);
+});
+
+test('inset: a press on the tray moves the fill there, a drag follows the pointer, down to nothing', async ({ page }) => {
+  const input = slider(page, 'Inset lg');
+  await group(page, 'Inset lg').scrollIntoViewIfNeeded();
+  const at = await pointAt(page, 'Inset lg', 0.8);
+  await page.mouse.click(at.x, at.y);
+  await expect(input).toHaveValue('80');
+  const fill = group(page, 'Inset lg').locator('.bland-slider__fill');
+  const end = () => fill.evaluate((el) => el.getBoundingClientRect().right);
+  // The fill's end glides to the pointer.
+  await expect.poll(async () => Math.abs((await end()) - at.x)).toBeLessThan(2);
+  await page.mouse.move(await end(), at.y);
+  await page.mouse.down();
+  const to = await pointAt(page, 'Inset lg', 0.3);
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await expect(input).toHaveValue('30');
+  expect(Math.abs((await end()) - to.x)).toBeLessThan(2);
+  await page.mouse.move(to.x - 200, to.y, { steps: 4 });
+  await expect(input).toHaveValue('0');
+  expect(await fill.evaluate((el) => el.getBoundingClientRect().width)).toBe(0);
+  await page.mouse.up();
+});
+
+/** The fill or active bar's end each frame for 300ms after `act`, in page px. */
+async function endsAfter(page: Page, name: string, part: string, act: () => Promise<void>) {
+  const el = group(page, name).locator(part);
+  await el.evaluate((node) => {
+    const seen: number[] = [];
+    (window as unknown as { seen: number[] }).seen = seen;
+    const tick = () => {
+      seen.push(node.getBoundingClientRect().right);
+      if (seen.length < 600) requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await act();
+  await page.waitForTimeout(300);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  return [...new Set(seen.map((x) => Math.round(x)))];
+}
+
+for (const [name, part] of [
+  ['Single md', '.bland-slider__bar[data-part="active"]'],
+  ['Inset md', '.bland-slider__fill'],
+] as const) {
+  test(`${name}: a press glides, an arrow key and reduced motion go at once`, async ({ page }) => {
+    await group(page, name).scrollIntoViewIfNeeded();
+    const press = async (fraction: number) => {
+      const at = await pointAt(page, name, fraction);
+      await page.mouse.click(at.x, at.y);
+    };
+    expect((await endsAfter(page, name, part, () => press(0.9))).length).toBeGreaterThan(3);
+    await slider(page, name).focus();
+    expect((await endsAfter(page, name, part, () => page.keyboard.press('Home'))).length).toBeLessThanOrEqual(2);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect((await endsAfter(page, name, part, () => press(0.7))).length).toBeLessThanOrEqual(2);
   });
 }

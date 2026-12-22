@@ -4,6 +4,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import Module from 'node:module';
 import { join, resolve } from 'node:path';
+import { bySize } from '../playground/docs/sizeOrder';
 
 // The project compiles with TypeScript 7, which has no JavaScript API. react-docgen-typescript needs
 // one, so its `require('typescript')` is pointed at the typescript5 alias (typescript@5.9) instead.
@@ -38,7 +39,7 @@ for (const doc of parser.parse(files)) {
     return {
       name: p.name,
       type: p.type.raw ?? p.type.name,
-      ...(p.type.name === 'enum' && values && { options: values }),
+      ...(p.type.name === 'enum' && values && { options: bySize(values) }),
       required: p.required,
       ...(p.defaultValue?.value !== undefined && { default: String(p.defaultValue.value).replace(/^'|'$/g, '') }),
       description: p.description,

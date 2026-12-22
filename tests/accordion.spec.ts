@@ -115,7 +115,7 @@ test('headers are 32 (sm) and 40 (md); flush drops the fill and the side padding
 
 test('the title is bold while open', async ({ page }) => {
   expect(await style(header(page.getByTestId('closed-sm')), 'font-weight')).toBe('400');
-  expect(await style(header(page.getByTestId('open-sm')), 'font-weight')).toBe('500');
+  expect(await style(header(page.getByTestId('open-sm')), 'font-weight')).toBe('600');
 });
 
 test('hover: the default header fills surface-field-hover, the flush title underlines', async ({ page }) => {

@@ -88,8 +88,10 @@
   color: inherit;
 }
 
-/* No size: the icon follows the surrounding text. */
+/* No size: the icon follows the surrounding text. The slot's size can't read 1em, so icon/sm picks the light stroke. */
 .bland-link:not([data-size]) .bland-link__icon {
+  --bland-icon-size: var(--icon-sm);
+
   width: 1em;
   height: 1em;
 }

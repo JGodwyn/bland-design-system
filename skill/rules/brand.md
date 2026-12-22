@@ -106,4 +106,4 @@ h1, h2 { font-family: "Lora", serif; }
 npx bland-ui brand "#ff5a1f" --font-body "Söhne" --font-heading "Lora" --fix --out src/brand.css
 ```
 
-`--font-body` (Body styles), `--font-heading` (Display, Heading, Title; the body font until set), `--font-code` (Code). Load the font files yourself with the weights Bland uses: body 400 and 500, heading 600, code 400, 500 and 600.
+`--font-body` (Body styles), `--font-heading` (Display, Heading, Title; the body font until set), `--font-code` (Code). Load the font files yourself with the weights Bland uses: body 400 and 600, heading 600, code 400, 500 and 600.

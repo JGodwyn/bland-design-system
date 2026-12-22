@@ -39,16 +39,13 @@
   min-width: 56px; /* Figma's; no token */
   text-align: center;
 }
-/* Icon Button xs with Figma's fill, corners and icon/sm caret at stroke-md. */
+/* Icon Button xs with Figma's fill, corners and icon/sm caret. */
 .docs-log-year .bland-icon-button.bland-button {
   --bland-radius: var(--rad-sm);
   --bland-icon-size: var(--icon-sm);
 }
 .docs-log-year .bland-icon-button.bland-button:not(:hover, :active) {
   background-color: var(--surface-alpha);
-}
-.docs-log-year .bland-icon-button.bland-button .bland-icon > svg[stroke] {
-  stroke-width: var(--stroke-md);
 }
 .docs-log-scroll {
   align-self: stretch;

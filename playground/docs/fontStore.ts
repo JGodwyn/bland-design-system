@@ -86,8 +86,8 @@ export function pickedFonts(all: FontPicks = picks): Fonts {
 }
 
 /**
- * The Fontsource packages a project installs for the picks, each with the weights its roles use: body 400 and 500
- * (and 600 while headings follow it), heading 600, code 400, 500 and 600. Inter and Geist Mono are left out:
+ * The Fontsource packages a project installs for the picks, each with the weights its roles use: body 400 and 600
+ * (Body -bold is 600 since 2026-12-22), heading 600, code 400, 500 and 600. Inter and Geist Mono are left out:
  * bland-ui/fonts.css loads them.
  */
 export function fontInstalls(all: FontPicks = picks): { pkg: string; weights: number[] }[] {
@@ -99,7 +99,7 @@ export function fontInstalls(all: FontPicks = picks): { pkg: string; weights: nu
     for (const w of weights) set.add(w);
     out.set(preset.pkg, set);
   };
-  add(all.body, all.heading ? [400, 500] : [400, 500, 600]);
+  add(all.body, [400, 600]);
   add(all.heading, [600]);
   add(all.code, [400, 500, 600]);
   return [...out].map(([pkg, w]) => ({ pkg, weights: [...w].sort((a, b) => a - b) }));

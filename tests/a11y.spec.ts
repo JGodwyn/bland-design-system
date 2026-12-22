@@ -9,10 +9,14 @@ import { openStory, storyIds, themes } from './stories';
  * - Danger primary Indicator and Badge labels stay white in dark (3.7:1), on purpose (CLAUDE.md, "Dark mode").
  * - Success primary Indicator and Badge labels stay white in light (4.47:1, just under 4.5:1), on purpose:
  *   Godwin kept the look on 2026-10-18 (CLAUDE.md, "Dark mode"; INTERFACE.md §1).
+ * - The inset Slider's value stays white in dark where the fill runs under it (4.17:1), on purpose: Godwin kept
+ *   Neutral500 on 2026-12-22 (CLAUDE.md, "Dark mode"). Only the full slider: elsewhere the value is on the tray.
+ * - The secondary danger Toast's text-danger label on surface-danger-light is 4.32:1 in light, on purpose: Godwin kept
+ *   Figma's red on 2026-12-22 (CLAUDE.md, "Dark mode").
  */
 const knownContrast: Record<(typeof themes)[number], string[]> = {
-  light: ['.bland-indicator[data-emotion="success"][data-type="primary"]', '.bland-badge[data-emotion="success"][data-type="primary"]'],
-  dark: ['.bland-indicator[data-emotion="danger"][data-type="primary"]', '.bland-badge[data-emotion="danger"][data-type="primary"]'],
+  light: ['.bland-indicator[data-emotion="success"][data-type="primary"]', '.bland-badge[data-emotion="success"][data-type="primary"]', '.bland-toast[data-status="danger"][data-type="secondary"] > .bland-toast__label'],
+  dark: ['.bland-indicator[data-emotion="danger"][data-type="primary"]', '.bland-badge[data-emotion="danger"][data-type="primary"]', '.bland-slider[aria-label="Inset at 100"] .bland-slider__value'],
 };
 
 /**

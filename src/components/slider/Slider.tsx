@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from 'react';
 import {
   mergeProps,
   useFocusRing,
@@ -11,15 +11,20 @@ import {
   VisuallyHidden,
 } from 'react-aria';
 import { useNumberFieldState, useSliderState, type SliderState } from 'react-stately';
+import { Icon } from '../icon/Icon';
 import { TextInput } from '../text-input/TextInput';
 import { Tooltip } from '../tooltip/Tooltip';
 import './slider.css';
 
 export type SliderSize = 'sm' | 'md' | 'lg';
 export type SliderType = 'single' | 'double';
+export type SliderTrack = 'thin' | 'thick' | 'inset';
 
 interface SliderBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** The thumb, 16, 20 or 24, and the row it sits in, 24, 32 or 40. Default sm. */
+  /**
+   * The thumb, 16, 20 or 24, and the row it sits in, 24, 32 or 40. Default sm. On an inset slider, the fill's
+   * height, 24, 32 or 40, in a tray 28, 36 or 44 high.
+   */
   size?: SliderSize;
   /** The lowest value. Default 0. */
   min?: number;
@@ -44,7 +49,10 @@ interface SliderBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultV
    * on Enter or blur. A range gets two, the start before the track and the end after it.
    */
   inputField?: boolean;
-  /** Shows the value over a thumb while it is hovered, focused from the keyboard or dragged. Default true. */
+  /**
+   * Shows the value over a thumb while it is hovered, focused from the keyboard or dragged. Default true; on an inset
+   * slider, true only when `showValue` is off.
+   */
   tooltip?: boolean;
   /** How values read in the tooltip, the labels, the fields and to screen readers, as `Intl.NumberFormat` options (`{ style: 'percent' }` expects 0 to 1). */
   formatOptions?: Intl.NumberFormatOptions;
@@ -61,6 +69,17 @@ interface SliderBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultV
 export interface SliderSingleProps extends SliderBaseProps {
   /** One thumb for a value (default), or two for a range. */
   type?: 'single';
+  /**
+   * `thin` (default): a 4px line with a round thumb. `thick`: an 8, 12 or 16px line. `inset`: a tray holding a fill
+   * that grows from the start to the value; the fill's end is the handle.
+   */
+  track?: SliderTrack;
+  /** Inset only: an icon at the start of the tray (any SVG), sized and colored by the slider. */
+  icon?: ReactNode;
+  /** Inset only: the value at the end of the tray. Default true. */
+  showValue?: boolean;
+  /** Inset only: the grip line near the fill's end. Default true. */
+  grip?: boolean;
   /** The value, controlled. Pair it with `onValueChange`. */
   value?: number;
   /** The value at first, uncontrolled. Defaults to `min`. */
@@ -74,6 +93,8 @@ export interface SliderSingleProps extends SliderBaseProps {
 export interface SliderDoubleProps extends SliderBaseProps {
   /** One thumb for a value (default), or two for a range. */
   type: 'double';
+  /** `thin` (default) or `thick`. A range is always a line with two thumbs, never inset. */
+  track?: Exclude<SliderTrack, 'inset'>;
   /** The range `[start, end]`, controlled. Pair it with `onValueChange`. */
   value?: readonly [number, number];
   /** The range at first, uncontrolled. Defaults to `[min, max]`. */
@@ -121,6 +142,34 @@ function snapValues(next: number[], current: number[], points: number[], fromKey
     out[i] = pick;
   });
   return out;
+}
+
+/** The keys that move a thumb. */
+const movingKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+
+/**
+ * A press glides the thumb to the pointer; once the pointer has moved on (past a hand's jitter) the slider has to stay
+ * under it, so `data-direct` turns the glide off until the pointer is let go. Set on the element, not through state:
+ * it has to be there before the move's own render.
+ */
+function followPointer(root: HTMLElement, down: PointerEvent) {
+  const end = new AbortController();
+  const on = { signal: end.signal, capture: true };
+  root.removeAttribute('data-direct');
+  window.addEventListener(
+    'pointermove',
+    (move) => {
+      if (move.pointerId === down.pointerId && Math.abs(move.clientX - down.clientX) > 3) root.toggleAttribute('data-direct', true);
+    },
+    on,
+  );
+  const stop = (up: PointerEvent) => {
+    if (up.pointerId !== down.pointerId) return;
+    root.removeAttribute('data-direct');
+    end.abort();
+  };
+  window.addEventListener('pointerup', stop, on);
+  window.addEventListener('pointercancel', stop, on);
 }
 
 /** A thumb: Figma `_knob`, a circle with a dot, over a visually hidden range input that takes focus and keys. */
@@ -247,6 +296,10 @@ function ValueField({
 export function Slider(props: SliderProps) {
   const {
     type = 'single',
+    track = 'thin',
+    icon,
+    showValue = true,
+    grip = true,
     size = 'sm',
     min = 0,
     max = 100,
@@ -254,7 +307,7 @@ export function Slider(props: SliderProps) {
     labels = true,
     snap = false,
     inputField = false,
-    tooltip = true,
+    tooltip: _tooltip,
     formatOptions,
     disabled = false,
     name,
@@ -276,8 +329,16 @@ export function Slider(props: SliderProps) {
     onValueChange?: (value: never) => void;
     onValueCommit?: (value: never) => void;
     thumbLabels?: readonly [string, string];
+    track?: SliderTrack;
+    icon?: ReactNode;
+    showValue?: boolean;
+    grip?: boolean;
   };
   const double = type === 'double';
+  // A range is always a line: two fills from one tray read as nothing.
+  const inset = track === 'inset' && !double;
+  // The inset slider shows its value in the tray, so its tooltip is off unless the value is hidden.
+  const tooltip = _tooltip ?? (inset ? !showValue : true);
   const thumbLabels = _thumbLabels ?? ['Minimum', 'Maximum'];
   const autoId = useId();
   const groupId = id ?? `${autoId}slider`;
@@ -343,7 +404,7 @@ export function Slider(props: SliderProps) {
 
   const bar = (part: 'active' | 'inactive', start?: number, end?: number) => (
     <span
-      className="bland-slider__bar"
+      className={`bland-slider__bar${track === 'thick' ? ' bland-smooth' : ''}`}
       data-part={part}
       data-start={start !== undefined || undefined}
       data-end={end !== undefined || undefined}
@@ -351,16 +412,29 @@ export function Slider(props: SliderProps) {
     />
   );
   const p = state.values.map((_, i) => state.getThumbPercent(i));
+  // Few, far apart values: a drag hops from one to the next, so each hop glides.
+  const hops = snapping || (max - min) / step <= 20;
 
   return (
     <div
       {...mergeProps(rest, groupProps)}
       onKeyDownCapture={(event) => {
         fromKey.current = (event.target as HTMLElement).matches('input[type="range"]');
+        // Arrow keys repeat, so what they move goes there at once.
+        if (fromKey.current && movingKeys.has(event.key)) event.currentTarget.toggleAttribute('data-direct', true);
         rest.onKeyDownCapture?.(event);
+      }}
+      onKeyUpCapture={(event) => {
+        event.currentTarget.removeAttribute('data-direct');
+        rest.onKeyUpCapture?.(event);
+      }}
+      onBlurCapture={(event) => {
+        event.currentTarget.removeAttribute('data-direct');
+        rest.onBlurCapture?.(event);
       }}
       onPointerDownCapture={(event) => {
         fromKey.current = false;
+        if (!hops && (event.target as HTMLElement).closest('.bland-slider__track')) followPointer(event.currentTarget, event.nativeEvent);
         rest.onPointerDownCapture?.(event);
       }}
       className={`bland-slider${className ? ` ${className}` : ''}`}
@@ -368,13 +442,28 @@ export function Slider(props: SliderProps) {
       style={style}
       data-size={size}
       data-type={double ? 'double' : 'single'}
+      data-track={inset ? 'inset' : track === 'thick' ? 'thick' : undefined}
       data-input={inputField ? (double ? 'both' : 'end') : undefined}
       data-disabled={disabled || undefined}
     >
       {inputField && double && <ValueField state={state} index={0} size={size} formatOptions={formatOptions} labelledBy={fieldName(0)} />}
-      <div {...trackProps} className="bland-slider__track">
+      <div {...trackProps} className={`bland-slider__track${inset ? ' bland-smooth' : ''}`}>
         <span ref={railRef} className="bland-slider__rail" />
-        {double ? (
+        {inset ? (
+          <>
+            <span className="bland-slider__fill bland-smooth" style={{ '--_p': p[0] } as CSSProperties} />
+            {icon && <Icon className="bland-slider__icon">{icon}</Icon>}
+            <span className="bland-slider__grip-area">
+              {grip && <span className="bland-slider__grip" style={{ '--_p': p[0] } as CSSProperties} />}
+            </span>
+            {showValue && (
+              // The range input already reads the value.
+              <span className="bland-slider__value" aria-hidden="true">
+                {state.getThumbValueLabel(0)}
+              </span>
+            )}
+          </>
+        ) : double ? (
           <>
             {bar('inactive', undefined, p[0])}
             {bar('active', p[0], p[1])}

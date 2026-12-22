@@ -1,7 +1,7 @@
 /*
  * Toast and Toaster (Figma: Toast page, set "Toast"). Status tokens and the icon come from message.css.
  *
- *   <div class="bland-toast bland-message bland-smooth" data-status="success">
+ *   <div class="bland-toast bland-message bland-smooth" data-status="success" data-type="primary">
  *     <span class="bland-icon bland-message__icon">…</span>
  *     <span class="bland-toast__label">Changes saved</span>
  *   </div>
@@ -14,23 +14,48 @@
  */
 
 .bland-toast {
+  /* primary: white content in both modes, the strong surfaces keep the same step in light and dark. */
+  --_t-icon: var(--icon-on-color);
+  --_t-text: var(--text-on-color);
+  --_t-border: transparent;
+
   width: fit-content;
   max-width: min(100%, var(--toast-max-width));
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
   background-color: var(--_s-surface-strong);
-  box-shadow: var(--_s-elevation);
+  box-shadow:
+    inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--_t-border),
+    var(--_s-elevation-far);
 }
 
-/* White content in both modes: the strong surfaces keep the same step in light and dark. */
+/* Optical padding (Godwin 2026-12-22, as Button's): the side holding the icon is one step tighter, space-sm. */
+.bland-toast:has(> .bland-message__icon) {
+  padding-inline-start: var(--space-sm);
+}
+
+/* secondary (Godwin 2026-12-22): the light status fill, a status border inside, text and icon in the status color. */
+.bland-toast[data-type="secondary"] {
+  --_t-icon: var(--_s-icon);
+  --_t-text: var(--_s-text);
+  --_t-border: var(--_s-border);
+
+  background-color: var(--_s-surface-light);
+}
+
+/* Figma's info toast text is text-brand, where Alert's info text is text-bold. */
+.bland-toast[data-type="secondary"][data-status="info"] {
+  --_t-text: var(--text-brand);
+}
+
 .bland-toast .bland-message__icon {
-  color: var(--icon-on-color);
+  color: var(--_t-icon);
 }
 
 .bland-toast__label {
   flex: 1 1 auto;
   min-width: var(--space-none);
-  color: var(--text-on-color);
+  color: var(--_t-text);
   font: var(--type-body-lg-bold);
 }
 

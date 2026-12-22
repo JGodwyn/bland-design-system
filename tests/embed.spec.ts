@@ -132,7 +132,10 @@ test('no axe violations', async ({ page }) => {
   await page.goto(embed);
   await expect(section(page)).toHaveAttribute('data-shown', 'true');
   // Let the cards' pop-in finish: mid-animation, a card's text is checked against a half-faded ground.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  // Looping animations (a ProgressBar's stripes) never finish: wait for the ones that end.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)),
+  );
   // The showcase only, as the landing page's own axe test does: the page around it is a frame's shell.
   const results = await new AxeBuilder({ page }).include('section.showcase').analyze();
   expect(results.violations).toEqual([]);

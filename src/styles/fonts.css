@@ -1,7 +1,9 @@
 /*
  * Bland's fonts, self-hosted through Fontsource so no page depends on Google Fonts.
- * Only the weights the text styles use: Inter 400/500/600 (weight/regular, medium, semibold)
- * and Geist Mono 400/500/600 (weight/regular, medium, mono-semibold; 500 since 2026-11-23 for Code/title-lg and the Code heading styles). Family names match --font-body (and --font-heading, which follows it) and --font-code.
+ * The weights the text styles use: Inter 400 (weight/regular, Body) and 600 (weight/semibold: the Body -bold styles
+ * since 2026-12-22, Title, Heading, Display), and Geist Mono 400/500/600 (weight/regular, medium, mono-semibold; 500 since
+ * 2026-11-23 for Code/title-lg and the Code heading styles). Inter 500 stays for text that sets it (the landing page);
+ * a file downloads only when text uses it. Family names match --font-body (and --font-heading, which follows it) and --font-code.
  * Shipped as bland-ui/fonts.css; a project that already loads these fonts, or sets its own --font-body,
  * --font-heading and --font-code in brand.css (docs/brand.md, "Fonts"), can skip it.
  */
