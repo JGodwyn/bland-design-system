@@ -3270,3 +3270,11 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Secondary danger Toast label 4.32:1 in light: Godwin kept it as an exception (CLAUDE.md, a11y.spec knownContrast).
 - `tsc -p tsconfig.build.json` failed on `process` in ProgressBar's deprecation warning: declared it as Toggle and Modal do.
 - Full `npm test`: 1969 passed; the failures above fixed and rerun; WebKit feature-row:136 is the known flaky one. `test:package` passes.
+
+## CLAUDE.md slimmed, handoff for a Claude Code project (2026-12-26)
+
+- Godwin is moving Bland to a Claude Code project (cloud threads that each load `CLAUDE.md`), and asked for a slimmer file and a handoff.
+- `CLAUDE.md` went from 264 lines / 115 KB to 177 / 22 KB. Moved word for word: the component map to `docs/component-map.md`, the repo tree and scripts to `docs/commands.md`, the roadmap to `docs/roadmap.md` (open items stay in both), the token collections table to `docs/tokens.md`, "Collections". The rules and their headings stayed, since code comments cite them.
+- Checked line by line against the old file: only the two sentences that pointed at sections "below" changed. Pointers updated in README, `docs/README.md`, `docs/components.md`, `docs/agent-skill.md` and `site/vite.config.ts` (a comment).
+- `HANDOFF.md` at the root: project instructions to paste, cloud environment, what stays on the Mac, a first thread. The cloud setup is untested.
+- `npm run typecheck` and `npm run test:lint` pass; Playwright not run (no component, style or page changed).

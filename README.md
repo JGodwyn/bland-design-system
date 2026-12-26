@@ -177,7 +177,7 @@ The docs site shows every token and component with live controls, in both themes
 
 ## Developing Bland
 
-See `CLAUDE.md` for the commands and rules, `docs/components.md` to build a component, `docs/tokens.md` to sync tokens from Figma, and `docs/release.md` to publish.
+See `CLAUDE.md` for the rules, `docs/commands.md` for every command, `docs/components.md` to build a component, `docs/tokens.md` to sync tokens from Figma, and `docs/release.md` to publish.
 
 ## License
 

@@ -93,7 +93,7 @@ function siteAddress(): Plugin {
       const urls = [`${site}/`, `${site}/docs/`].map((u) => `  <url><loc>${u}</loc></url>`).join('\n');
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
       // Agentic Resource Discovery (agenticresourcediscovery.org/spec): one entry, the llms.txt summary. The
-      // agent skill joins it once it ships (CLAUDE.md roadmap).
+      // agent skill joins it once it ships (docs/roadmap.md).
       const host = new URL(site).hostname;
       const ard = {
         entries: [

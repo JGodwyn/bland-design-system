@@ -48,7 +48,7 @@ Raw material for the agent skill: what an agent needs to know to build a project
 
 ## Using components
 
-- The component map in `CLAUDE.md` is the prop reference (Figma name → prop); the docs site shows each with live props.
+- The component map (`docs/component-map.md`) is the prop reference (Figma name → prop); the docs site shows each with live props.
 - Phones: Bland's components fit 320px wide; DateRangePicker stacks its fields below 640. Give wide content (Table, code) its own sideways scroll and never let the page scroll sideways; in a CSS grid that means `minmax(0, 1fr)` columns.
 - Copy buttons (CodeSnippet, CodeText) work on plain-http pages too (a fallback), so a phone on the LAN can copy.
 - Icons: Bland ships none for the project; pass any SVG (Phosphor React recommended). Icon-only controls need `aria-label`.

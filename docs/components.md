@@ -1,11 +1,11 @@
 # Building components
 
-How every Bland component is built, so components made in separate chats come out the same. Read `CLAUDE.md` and `INTERFACE.md` first: their rules, decisions and component map apply here. Skim `LEARNINGS.md` for the area you're touching.
+How every Bland component is built, so components made in separate chats come out the same. Read `CLAUDE.md` and `INTERFACE.md` first: their rules and decisions apply here, as does the component's row in `component-map.md`. Skim `LEARNINGS.md` for the area you're touching.
 
 ## Before you start
 
 1. Find the component set in Figma (file `32J76yQH71a7sENjf60RqD`) and read its description and every property. Read the variable bindings of its variants with a read-only script through Figma Bridge (`figma.md`, "Reaching Figma"): fills, strokes, padding, gap, radius, size and text style per variant. Build from those bindings, never from screenshots alone.
-2. Check the component map row in `CLAUDE.md` and the dependency waves below. If your component nests another one (a Badge's Indicator, a Toast's Icon Button), use the built one; if it isn't built yet, stop and say so.
+2. Check the component's row in `docs/component-map.md` and the dependency waves below. If your component nests another one (a Badge's Indicator, a Toast's Icon Button), use the built one; if it isn't built yet, stop and say so.
 3. Set the task to in progress in the [Bland Build Tracker](https://claude.ai/code/artifact/6bcbb578-c0e8-411f-a75c-966e611e0134).
 
 ## Files
@@ -94,7 +94,7 @@ Anything that can scroll uses `<ScrollArea>` (`src/components/scroll-area/Scroll
 - [ ] Every Figma variant and property is covered; differences from Figma are written down in the component map row.
 - [ ] `npm run lint:css`, `npm run typecheck` and `npm test` pass.
 - [ ] The story shows every state, and the screenshots were looked at.
-- [ ] The component map row in `CLAUDE.md` has the import and the prop mapping.
+- [ ] The component's row in `docs/component-map.md` has the import and the prop mapping.
 - [ ] The tracker doc shows it done, with a log row.
 - [ ] `EXECUTIONS.md` has a section for the task; anything decided is in `INTERFACE.md` and anything surprising in `LEARNINGS.md`.
 

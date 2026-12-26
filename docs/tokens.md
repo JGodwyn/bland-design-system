@@ -95,7 +95,22 @@ This supports both an explicit switch and the system preference. Which one the p
 
 ## Collections
 
-Twelve collections; the table in `CLAUDE.md` lists what each holds. Emitted: `Theme` (Light and Dark), `Spacing`, `Corner Radius`, `Stroke`, `Effects`, `Sizing`, `Motion`, `Breakpoints`, plus the elevation and text styles. Hidden and never emitted: `_Core Colors`, `_Functional Colors`, `_Units`, `_Typography`.
+Twelve collections; the table below lists what each holds. Emitted: `Theme` (Light and Dark), `Spacing`, `Corner Radius`, `Stroke`, `Effects`, `Sizing`, `Motion`, `Breakpoints`, plus the elevation and text styles. Hidden and never emitted: `_Core Colors`, `_Functional Colors`, `_Units`, `_Typography`.
+
+| Collection | Layer | Modes | Holds |
+| --- | --- | --- | --- |
+| `_Core Colors` | Primitive, hidden | 1 | `Brand/*`, `Neutral/*`, `Purple/*` (OKLCH) + `Alpha/AlphaN` tints (Neutral also `AlphaWhite6`, `AlphaWhite10`; Brand also `AlphaDeep6`/`10` from Brand950 and `AlphaPale6`/`10` from Brand50, the field fills). Primitive names have no dash (`Brand100`, `AlphaDeep6`; Godwin 2026-11-23), unlike Theme names (`surface-100`) |
+| `_Functional Colors` | Primitive, hidden | 1 | `Red/*`, `Green/*`, `Amber/*` + alphas |
+| `_Units` | Primitive, hidden | 1 | `unit/0`–`unit/640`, `unit/0-5`, `unit/1-5`, `unit/full` |
+| `Theme` | Semantic + component | Light, Dark | `Text/`, `Icon/`, `Surface/` (numbered steps plus `surface-sunken`, `-raised`, `-raised-hover`, and the see-through `surface-field`, `-field-hover`, `surface-alpha`, `-alpha-hover`), `Border/`, `Shadow/`, `Scrollbar/`, `Fade/`, one group per component (`Button/`, `Indicator/`, `Badge/`, `Toggle/`, `TextInput/`, `Menu/`, `Table/`, `Messaging/`, `Code/`, …) |
+| `Spacing` | Scale | 1 | `space-none` 0 – `space-9xl` 256, `Layout/margin-desktop` 152, `Layout/margin-mobile` 24, `Layout/columns-mobile` 4, `-tablet` 6, `-desktop` 8 (plain numbers in CSS), `Layout/max-width-sm` 1136, `-md` 1264, `-lg` 1392 (page grid, `docs/grid.md`) |
+| `Corner Radius` | Scale | 1 | `rad-null` 0, `rad-xs` 2, `rad-sm` 4, `rad-md` 8, `rad-lg` 16, `rad-xl` 24, `rad-rd` full |
+| `Stroke` | Scale | 1 | `stroke-none` 0, `stroke-xs` 0.5, `stroke-sm` 1 (borders, icons up to 16), `stroke-md` 1.5 (icons from 20), `stroke-lg` 2 (focus), `stroke-xl` 4 |
+| `_Typography` | Primitive, hidden | 1 | `family/`, `weight/`, `size/`, `line-height/`, `letter-spacing/normal` (0). Hidden 2026-10-25: type reaches code only through text styles, plus `family/body`, `family/heading` (an alias of body) and `family/code` as `--font-body` / `--font-heading` / `--font-code` (2026-10-29, roles 2026-10-30) |
+| `Effects` | Scale | 1 | `elevation/{near,mid,far}/{ambient,key}-{y,blur,spread}`, `elevation/x` |
+| `Sizing` | Scale | 1 | `control/*`, `icon/*`, `input/*`, `avatar/*`, `table/*`, `fade/*`, `scrollbar/width`, `logo/mark-*`, `spinner/xl` 32 and `spinner/2xl` 48 (2026-11-21), … |
+| `Motion` | Scale | 1 | `duration/xs` 125, `sm` 160, `md` 200, `lg` 250, `xl` 400 (Toast), `2xl` 500 (Sidebar, sheets), `spin` 800 (one turn of a loading spinner), `typing` 1200 (one wave of a typing bubble's dots, looping), `pulse` 1600 (one Skeleton pulse, looping; added 2026-11-21), `progress` 1600 (one slide there and back of an indeterminate ProgressBar, looping; added 2026-12-22), `toast-visible` 5000 (how long a Toast stays on screen, not an animation), `tooltip-delay` 500 and `tooltip-close-delay` 100 (a Tooltip's hover delays, not animations), `sidebar-peek-delay` 200 and `sidebar-peek-close-delay` 300 (a minimized Sidebar's hover delays), `scrollbar-hide-delay` 1000 (how long a scrollbar stays after scrolling stops) and `copied-visible` 2000 (how long a copy button shows Copied), both added 2026-10-22; `easing/out`, `in-out`, `drawer`, `ease`, `linear` |
+| `Breakpoints` | Scale | 1 | `breakpoint/sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536, `3xl` 1920 (mobile-first `min-width`; 3xl added 2026-10-28 for the Desktop/lg grid) |
 
 ## Sync of 2026-10-25 (`_Typography` hidden)
 
