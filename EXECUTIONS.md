@@ -3388,3 +3388,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin asked for the structure of the hand-made "Status (before)" group on Ahia's New client page. Measured both there: rows 60 tall against 86, padded 8 / 12 / 8 / 8.
 - Figma first, at their request, through Figma Bridge on the Mac: all 72 `_selection-row` variants, then a `tray` frame around the card in Checkbox Group and Radio Button Group. The nested md Checkbox and Radio can't shrink their 32 hit area, so the instance itself is set to 24 and nothing is detached. Godwin's own frame `7938:233568` now shows two trays and was left as is.
 - Code follows. Straight to main as a small change: checkbox and radio specs and axe in Chromium and WebKit, their screenshots taken again in the cloud (four other stories matched the Mac's baselines there).
+- Then Godwin filled the error card's tray with `surface-danger-light` in the Checkbox set; the Radio set and the code match.

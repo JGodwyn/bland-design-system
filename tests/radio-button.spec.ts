@@ -178,6 +178,8 @@ test('a card sits in a tinted tray, 4 in on every side; the label stays outside'
   const tray = group.locator('.bland-selection-group__tray');
   expect(await bg(tray)).toBe(await tokenColor(page, '--surface-alpha'));
   await expect(tray).toHaveCSS('padding', '4px');
+  const error = page.getByRole('radiogroup', { name: 'Card with an error' }).locator('.bland-selection-group__tray');
+  expect(await bg(error)).toBe(await tokenColor(page, '--surface-danger-light'));
   await expect(tray.locator('.bland-selection-group__label')).toHaveCount(0);
   const border = await tray.locator('.bland-selection-group__options').evaluate((e) => getComputedStyle(e, '::after').boxShadow);
   expect(border).toContain(await tokenColor(page, '--border-bold'));

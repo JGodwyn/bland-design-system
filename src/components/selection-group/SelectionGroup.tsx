@@ -14,7 +14,7 @@ export interface SelectionGroupProps {
   label?: ReactNode;
   /** Under the options and read with the group. Put the error message here for danger. */
   helperText?: ReactNode;
-  /** danger turns the helper text and the unchecked borders (the container's border on a card) red. */
+  /** danger turns the helper text and the unchecked borders (on a card, the container's border and its tray) red. */
   status?: SelectionGroupStatus;
   /** plain (default): the bare options. card: compact rows in one bordered container on a tinted tray, divided by lines. list: the same rows with no border, each its own rounded block that shows white on a gray page. card and list are always vertical. */
   type?: SelectionGroupType;

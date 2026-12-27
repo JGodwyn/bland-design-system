@@ -22,6 +22,7 @@
   --_label: var(--text-bold);
   --_helper: var(--text-subtle);
   --_edge: var(--border-bold);
+  --_tray: var(--surface-alpha);
 
   display: flex;
   flex-direction: column;
@@ -67,12 +68,14 @@
 .bland-selection-group[data-status="danger"] {
   --_helper: var(--text-danger);
   --_edge: var(--border-danger);
+  --_tray: var(--surface-danger-light);
 }
 
 .bland-selection-group:disabled {
   --_label: var(--text-subtle);
   --_helper: var(--text-minimal);
   --_edge: var(--border-subtle);
+  --_tray: var(--surface-alpha);
 }
 
 /* ---- Card: one bordered container in a tray, a row per option ---- */
@@ -82,7 +85,7 @@
 
   min-width: var(--space-none);
   padding: var(--space-xs);
-  background-color: var(--surface-alpha);
+  background-color: var(--_tray);
 }
 
 .bland-selection-group__tray > .bland-selection-group__options {
