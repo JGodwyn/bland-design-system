@@ -25,7 +25,7 @@ export interface NumberInputProps {
   helperText?: ReactNode;
   /** An add-on before the number, such as a currency sign. */
   leading?: ReactNode;
-  /** An add-on after the number, such as a currency code or a unit. */
+  /** An add-on after the number, such as a currency code or a unit. It comes last, after the buttons; with `controls="sides"` it stays beside the number. */
   trailing?: ReactNode;
   /** The number, controlled. `null` is an empty field. */
   value?: number | null;
@@ -191,21 +191,23 @@ export function NumberInput({
             </span>
           )
         }
+        // The trailing add-on brings its own divider, so it sits last, after plus (Godwin 2026-12-27).
+        innerEndCell={
+          controls === 'end' && (
+            // One divider, between the two: none before the first (Godwin 2026-12-27).
+            <span className="bland-number-input__buttons">
+              {minus}
+              {divider}
+              {plus}
+            </span>
+          )
+        }
         endCell={
-          controls === 'sides' ? (
+          controls === 'sides' && (
             <span className="bland-number-input__buttons">
               {divider}
               {plus}
             </span>
-          ) : (
-            controls === 'end' && (
-              // One divider, between the two: none before the first (Godwin 2026-12-27).
-              <span className="bland-number-input__buttons">
-                {minus}
-                {divider}
-                {plus}
-              </span>
-            )
           )
         }
       />

@@ -5,7 +5,9 @@
  *     <div class="bland-text-input__field">
  *       <span class="bland-number-input__buttons">minus, divider</span>                    controls="sides"
  *       <span class="bland-text-input__main">…<input data-controls="sides"></span>
- *       <span class="bland-number-input__buttons">[minus,] divider, plus</span>
+ *       <span class="bland-number-input__buttons">minus, divider, plus</span>             controls="end"
+ *       <span class="bland-text-input__addon" data-side="end">divider, trailing</span>
+ *       <span class="bland-number-input__buttons">divider, plus</span>                    controls="sides"
  *     </div>
  *   </div>
  *

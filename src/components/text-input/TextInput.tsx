@@ -56,8 +56,8 @@ function assign<T>(ref: Ref<T> | undefined, el: T | null) {
 
 /**
  * The field Text Input and Search Input share. `endAction` is an interactive control at the end of the field
- * (Search's clear button), `startCell` and `endCell` full-height ones at the field's edges, outside the add-ons
- * (Number Input's steppers); none of them is part of Text Input's public props.
+ * (Search's clear button), `startCell` and `endCell` full-height ones at the field's edges, outside the add-ons,
+ * and `innerEndCell` one just before the trailing add-on (all three are Number Input's steppers); none of them is part of Text Input's public props.
  */
 export function InputField({
   size = 'sm',
@@ -72,6 +72,7 @@ export function InputField({
   trailing,
   endAction,
   startCell,
+  innerEndCell,
   endCell,
   className,
   id,
@@ -84,7 +85,7 @@ export function InputField({
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
   ...rest
-}: TextInputProps & { endAction?: ReactNode; startCell?: ReactNode; endCell?: ReactNode }) {
+}: TextInputProps & { endAction?: ReactNode; startCell?: ReactNode; innerEndCell?: ReactNode; endCell?: ReactNode }) {
   const autoId = useId();
   const inputId = id ?? `${autoId}input`;
   const helperId = `${autoId}helper`;
@@ -157,6 +158,7 @@ export function InputField({
           {iconEnd && <Icon className="bland-text-input__icon">{iconEnd}</Icon>}
           {endAction}
         </span>
+        {innerEndCell}
         {trailing != null && trailing !== false && (
           <span className="bland-text-input__addon" data-side="end">
             <span className="bland-text-input__divider" />

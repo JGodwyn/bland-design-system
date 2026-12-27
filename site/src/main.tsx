@@ -13,13 +13,19 @@ import 'dialkit/styles.css';
 import { Hero } from './hero/Hero';
 import { rememberScroll } from './scroll-memory';
 
-// The hero is in this script; every section under it is one chunk (rest.tsx) loaded once the hero has painted, so the hero
-// shows without waiting for the rest of the page (Godwin 2026-11-10). Both lazy parts share that chunk.
-const BelowHero = lazy(() => import('./rest').then((m) => ({ default: m.BelowHero })));
-const Footer = lazy(() => import('./rest').then((m) => ({ default: m.Footer })));
+// The hero is in this script. Everything under it loads once the hero has painted, so the hero shows without waiting
+// for the rest of the page (Godwin 2026-11-10), in two steps: the feature row, which comes right under the hero, then
+// the other sections (rest.tsx). The row needs well under half of the code, so on a slow connection it no longer waits
+// for the showcase's (2026-12-27). Sections and Footer share the second chunk.
+const loadRow = () => import('./features/row/FeatureRow');
+/** After the row's own files, so the two don't share the network. */
+const loadRest = () => loadRow().then(() => import('./rest'));
+const FeatureRow = lazy(() => loadRow().then((m) => ({ default: m.FeatureRow })));
+const Sections = lazy(() => loadRest().then((m) => ({ default: m.Sections })));
+const Footer = lazy(() => loadRest().then((m) => ({ default: m.Footer })));
 
 /**
- * True once the hero has painted (two frames after mount). The chunk for the rest of the page is only asked for
+ * True once the hero has painted (two frames after mount). The code for the rest of the page is only asked for
  * then, so on a slow phone it doesn't share the network with the hero's own files before the first paint
  * (landing audit 2026-11-10: fetched at once, it pushed Lighthouse's simulated phone LCP to 2.8 s).
  */
@@ -40,7 +46,9 @@ function Landing() {
     <>
       <main className="landing">
         <Hero />
-        <Suspense fallback={null}>{painted ? <BelowHero /> : null}</Suspense>
+        {/* The feature cards, a row that moves sideways as you scroll (Godwin 2026-11-08). */}
+        <Suspense fallback={null}>{painted ? <FeatureRow /> : null}</Suspense>
+        <Suspense fallback={null}>{painted ? <Sections /> : null}</Suspense>
       </main>
       {/* Outside main, so it is the page's contentinfo landmark. */}
       <Suspense fallback={null}>{painted ? <Footer /> : null}</Suspense>

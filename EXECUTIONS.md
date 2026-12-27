@@ -3334,3 +3334,14 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - Godwin: the multi-select in the Dropdown page's Variants had no search row, and a long menu grew to the bottom of the page.
 - Variants: the Country multi-select is `searchable`; Fruit (7 options) stays plain. `menu.css`: `max-height` is the smaller of 9.5 rows (or `--bland-menu-max-height`) and the space on screen. Specs in `tests/menu.spec.ts` and `tests/docs.spec.ts`.
+## Number Input: trailing after the buttons (2026-12-27, cloud thread)
+
+- Godwin asked for the trailing content at the very end, after plus. `InputField` got an `innerEndCell` before the trailing add-on; `controls="end"` uses it.
+- Small change, so straight to main with only Number Input's own checks, as Godwin asked.
+## Landing page: the feature row stops waiting for the showcase (cloud thread, 2026-12-27)
+
+- The feature row hadn't appeared after 20 seconds in 2 of 20 live WebKit loads (a slow download is the likely cause, not confirmed). It waited for `rest.tsx`, one chunk with every section, and its 657 KB shared script. In that script: React Aria for the showcase's Dropdown, Time Picker and Menu, and 217 KB of `tokens.json`, mostly names and descriptions.
+- `main.tsx` now loads the row first, then the rest; `slimTokens` drops the unused token fields. The row's own download went from about 201 to 80 KB (brotli), the largest script from 657 to 270 KB.
+- Throttled Chromium, hero to feature row: 1.8 s to 0.85 s at 1.6 Mbps, 5.8 s to 3.4 to 3.8 s at 400 kbps. The footer comes 0.2 s sooner at 1.6 Mbps and 0.35 s later at 400 kbps, the cost of loading in two steps.
+- Checked the built page against the old build: the computed styles of every element match at 1440, 800 and 390, and in the embed (only generated ids and end-of-animation opacity differ).
+- Left alone: React Aria's 30 languages of screen-reader labels (about 17 KB brotli in all). Dropping them would change what visitors with another browser language hear.
