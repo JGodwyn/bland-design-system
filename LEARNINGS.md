@@ -1265,3 +1265,26 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Wrapping a variant's children in a new frame keeps instance overrides** (labels, checked state, hidden items, stroke colors), when the children are moved with `appendChild` and not recreated. Rule: try it on a clone of the set first, and export every instance before and after.
 - **`getInstancesAsync()` loads every page** and failed with "Unable to establish connection to Figma". Rule: load the pages one at a time in separate scripts, then call it.
 - **A layer outside its clipping parent exports as a 1x1 image** (`absoluteRenderBounds` is null). Four variants looked broken after the set grew past its page frame. Rule: resize the page frame before comparing exports.
+### Figma Bridge: font loading and the Icons page can stall the plugin (2026-12-27, Number Input)
+
+- **Symptom:** scripts froze the plugin for a while, and other sessions using the same file had to wait.
+- **Cause:** `loadFontAsync` called again and again for the same fonts, and loading the whole Icons page.
+- **Rule:** load each distinct font once per script, and fetch icons by node id (Minus `6080:106048`, Plus `6080:106833`). The bridge is one queue: a slow script blocks every session.
+
+### Cloud: the pinned Playwright's browsers are missing (2026-12-27)
+
+- **Symptom:** every test failed with "Executable doesn't exist" for `chromium_headless_shell-1248`.
+- **Cause:** the container's Chromium is another build than Playwright 1.64.1 wants, and `cdn.playwright.dev` was not an allowed host. WebKit isn't there at all.
+- **Rule:** run Chromium specs through a temporary config with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (don't commit it). Chromium screenshots of the field stories matched the Mac baselines. `cdn.playwright.dev` has been allowed since 2026-12-27, so `npx playwright install --with-deps webkit` works (set `PLAYWRIGHT_BROWSERS_PATH` to a folder of your own).
+
+### Figma: sizing set on a hidden text layer doesn't take (2026-12-27, Number Input)
+
+- **Symptom:** long helper text overlapped what was below it once `👀 Helper text` was turned on.
+- **Cause:** the layer was hidden when its FILL width and HEIGHT auto-resize were set, so they were ignored.
+- **Rule:** show the layer, set its sizing, hide it again, then set its property references again. Also, setting a text layer's characters by script renames the layer.
+
+### Two dev servers share one Vite cache (2026-12-27)
+
+- **Symptom:** the landing page was blank and every site and showcase spec timed out: "504 (Outdated Optimize Dep)".
+- **Cause:** the docs and site servers were started at the same moment and both wrote `node_modules/.vite`.
+- **Rule:** start the second server once the first has answered, or restart the broken one.

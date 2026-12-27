@@ -61,11 +61,24 @@ export {
 } from './components/text-input/TextInput';
 export { TextArea, type TextAreaProps, type TextAreaStatus } from './components/text-area/TextArea';
 export {
+  PinInput,
+  type PinInputProps,
+  type PinInputSize,
+  type PinInputStatus,
+} from './components/pin-input/PinInput';
+export {
   NumericInputField,
   type NumericInputFieldProps,
   type NumericInputFieldSize,
   type NumericInputFieldStatus,
-} from './components/numeric-input-field/NumericInputField';
+} from './components/pin-input/NumericInputField';
+export {
+  NumberInput,
+  type NumberInputProps,
+  type NumberInputControls,
+  type NumberInputSize,
+  type NumberInputStatus,
+} from './components/number-input/NumberInput';
 export { SearchInput, type SearchInputProps, type SearchInputSize } from './components/search-input/SearchInput';
 export {
   Breadcrumb,

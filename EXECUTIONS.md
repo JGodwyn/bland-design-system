@@ -3291,3 +3291,10 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Figma, through Figma Bridge: new private set `_selection-row` (`7884:26393`, 72 variants). Checkbox Group (`1478:8754`) and Radio Button Group (`1478:9505`) went from 4 to 20 variants each: `Type`, `Status`, label and helper text, the last two off by default. Tried on a clone first.
 - Existing instances: 10 (2 on the landing page, 8 in the proposal frame), exported before and after: identical images, same variants and sizes.
 - Page frames rearranged; the two proposal frames moved right to clear the wider Checkbox page. The Colors page shows only primitives, so `Control/surface-selected` was not added there.
+## Number Input and the Pin Input rename (2026-12-27, cloud thread)
+
+- Godwin asked for a field for quantities and prices, shown in Figma first. Drew "Draft: Number Input" (7879:6799, Text-input page) through Figma Bridge in light and dark, from Text Input's structure and existing tokens.
+- Godwin removed the divider before minus in light and accepted all three layouts and the PinInput name. Read the light board (12 fields changed, nothing else) and removed the same 12 dividers in dark.
+- Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
+- Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
+- Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).

@@ -21,7 +21,7 @@ TextInput: ['Forms', 200, `h('div',{style:{display:'grid',gridTemplateColumns:'r
  h(B.TextInput,{label:'Disabled',defaultValue:'Read only',disabled:true}))`],
 TextArea: ['Forms', 190, `h('div',{style:{maxWidth:420}},h(B.TextArea,{label:'Message',placeholder:'Write a note…',helperText:'Grows with its text.',rows:3}))`],
 SearchInput: ['Forms', 110, `h('div',{style:{maxWidth:320}},h(B.SearchInput,{placeholder:'Search components',defaultValue:'Button',clearable:true}))`],
-NumericInputField: ['Forms', 140, `R(h(B.NumericInputField,{label:'Verification code',defaultValue:'42',helperText:'Sent to your phone.'}),h(B.NumericInputField,{label:'6 digits',size:'xs',length:6,defaultValue:'123456',status:'success'}))`],
+PinInput: ['Forms', 140, `R(h(B.PinInput,{label:'Verification code',defaultValue:'42',helperText:'Sent to your phone.'}),h(B.PinInput,{label:'6 digits',size:'xs',length:6,defaultValue:'123456',status:'success'}))`],
 Checkbox: ['Forms', 150, `R(h(B.CheckboxGroup,{'aria-label':'Notifications'},h(B.Checkbox,{defaultChecked:true},'Email'),h(B.Checkbox,null,'SMS'),h(B.Checkbox,{checked:'mixed'},'Push (some)'),h(B.Checkbox,{disabled:true},'Fax')),
  h(B.CheckboxGroup,{'aria-label':'Size md',size:'md'},h(B.Checkbox,{defaultChecked:true},'Medium checked'),h(B.Checkbox,null,'Medium')))`],
 Radio: ['Forms', 150, `R(h(B.RadioGroup,{'aria-label':'Plan',defaultValue:'pro'},h(B.Radio,{value:'free'},'Free'),h(B.Radio,{value:'pro'},'Pro'),h(B.Radio,{value:'team',disabled:true},'Team')),

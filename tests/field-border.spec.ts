@@ -27,7 +27,8 @@ async function borderColor(page: Page, root: string, label: string, part: string
 const fields = [
   { story: 'text-input', root: '.bland-text-input', part: '.bland-text-input__field' },
   { story: 'text-area', root: '.bland-text-area', part: '.bland-text-area__field' },
-  { story: 'numeric-input-field', root: '.bland-numeric-input-field', part: '.bland-numeric-input-field__box' },
+  { story: 'number-input', root: '.bland-text-input', part: '.bland-text-input__field' },
+  { story: 'pin-input', root: '.bland-pin-input', part: '.bland-pin-input__box' },
   { story: 'dropdown', root: '.bland-dropdown', part: '.bland-dropdown__field' },
   { story: 'date-picker', root: '.bland-text-input', part: '.bland-text-input__field' },
   { story: 'time-picker', root: '.bland-text-input', part: '.bland-text-input__field' },

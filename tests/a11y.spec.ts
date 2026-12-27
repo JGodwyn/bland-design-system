@@ -27,7 +27,7 @@ const knownContrast: Record<(typeof themes)[number], string[]> = {
 const disabledFieldText = [
   '.bland-text-input:has(.bland-text-input__input:disabled)',
   '.bland-text-area:has(.bland-text-area__input:disabled)',
-  '.bland-numeric-input-field:has(.bland-numeric-input-field__box:disabled)',
+  '.bland-pin-input:has(.bland-pin-input__box:disabled)',
   // Date and time fields have no input to disable: their root says data-disabled (the range picker's helper too).
   '.bland-date-field[data-disabled]',
   '.bland-date-range-picker[data-disabled]',
