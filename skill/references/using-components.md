@@ -11,6 +11,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | A text link | `Link` |
 | A field | `TextInput`, `TextArea`, `SearchInput`, `NumberInput` (quantities, prices), `PinInput` (one-time codes), `Dropdown` (basic, filterable, multi-select, with `searchable` for a long one), `DatePicker`, `DateRangePicker`, `TimePicker`, `Slider`, `FileUpload` |
 | On/off that applies at once | `Toggle`; in a form people submit, `Checkbox` |
+| Options that need a line of explanation each | `RadioGroup` or `CheckboxGroup` with `type="card"` (or `type="list"` on a gray page), and `description` on each option |
 | One of a few | `RadioGroup`, `SegmentedBar`, or `PillTabs` / `Pill` for filters |
 | A list of actions from a button | `Menu` |
 | A small panel of content beside a button (profile, Share, a few filters) | `Popover` (not modal) |
