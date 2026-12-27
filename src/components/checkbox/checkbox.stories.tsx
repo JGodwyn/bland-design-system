@@ -100,7 +100,7 @@ export default {
       disabled: { kind: 'boolean' },
     },
     render: (args) => (
-      <div style={{ width: 320, maxWidth: '100%', ...onGray(args.type, args.flush) }}>
+      <div style={{ width: 320, maxWidth: '100cqi', ...onGray(args.type, args.flush) }}>
         <CheckboxGroup {...(args as { label: string })}>
           <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
             Prospect

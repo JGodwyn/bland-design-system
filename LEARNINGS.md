@@ -1296,3 +1296,8 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** the landing page was blank and every site and showcase spec timed out: "504 (Outdated Optimize Dep)".
 - **Cause:** the docs and site servers were started at the same moment and both wrote `node_modules/.vite`.
 - **Rule:** start the second server once the first has answered, or restart the broken one.
+
+### `maxWidth: '100%'` doesn't hold a playground demo to the stage (2026-12-27)
+- **Symptom:** on phones the Checkbox and Radio list previews ran past the right edge of the playground.
+- **Cause:** the box around a demo grows to fit its content, so 100% of it is the content's own width. Variants boxes do limit it, which hid the problem when only Variants was measured.
+- **Rule:** in a story's `demo.render`, cap the width with `100cqi`, and measure the playground as well as Variants at 360 and 390 wide.
