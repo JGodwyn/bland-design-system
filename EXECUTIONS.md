@@ -3282,7 +3282,7 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 ## Checkbox and radio groups: label, helper text, error and card (2026-12-27, cloud thread)
 - Drew the proposal in Figma through Figma Bridge (frame `7879:5746`), light and dark. Godwin approved it with a stronger dark tint. Added `Control/surface-selected`; its Dark value has to be set by hand (free plan).
 - Built both parts in code: `selection-group/` shared by CheckboxGroup and RadioGroup, stories, specs. Compared with a preview of the token's values.
-- Still open: Godwin sets the Dark value, then the token sync, switching the dark preview rows to the token, the Colors doc page, the Figma component sets, and the checkbox and radio screenshots (re-baselined on the Mac).
+- Godwin set the Dark value; the token was synced, the Figma group sets got Type and Status with a private `_selection-row` set, and the checkbox and radio screenshots were re-baselined on the Mac. The Colors doc page shows only the base palettes, so the token is not there.
 - Same day, borderless versions: drew separate rows (A), one block (B) and flush (C) in Figma (`7880:22434`). Godwin chose A plus flush. The unreleased `card` boolean became `type="plain|card|list"` with `flush`.
 
 ## Checkbox and radio groups: token sync, screenshots and the Figma sets (2026-12-27, on the Mac)
