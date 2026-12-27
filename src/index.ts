@@ -87,6 +87,14 @@ export {
   type BreadcrumbLinkProps,
 } from './components/breadcrumb/Breadcrumb';
 export { Accordion, type AccordionProps, type AccordionSize } from './components/accordion/Accordion';
+export {
+  InlinePicker,
+  InlinePickerGroup,
+  type InlinePickerProps,
+  type InlinePickerGroupProps,
+  type InlinePickerOption,
+  type InlinePickerSize,
+} from './components/inline-picker/InlinePicker';
 export * from './icons';
 export { Alert, type AlertProps, type AlertSize, type AlertStatus } from './components/alert/Alert';
 export { Banner, type BannerProps, type BannerStatus, type BannerOrientation, type BannerIconPlacement } from './components/banner/Banner';

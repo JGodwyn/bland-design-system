@@ -1,0 +1,275 @@
+/*
+ * Inline Picker (Figma: Inline Picker page, sets "Inline Picker", "_inline-picker-option", "Inline Picker Group").
+ *
+ *   <div class="bland-inline-picker bland-smooth" data-size="sm" [data-open] [data-disabled] [data-instant]>
+ *     <button class="bland-inline-picker__head bland-focus-ring bland-smooth">
+ *       <span class="bland-inline-picker__label">Status</span>
+ *       <span class="bland-inline-picker__current">                 Figma value-wrap
+ *         <span class="bland-inline-picker__value">Default</span> …caret…
+ *       </span>
+ *     </button>
+ *     <div class="bland-inline-picker__fold">                       eases open by its height
+ *       <div class="bland-inline-picker__clip">
+ *         <div class="bland-inline-picker__search">…</div>          searchable
+ *         <ul class="bland-inline-picker__list">…options…</ul>      or <div class="bland-inline-picker__content">, the slot
+ *
+ * Sizes change the room around things, never the type or the icons.
+ */
+
+.bland-inline-picker {
+  --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
+
+  /* sm: 4 + 24 + 4 = 32, options 2 + 24 + 2 = 28 */
+  --_side: var(--space-sm);
+  --_head: var(--space-xs);
+  --_option: var(--space-2xs);
+  --_above: var(--space-xs);
+  --_below: var(--space-2xs);
+
+  background-color: var(--surface-alpha);
+  color: var(--text-bold);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  transition: background-color var(--duration-xs) var(--easing-ease);
+}
+
+/* md: 8 + 24 + 8 = 40, options 4 + 24 + 4 = 32 */
+.bland-inline-picker[data-size="md"] {
+  --_side: var(--space-md);
+  --_head: var(--space-sm);
+  --_option: var(--space-xs);
+  --_above: var(--space-sm);
+  --_below: var(--space-xs);
+}
+
+/* ---- The row ---- */
+
+.bland-inline-picker__head,
+.bland-inline-picker__option {
+  --bland-radius: var(--rad-md);
+
+  display: flex;
+  align-items: flex-start; /* a label that wraps keeps the rest on its first line */
+  width: 100%;
+  margin: var(--space-none);
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bland-inline-picker__head {
+  gap: var(--space-sm);
+  padding: var(--_head) var(--_side);
+}
+
+.bland-inline-picker__label {
+  flex: 1;
+  min-width: var(--space-none);
+  color: var(--text-subtle);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+/* The value and its caret stay together, space-xs apart. */
+.bland-inline-picker__current {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  max-width: 70%; /* a long value wraps before it squeezes the label out */
+}
+
+.bland-inline-picker__value {
+  min-width: var(--space-none);
+  font: var(--type-body-lg-bold);
+  letter-spacing: var(--type-body-lg-bold-letter-spacing);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.bland-inline-picker__value[data-placeholder] {
+  color: var(--text-subtle);
+  font: inherit;
+}
+
+.bland-inline-picker .bland-inline-picker__current > .bland-dropdown-caret {
+  margin-block-start: calc((var(--type-body-lg-line-height) - var(--icon-sm)) / 2);
+  color: var(--icon-subtle);
+}
+
+/* ---- Open: eased by the row's height (0fr to 1fr), at once from the keyboard ---- */
+
+.bland-inline-picker__fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-md) var(--easing-out);
+}
+
+.bland-inline-picker[data-open] > .bland-inline-picker__fold {
+  grid-template-rows: 1fr;
+}
+
+.bland-inline-picker[data-instant] > .bland-inline-picker__fold {
+  transition: none;
+}
+
+.bland-inline-picker__clip {
+  min-width: var(--space-none);
+  min-height: var(--space-none);
+  overflow: hidden;
+}
+
+/* ---- Options ---- */
+
+.bland-inline-picker__list {
+  margin: var(--space-none);
+  padding: var(--_above) var(--space-none) var(--_below);
+  list-style: none;
+}
+
+.bland-inline-picker__option {
+  gap: var(--space-xs);
+  padding: var(--_option) var(--_side);
+}
+
+/* Inside the option: the fold clips, and the options touch. */
+.bland-inline-picker__option:focus-visible {
+  outline-offset: calc(-1 * var(--stroke-lg));
+}
+
+.bland-inline-picker__marker {
+  --bland-icon-size: var(--icon-md);
+
+  margin-block-start: calc((var(--type-body-lg-line-height) - var(--icon-md)) / 2);
+  color: var(--icon-minimal);
+}
+
+.bland-inline-picker__option-label {
+  flex: 1;
+  min-width: var(--space-none);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Search: the Dropdown's search row, with this row's side padding ---- */
+
+.bland-inline-picker__search {
+  --bland-icon-size: var(--icon-md);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--_head) var(--_side);
+  color: var(--icon-subtle);
+}
+
+.bland-inline-picker__search::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-none);
+  bottom: var(--space-none);
+  height: var(--stroke-sm);
+  background-color: var(--border-subtle);
+}
+
+/* Figma's 24 slots: the search icon, and the clear button at the other end. */
+.bland-inline-picker__search-slot,
+.bland-inline-picker__search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-xs);
+  height: var(--control-xs);
+}
+
+/* No focus ring: the text cursor shows the focus, as in the Dropdown's search. */
+.bland-inline-picker__search-input {
+  flex: 1;
+  min-width: var(--space-none);
+  height: var(--type-body-lg-line-height);
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+  background: none;
+  color: var(--text-bold);
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  appearance: none;
+  outline: none;
+}
+
+.bland-inline-picker__search-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+.bland-inline-picker__search-input::-webkit-search-cancel-button,
+.bland-inline-picker__search-input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.bland-inline-picker__search-clear {
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bland-inline-picker__empty {
+  padding: calc(var(--_above) + var(--_head)) var(--_side) calc(var(--_below) + var(--_head)); /* as tall as the search row, as in Figma */
+  color: var(--text-subtle);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Your own content ---- */
+
+.bland-inline-picker__content {
+  padding: var(--_above) var(--_side) var(--_side);
+}
+
+/* ---- States ---- */
+
+@media (hover: hover) and (pointer: fine) {
+  .bland-inline-picker:not([data-open], [data-disabled]):hover,
+  .bland-inline-picker__option:hover:not(:disabled) {
+    background-color: var(--surface-alpha-hover);
+  }
+}
+
+.bland-inline-picker__head:disabled,
+.bland-inline-picker__head:disabled :is(.bland-inline-picker__label, .bland-inline-picker__value),
+.bland-inline-picker__option:disabled {
+  color: var(--text-minimal);
+  cursor: not-allowed;
+}
+
+.bland-inline-picker[data-disabled] .bland-inline-picker__current > .bland-dropdown-caret {
+  color: var(--icon-minimal);
+}
+
+/* ---- Group ---- */
+
+.bland-inline-picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.bland-inline-picker-group[data-size="md"] {
+  gap: var(--space-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bland-inline-picker__fold {
+    transition: none;
+  }
+}
