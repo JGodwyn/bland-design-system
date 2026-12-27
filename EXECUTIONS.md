@@ -3284,4 +3284,5 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin asked for both, and to see them in Figma before any code. Drew the proposal through Figma Bridge from a Remote Control session on his Mac; he picked the search row in the menu.
 - Built headings in `menu/items.tsx` (shared by Menu and Dropdown) and `searchable` in `Dropdown.tsx`, with `keepSide` on FloatingPanel. Types `MenuEntry`, `MenuSectionData` and `DropdownEntry` exported.
 - Chromium: 570 passed, 8 screenshots differ (the Dropdown and Menu pages, the open Menu and the open multi-select, light and dark). The pages are longer (new stories at the end), so the two open menus sit elsewhere on the page; the parts themselves look the same. Needs `npm run test:update` on the Mac.
-- WebKit specs not run (not installed in the cloud).
+- WebKit specs not run in the cloud (not installed there).
+- Godwin said yes to the real Figma parts: three private components added, `👀 Search` on Menu, six new Dropdown variants, descriptions updated. All 54 existing variants and the 18 places using them kept their size and look, compared by exports.
