@@ -3283,3 +3283,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Drew the proposal in Figma through Figma Bridge (frame `7879:5746`), light and dark. Godwin approved it with a stronger dark tint. Added `Control/surface-selected`; its Dark value has to be set by hand (free plan).
 - Built both parts in code: `selection-group/` shared by CheckboxGroup and RadioGroup, stories, specs. Compared with a preview of the token's values.
 - Still open: Godwin sets the Dark value, then the token sync, switching the dark preview rows to the token, the Colors doc page, the Figma component sets, and the checkbox and radio screenshots (re-baselined on the Mac).
+- Same day, borderless versions: drew separate rows (A), one block (B) and flush (C) in Figma (`7880:22434`). Godwin chose A plus flush. The unreleased `card` boolean became `type="plain|card|list"` with `flush`.

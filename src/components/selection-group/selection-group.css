@@ -1,11 +1,12 @@
 /*
- * What Checkbox Group and Radio Button Group share: label, helper text, error, and the card style
- * (Figma: Checkbox page, frame "Proposal: selection cards and group labels", approved 2026-12-27).
+ * What Checkbox Group and Radio Button Group share: label, helper text, error, and the card and list styles
+ * (Figma: Checkbox page, frames "Proposal: selection cards and group labels" and "Proposal: borderless selection rows"
+ * (A and C), approved 2026-12-27).
  *
- *   <fieldset class="bland-selection-group bland-checkbox-group" data-status="default" [data-card] [data-highlight]>
+ *   <fieldset class="bland-selection-group bland-checkbox-group" data-status="default" data-type="card" [data-flush] [data-highlight]>
  *     <span class="bland-selection-group__label">Label</span>
  *     <div class="bland-selection-group__options [bland-smooth]">
- *       <label class="bland-checkbox [bland-selection-card]">…</label>
+ *       <label class="bland-checkbox [bland-selection-row bland-smooth]">…</label>
  *     </div>
  *     <span class="bland-selection-group__helper">Helper text</span>
  *   </fieldset>
@@ -73,7 +74,7 @@
 
 /* ---- Card: one container, a row per option ---- */
 
-.bland-selection-group[data-card] > .bland-selection-group__options {
+.bland-selection-group[data-type="card"] > .bland-selection-group__options {
   --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
 
   position: relative;
@@ -82,7 +83,7 @@
   background-color: var(--surface-raised);
 }
 
-.bland-selection-group[data-card] > .bland-selection-group__options::after {
+.bland-selection-group[data-type="card"] > .bland-selection-group__options::after {
   position: absolute;
   inset: var(--space-none);
   border-radius: inherit;
@@ -92,23 +93,27 @@
   pointer-events: none;
 }
 
-.bland-selection-group .bland-selection-card[data-size] {
+/* ---- Rows, in a card or a list ---- */
+
+.bland-selection-group .bland-selection-row[data-size] {
+  --bland-radius: var(--rad-null); /* drawn by .bland-smooth */
+
   display: flex;
   gap: var(--space-xs);
   padding: var(--space-md);
   transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
-.bland-selection-group .bland-selection-card[data-size="md"] {
+.bland-selection-group .bland-selection-row[data-size="md"] {
   padding: var(--space-lg);
 }
 
-.bland-selection-card + .bland-selection-card {
+:is([data-type="card"], [data-flush]) > .bland-selection-group__options > .bland-selection-row + .bland-selection-row {
   border-top: var(--stroke-sm) solid var(--border-subtle);
 }
 
 /* The same offset as a plain label, so the title's first line centres on the control. */
-.bland-selection-card__text {
+.bland-selection-row__text {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -118,32 +123,66 @@
   overflow-wrap: break-word;
 }
 
-.bland-selection-card[data-size="md"] .bland-selection-card__text {
+.bland-selection-row[data-size="md"] .bland-selection-row__text {
   padding-block: var(--space-xs);
 }
 
-.bland-selection-card__description {
+.bland-selection-row__description {
   color: var(--text-subtle);
   font: var(--type-body-sm);
   letter-spacing: var(--type-body-sm-letter-spacing);
 }
 
-.bland-selection-card[data-size="md"] .bland-selection-card__description {
+.bland-selection-row[data-size="md"] .bland-selection-row__description {
   font: var(--type-body-md);
   letter-spacing: var(--type-body-md-letter-spacing);
 }
 
-.bland-selection-card:has(input:disabled) .bland-selection-card__description {
+.bland-selection-row:has(input:disabled) .bland-selection-row__description {
   color: var(--text-minimal);
 }
 
+/* ---- List: no container. Each row is its own block, space-xs apart; flush drops the fill, corners and gap ---- */
+
+.bland-selection-group[data-type="list"] > .bland-selection-group__options {
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.bland-selection-group[data-type="list"] .bland-selection-row[data-size] {
+  --bland-radius: var(--rad-md);
+
+  background-color: var(--surface-raised);
+}
+
+.bland-selection-group[data-type="list"][data-flush] > .bland-selection-group__options {
+  gap: var(--space-none);
+}
+
+.bland-selection-group[data-type="list"][data-flush] .bland-selection-row[data-size] {
+  --bland-radius: var(--rad-null);
+
+  padding-inline: var(--space-2xs);
+  background-color: transparent;
+}
+
+/* List rows go one step darker than a card's (surface-300): surface-raised-hover is the gray of a sunken page, so the
+   block would vanish on it. Flush rows sit on any surface, so theirs is see-through. */
 @media (hover: hover) and (pointer: fine) {
-  .bland-selection-card:hover:not(:has(input:disabled)) {
+  .bland-selection-group .bland-selection-row[data-size]:hover:not(:has(input:disabled)) {
     background-color: var(--surface-raised-hover);
+  }
+
+  .bland-selection-group[data-type="list"] .bland-selection-row[data-size]:hover:not(:has(input:disabled)) {
+    background-color: var(--surface-300);
+  }
+
+  .bland-selection-group[data-type="list"][data-flush] .bland-selection-row[data-size]:hover:not(:has(input:disabled)) {
+    background-color: var(--surface-alpha);
   }
 }
 
-/* The selected tint wins over hover; a disabled row never takes it. */
-.bland-selection-group[data-highlight] .bland-selection-card:has(input:checked:not(:disabled, :indeterminate)) {
+/* The selected tint wins over hover (the repeated attribute only raises specificity); a disabled row never takes it. */
+.bland-selection-group[data-type][data-type][data-highlight] .bland-selection-row[data-size]:has(input:checked:not(:disabled, :indeterminate)) {
   background-color: var(--control-surface-selected);
 }

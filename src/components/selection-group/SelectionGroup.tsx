@@ -1,6 +1,8 @@
 import { createContext, useId, type FieldsetHTMLAttributes, type ReactNode } from 'react';
 import './selection-group.css';
 
+/** plain: the bare options. card: rows in one bordered container. list: rows with no container. */
+export type SelectionGroupType = 'plain' | 'card' | 'list';
 export type SelectionGroupStatus = 'default' | 'danger';
 
 /** A group needs a name: a visible `label`, or `aria-label`, or `aria-labelledby` pointing at a heading. */
@@ -14,14 +16,16 @@ export interface SelectionGroupProps {
   helperText?: ReactNode;
   /** danger turns the helper text and the unchecked borders (the container's border on a card) red. */
   status?: SelectionGroupStatus;
-  /** Puts the options in one bordered container, a divided row each, with more room. Always vertical. */
-  card?: boolean;
-  /** Tints the selected rows of a card. `highlight={false}` leaves the selection to the control alone. Defaults to true. */
+  /** plain (default): the bare options. card: roomier rows in one bordered container, divided by lines. list: the same rows with no border, each its own rounded block that shows white on a gray page. card and list are always vertical. */
+  type?: SelectionGroupType;
+  /** For `type="list"`: no background or corners, less room at the sides, and lines between the rows. */
+  flush?: boolean;
+  /** Tints the selected rows of a card or list. `false` leaves the selection to the control alone. Defaults to true, and to false on a flush list. */
   highlight?: boolean;
 }
 
-/** Tells a Checkbox or Radio it is a row in a card, and whether its group has an error. */
-export const SelectionGroupContext = createContext<{ card: boolean; invalid: boolean }>({ card: false, invalid: false });
+/** Tells a Checkbox or Radio it is a row in a card or list, and whether its group has an error. */
+export const SelectionGroupContext = createContext<{ row: boolean; invalid: boolean }>({ row: false, invalid: false });
 
 const shown = (node: ReactNode) => node != null && node !== false;
 
@@ -30,8 +34,9 @@ export function SelectionGroup({
   label,
   helperText,
   status = 'default',
-  card = false,
-  highlight = true,
+  type = 'plain',
+  flush = false,
+  highlight,
   size,
   orientation,
   className,
@@ -44,6 +49,8 @@ export function SelectionGroup({
   const id = useId();
   const labelId = `${id}label`;
   const helperId = `${id}helper`;
+  const row = type !== 'plain';
+  const flushList = type === 'list' && flush;
   const hasLabel = shown(label);
   const hasHelper = shown(helperText);
 
@@ -54,18 +61,19 @@ export function SelectionGroup({
       aria-describedby={[hasHelper ? helperId : null, describedBy].filter(Boolean).join(' ') || undefined}
       className={`bland-selection-group ${className}`}
       data-size={size}
-      data-orientation={card ? 'vertical' : orientation}
+      data-orientation={row ? 'vertical' : orientation}
       data-status={status}
-      data-card={card || undefined}
-      data-highlight={(card && highlight) || undefined}
+      data-type={type}
+      data-flush={flushList || undefined}
+      data-highlight={(row && (highlight ?? !flushList)) || undefined}
     >
       {hasLabel && (
         <span className="bland-selection-group__label" id={labelId}>
           {label}
         </span>
       )}
-      <div className={`bland-selection-group__options${card ? ' bland-smooth' : ''}`}>
-        <SelectionGroupContext.Provider value={{ card, invalid: status === 'danger' }}>{children}</SelectionGroupContext.Provider>
+      <div className={`bland-selection-group__options${type === 'card' ? ' bland-smooth' : ''}`}>
+        <SelectionGroupContext.Provider value={{ row, invalid: status === 'danger' }}>{children}</SelectionGroupContext.Provider>
       </div>
       {hasHelper && (
         <span className="bland-selection-group__helper" id={helperId}>
@@ -76,15 +84,15 @@ export function SelectionGroup({
   );
 }
 
-/** A row's title and description in a card. The ids name and describe the input, so the description is not part of its name. */
-export function SelectionCardText({ title, description, id }: { title: ReactNode; description?: ReactNode; id: string }) {
+/** A row's title and description in a card or list. The ids name and describe the input, so the description is not part of its name. */
+export function SelectionRowText({ title, description, id }: { title: ReactNode; description?: ReactNode; id: string }) {
   return (
-    <span className="bland-selection-card__text">
-      <span className="bland-selection-card__title" id={`${id}title`}>
+    <span className="bland-selection-row__text">
+      <span className="bland-selection-row__title" id={`${id}title`}>
         {title}
       </span>
       {shown(description) && (
-        <span className="bland-selection-card__description" id={`${id}description`}>
+        <span className="bland-selection-row__description" id={`${id}description`}>
           {description}
         </span>
       )}
@@ -92,8 +100,8 @@ export function SelectionCardText({ title, description, id }: { title: ReactNode
   );
 }
 
-/** The input's name and description in a card row, unless the caller set their own. */
-export function cardAria(
+/** The input's name and description in a card or list row, unless the caller set their own. */
+export function rowAria(
   id: string,
   title: ReactNode,
   description: ReactNode,

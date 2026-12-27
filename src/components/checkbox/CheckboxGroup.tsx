@@ -10,7 +10,7 @@ interface CheckboxGroupBaseProps extends FieldsetHTMLAttributes<HTMLFieldSetElem
   children: ReactNode;
   /** Passed to every Checkbox inside that sets none. Default sm. */
   size?: CheckboxSize;
-  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. A `card` is always vertical. */
+  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. A card or list is always vertical. */
   orientation?: CheckboxGroupOrientation;
   /** Disables every checkbox inside (the native fieldset `disabled`). */
   disabled?: boolean;

@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { CheckIcon, MinusIcon } from '../../icons';
 import { Icon } from '../icon/Icon';
-import { cardAria, SelectionCardText, SelectionGroupContext } from '../selection-group/SelectionGroup';
+import { rowAria, SelectionRowText, SelectionGroupContext } from '../selection-group/SelectionGroup';
 import './checkbox.css';
 
 export type CheckboxSize = 'sm' | 'md';
@@ -24,7 +24,7 @@ export interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'checked' | 'defaultChecked' | 'children'> {
   /** Clickable. Leave it out and give the checkbox an `aria-label`. */
   children?: ReactNode;
-  /** A second line under the label, read after it. Only for a checkbox in a `card` group. */
+  /** A second line under the label, read after it. Only for a checkbox in a group with `type="card"` or `type="list"`. */
   description?: ReactNode;
   /** sm: a 16 box in a 24 hit area, body-md label (default). md: 20 in 32, body-lg. Inside a CheckboxGroup, the group's size. */
   size?: CheckboxSize;
@@ -56,7 +56,7 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   const group = useContext(CheckboxGroupContext);
-  const { card, invalid } = useContext(SelectionGroupContext);
+  const { row, invalid } = useContext(SelectionGroupContext);
   const id = useId();
   const input = useRef<HTMLInputElement | null>(null);
   const mixed = checked === 'mixed';
@@ -84,12 +84,12 @@ export function Checkbox({
   };
 
   return (
-    <label className={`bland-checkbox${card ? ' bland-selection-card' : ''}${className ? ` ${className}` : ''}`} data-size={size ?? group.size ?? 'sm'}>
+    <label className={`bland-checkbox${row ? ' bland-selection-row bland-smooth' : ''}${className ? ` ${className}` : ''}`} data-size={size ?? group.size ?? 'sm'}>
       <span className="bland-checkbox__control">
         <input
           aria-invalid={invalid || undefined}
           {...rest}
-          {...(card ? cardAria(id, children, description, rest) : null)}
+          {...(row ? rowAria(id, children, description, rest) : null)}
           ref={setRef}
           type="checkbox"
           className="bland-checkbox__input bland-focus-ring bland-smooth"
@@ -106,8 +106,8 @@ export function Checkbox({
       </span>
       {children != null &&
         children !== false &&
-        (card ? (
-          <SelectionCardText id={id} title={children} description={description} />
+        (row ? (
+          <SelectionRowText id={id} title={children} description={description} />
         ) : (
           <span className="bland-checkbox__label">{children}</span>
         ))}

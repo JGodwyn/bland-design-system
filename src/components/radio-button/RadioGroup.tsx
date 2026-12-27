@@ -18,7 +18,7 @@ interface RadioGroupBaseProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetEl
   onValueChange?: (value: string) => void;
   /** Passed to every Radio inside that sets none. Default sm. */
   size?: RadioSize;
-  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. A `card` is always vertical. */
+  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. A card or list is always vertical. */
   orientation?: RadioGroupOrientation;
   /** Disables every radio inside (the native fieldset `disabled`). */
   disabled?: boolean;

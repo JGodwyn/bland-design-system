@@ -144,3 +144,18 @@ test('a card tints its selected rows, unless highlight is off or the row is disa
   expect(await bg(row('No highlight'))).toBe(clear);
   expect(await bg(row('Disabled card'))).toBe(clear);
 });
+
+test('list rows are white blocks 4 apart; flush rows touch and have no fill', async ({ page }) => {
+  const rows = (name: string) => page.getByRole('radiogroup', { name, exact: true }).locator('.bland-selection-row');
+  const gap = async (name: string) => {
+    const a = (await rows(name).nth(0).boundingBox())!;
+    const b = (await rows(name).nth(1).boundingBox())!;
+    return b.y - (a.y + a.height);
+  };
+  expect(await gap('List sm')).toBe(4);
+  expect(await bg(rows('List sm').nth(2))).toBe(await tokenColor(page, '--surface-raised'));
+  expect(await gap('Flush list')).toBe(0);
+  expect(await bg(rows('Flush list').first())).toBe('rgba(0, 0, 0, 0)'); // selected, but highlight is off by default
+  await rows('List md').nth(2).hover();
+  await expect.poll(() => bg(rows('List md').nth(2))).toBe(await tokenColor(page, '--surface-300'));
+});

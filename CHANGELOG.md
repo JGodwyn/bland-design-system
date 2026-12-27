@@ -5,7 +5,7 @@ Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor vers
 ## Unreleased
 
 - **New: `label`, `helperText` and `status` on CheckboxGroup and RadioGroup.** A visible label names the group for screen readers, helper text sits under the options, and `status="danger"` turns the helper text and the unchecked borders red. `aria-label` and `aria-labelledby` keep working. The options now sit in a `div` inside the `<fieldset>`: if your own CSS lays out `.bland-checkbox-group` or `.bland-radio-group` (its gap or direction), move it to `.bland-selection-group__options`.
-- **New: `card` on CheckboxGroup and RadioGroup.** The options sit in one bordered container, a roomier divided row each, with an optional `description` on each Checkbox or Radio. Selected rows are tinted; `highlight={false}` turns that off. Nothing to change in a project.
+- **New: `type` on CheckboxGroup and RadioGroup.** `card` puts the options in one bordered container, a roomier divided row each. `list` has no container: each option is its own white block, and `flush` removes the background and draws lines between them. Both take an optional `description` on each Checkbox or Radio. Selected rows are tinted, except on a flush list; `highlight` turns that on or off. Nothing to change in a project.
 - **New token: `--control-surface-selected`**, the tint of a selected row. Nothing to change in a project.
 
 ## 0.8.0 (2026-12-22)

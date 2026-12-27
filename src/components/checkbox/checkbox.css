@@ -139,9 +139,9 @@
 }
 
 /* ---- An error on the group reddens the unchecked borders; in a card the container's border does it instead ----
-   The label, helper text, layout and card style are in selection-group.css. */
+   The label, helper text, layout, card and list styles are in selection-group.css. */
 
-.bland-checkbox-group[data-status="danger"]:not([data-card]) .bland-checkbox__input:not(:checked, :indeterminate, :disabled) {
+.bland-checkbox-group[data-status="danger"]:not([data-type="card"]) .bland-checkbox__input:not(:checked, :indeterminate, :disabled) {
   --_border: var(--border-danger);
 }
 
