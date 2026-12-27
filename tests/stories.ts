@@ -28,13 +28,14 @@ export async function openStory(page: Page, id: string, theme: (typeof themes)[n
  * options has no list: a press swaps it.
  */
 export async function pickOption(page: Page, prop: string, option: string) {
-  const head = page.locator(`#ctl-${prop}`);
-  if ((await head.locator('.docs-row-value').textContent()) === option) return;
-  await head.click();
-  if ((await head.getAttribute('data-swap')) === null) {
-    await page.locator('.docs-row[data-open] .docs-row-option').filter({ hasText: new RegExp(`^${option}$`) }).click();
+  const row = page.locator(`#ctl-${prop}`);
+  const value = row.locator('.docs-row-value, .bland-inline-picker__value');
+  if ((await value.textContent()) === option) return;
+  await row.click();
+  if ((await row.getAttribute('data-swap')) === null) {
+    await row.locator('.bland-inline-picker__option').filter({ hasText: new RegExp(`^${option}$`) }).click();
   }
-  await expect(head.locator('.docs-row-value')).toHaveText(option);
+  await expect(value).toHaveText(option);
 }
 
 /**
