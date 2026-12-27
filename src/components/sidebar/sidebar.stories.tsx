@@ -159,6 +159,10 @@ export default {
       items: false,
       renderLink: false,
     },
+    needs: {
+      collapseLabel: { prop: 'collapsible', value: true },
+      expandLabel: { prop: 'collapsible', value: true },
+    },
     // The key restarts it when a default changes in the controls.
     // As wide as the playground, so a collapse never re-centres the demo.
     render: ({ slots, ...args }) => (

@@ -67,6 +67,9 @@ export default {
     component: 'ProgressBar',
     args: { label: 'Uploading', value: 40, size: 'sm', status: 'default', valuePlacement: 'end', segments: 'none', meter: false, helperText: '', cancel: false },
     controls: { showValue: false, label: { kind: 'text' }, segments: { kind: 'select', options: ['none', '3', '4', '5'] }, helperText: { kind: 'text' }, cancel: { kind: 'boolean' }, onCancel: false },
+    needs: {
+      cancelLabel: { prop: 'cancel', value: true },
+    },
     render: ({ cancel, helperText, segments, ...args }) => (
       <ProgressBar
         {...(args as { label: string; value: number })}

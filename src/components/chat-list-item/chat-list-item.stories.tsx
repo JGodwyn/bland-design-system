@@ -84,6 +84,11 @@ export default {
       href: false,
       unreadLabel: false,
     },
+    needs: {
+      status: { prop: 'type', value: 'sender' },
+      unread: { prop: 'type', value: 'receiver' },
+      current: { prop: 'row', value: ['button', 'link'] },
+    },
     render: ({ row, ...args }) => (
       <Chats>
         <ChatListItem

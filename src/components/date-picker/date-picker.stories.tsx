@@ -84,6 +84,12 @@ export default {
       firstDayOfWeek: false,
     },
     nonVisual: ['readOnly'],
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      confirm: [{ prop: 'disabled', value: false }, { prop: 'readOnly', value: false }],
+      calendarSize: [{ prop: 'disabled', value: false }, { prop: 'readOnly', value: false }],
+      readOnly: { prop: 'disabled', value: false },
+    },
     render: ({ helperText, locale, ...args }) => (
       <div style={stage}>
         <DatePicker {...args} key={String(locale)} locale={locale} helperText={helperText || undefined} />

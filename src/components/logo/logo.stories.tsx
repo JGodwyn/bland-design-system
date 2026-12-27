@@ -65,6 +65,9 @@ export default {
     controls: {
       mark: { kind: 'select', options: ['Bland', 'none', 'ProjectMark'] },
     },
+    needs: {
+      mono: { prop: 'mark', value: 'Bland' },
+    },
     render: ({ mark, color, ...args }) => (
       <Backdrop color={color as LogoColor}>
         <Logo

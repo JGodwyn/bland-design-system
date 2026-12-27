@@ -223,13 +223,16 @@
   padding: var(--space-xs) var(--space-sm);
   cursor: pointer;
 }
-/* A switch waiting for another prop's value (Story `demo.needs`). */
-.docs-row-toggle[data-disabled] {
+/* A control waiting for another prop's value (Story `demo.needs`), as a disabled Inline Picker looks. */
+.docs-row[data-disabled] {
   background: var(--surface-alpha);
 }
-.docs-row-toggle[data-disabled] > label:first-child {
+.docs-row[data-disabled] :is(label:first-child, .docs-row-head, .docs-row-value) {
   color: var(--text-minimal);
   cursor: not-allowed;
+}
+.docs-row[data-disabled] .docs-row-swap {
+  color: var(--icon-minimal);
 }
 .docs-row button {
   display: flex;

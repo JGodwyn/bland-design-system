@@ -70,6 +70,11 @@ export default {
       iconEnd: { kind: 'select', options: Object.keys(icons) },
       htmlType: false,
     },
+    needs: {
+      emotion: { prop: 'disabled', value: false, keep: true },
+      iconStart: { prop: 'loading', value: [false, 'end'], keep: true },
+      iconEnd: { prop: 'loading', value: [false, true, 'start'], keep: true },
+    },
     render: ({ iconStart, iconEnd, ...args }) => (
       <Button {...(args as object)} iconStart={icons[iconStart as keyof typeof icons]} iconEnd={icons[iconEnd as keyof typeof icons]}>
         {args.children}

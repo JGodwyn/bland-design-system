@@ -161,6 +161,12 @@ export default {
       closeLabel: false,
       icon: false,
     },
+    needs: {
+      title: { prop: 'titleBar', value: true },
+      titleDivider: { prop: 'titleBar', value: true },
+      actionsDivider: { prop: 'actionBar', value: true },
+      actionsAlign: { prop: 'actionBar', value: true },
+    },
     render: ({ titleBar, actionBar, title, ...args }) => (
       <Popover
         {...(args as PopoverProps)}

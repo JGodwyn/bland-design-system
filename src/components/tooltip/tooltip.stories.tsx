@@ -66,6 +66,12 @@ export default {
       closeDelay: false,
       trigger: false,
     },
+    needs: {
+      disabled: { prop: 'open', value: false },
+      text: { prop: 'disabled', value: false },
+      placement: { prop: 'disabled', value: false },
+      extra: { prop: 'disabled', value: false },
+    },
     // Unticked, `open` is left out (not false), so hover and focus open it; ticked, it is held open.
     render: ({ extra, open, ...args }) => (
       <div style={stage}>

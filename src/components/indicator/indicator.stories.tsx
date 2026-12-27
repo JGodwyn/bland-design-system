@@ -53,6 +53,9 @@ export default {
     component: 'Indicator',
     args: { children: '3', size: 'lg', emotion: 'brand', type: 'primary', ring: false },
     controls: { children: { kind: 'text' }, ring: { kind: 'boolean' } },
+    needs: {
+      children: { prop: 'size', value: ['lg', 'xl', '2xl'] },
+    },
     render: (args) => <Indicator {...(args as object)}>{args.children}</Indicator>,
   },
   render: () => (

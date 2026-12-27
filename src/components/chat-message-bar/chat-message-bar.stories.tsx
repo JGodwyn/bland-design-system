@@ -118,6 +118,9 @@ export default {
       placeholder: { kind: 'text' },
       replying: { kind: 'boolean' },
     },
+    needs: {
+      placeholder: { prop: 'recording', value: false, keep: true },
+    },
     render: ({ replying, recording, ...args }) => (
       <Frame>
         {/* A new key when a control changes, so the bar starts again from the controls. */}

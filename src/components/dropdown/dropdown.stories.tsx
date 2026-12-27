@@ -179,7 +179,11 @@ export default {
       searchPlaceholder: false,
       noResultsText: false,
     },
-    needs: { searchable: { prop: 'type', value: 'multi-select' } },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      searchable: [{ prop: 'type', value: 'multi-select' }, { prop: 'disabled', value: false }],
+      menuSize: { prop: 'disabled', value: false },
+    },
     render: ({ icon, leading, placeholder, type, searchable, ...args }) => (
       <div style={stage}>
         <Dropdown

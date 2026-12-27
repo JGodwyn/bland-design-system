@@ -37,10 +37,10 @@ export default {
   components: ['ScrollArea'],
   demo: {
     component: 'ScrollArea',
-    args: { axis: 'y', fadeSize: 'md' },
+    args: { axis: 'y', fadeSize: 'md', scrollbar: true },
     controls: { viewportProps: false },
-    render: ({ axis, fadeSize }) => (
-      <ScrollArea axis={axis} fadeSize={fadeSize} viewportProps={{ tabIndex: 0, role: 'group', 'aria-label': 'Rows' }} style={{ width: 'min(320px, 100%)', height: 200, border: 'var(--stroke-sm) solid var(--border-subtle)', borderRadius: 'var(--rad-md)' }}>
+    render: ({ axis, fadeSize, scrollbar }) => (
+      <ScrollArea axis={axis} fadeSize={fadeSize} scrollbar={scrollbar} viewportProps={{ tabIndex: 0, role: 'group', 'aria-label': 'Rows' }} style={{ width: 'min(320px, 100%)', height: 200, border: 'var(--stroke-sm) solid var(--border-subtle)', borderRadius: 'var(--rad-md)' }}>
         <div style={{ display: 'flex', flexDirection: axis === 'x' ? 'row' : 'column', gap: 'var(--space-sm)', padding: 'var(--space-lg)', width: axis === 'x' ? 'max-content' : undefined }}>
           {rows.map((r) => (
             <span key={r} style={{ padding: 'var(--space-xs) var(--space-sm)', background: 'var(--surface-200)', borderRadius: 'var(--rad-sm)' }}>{r}</span>

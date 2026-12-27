@@ -54,6 +54,9 @@ export default {
       renderLink: false,
       overflowLabel: false,
     },
+    needs: {
+      maxItems: { prop: 'crumbs', value: ['5', '6', '7'] },
+    },
     render: ({ size, crumbs, maxItems }) => (
       <Breadcrumb key={`${crumbs}-${maxItems}`} {...prevent} size={size as 'sm' | 'md' | 'lg'} items={trail(Number(crumbs))} maxItems={maxItems === 'none' ? undefined : Number(maxItems)} />
     ),

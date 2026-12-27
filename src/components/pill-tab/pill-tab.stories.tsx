@@ -38,7 +38,7 @@ export default {
   components: ['PillTabs'],
   demo: {
     component: 'PillTabs',
-    args: { tabs: '4', size: 'sm', icon: false, count: false, disabled: false },
+    args: { tabs: '4', size: 'sm', icon: false, count: false, disabled: false, 'aria-label': 'Topics' },
     controls: {
       tabs: { kind: 'select', options: ['2', '3', '4', '5', '6', '7', '8'] },
       icon: { kind: 'boolean' },
@@ -50,13 +50,11 @@ export default {
     render: ({ tabs: n, icon, count, ...args }) => (
       <PillTabs
         {...(args as object)}
-        aria-label="Demo"
         items={withPanels(tabs(Number(n), { icon: icon ? <PlusIcon /> : undefined, count: count ? 3 : undefined }))}
       />
     ),
     code: ({ tabs: n, icon, count, ...args }) => ({
       ...args,
-      'aria-label': 'Topics',
       items: tabs(Number(n)).map((t) => ({ ...t, ...(icon ? { icon: '<PlusIcon />' } : {}), ...(count ? { count: 3 } : {}) })),
     }),
   },

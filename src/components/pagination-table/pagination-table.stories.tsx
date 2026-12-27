@@ -47,6 +47,9 @@ export default {
       navLabel: false,
       pageInputLabel: false,
     },
+    needs: {
+      pageSize: { prop: 'total', value: ['100', '1200'] },
+    },
     render: ({ total, pageSize, ...args }) => (
       <PaginationTable key={`${total}-${pageSize}`} {...args} total={Number(total)} pageSize={Number(pageSize)} />
     ),

@@ -74,6 +74,10 @@ export default {
       name: false,
     },
     nonVisual: ['readOnly'],
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      readOnly: { prop: 'disabled', value: false },
+    },
     render: ({ helperText, hourCycle, ...args }) => (
       <div style={column}>
         <TimePicker {...args} key={String(hourCycle)} hourCycle={Number(hourCycle) as 12 | 24} helperText={helperText || undefined} />

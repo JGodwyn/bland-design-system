@@ -1368,6 +1368,69 @@ test('the Dropdown playground: searchable waits for multi-select, then shows the
   await expect(page.getByRole('option')).toHaveText(['Australia']);
 });
 
+test('a control with no effect is disabled, says what it needs, and leaves the demo and the code', async ({ page }) => {
+  await page.goto('/#/components/slider');
+  const code = page.locator('.docs-example-code code');
+  const grip = page.locator('#ctl-grip');
+  // A switch, off while it waits; its pick comes back with it.
+  await expect(grip).toBeDisabled();
+  await expect(grip).not.toBeChecked();
+  await expect(grip).toHaveAccessibleDescription('Works only when track is inset.');
+  await pickOption(page, 'type', 'double');
+  await expect(code).toContainText('type="double"');
+  await pickOption(page, 'track', 'inset');
+  await expect(grip).toBeEnabled();
+  await expect(grip).toBeChecked();
+  // A choice, back at its first value while it waits.
+  const type = page.locator('#ctl-type');
+  await expect(type).toBeDisabled();
+  await expect(type).toHaveAccessibleDescription('Works only when track is thin or thick.');
+  await expect(type.locator('.docs-row-value')).toHaveText('single');
+  await expect(code).not.toContainText('type="double"');
+  await pickOption(page, 'track', 'thin');
+  await expect(type.locator('.docs-row-value')).toHaveText('double');
+
+  // Typed text, and a control that needs two others: the line names the first one missing.
+  await page.goto('/#/components/avatar');
+  const count = page.locator('#ctl-bottomCount');
+  await expect(count).toBeDisabled();
+  await expect(count).toHaveAccessibleDescription('Works only when bottomSlot is count.');
+  await pickOption(page, 'size', 'md');
+  await pickOption(page, 'bottomSlot', 'count');
+  await expect(count).toHaveAccessibleDescription('Works only when size is xl, 2xl or 3xl.');
+  await pickOption(page, 'size', '2xl');
+  await expect(count).toBeEnabled();
+  // The initials wait for a photo that fails, but stay in the code: that is how Avatar is used.
+  await expect(page.locator('#ctl-initials')).toBeDisabled();
+  await expect(code).toContainText('initials="AL"');
+});
+
+test('every playground control that waits for another names real controls and values', async ({ page }) => {
+  await page.goto('/#/');
+  const wrong = await page.evaluate(async () => {
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const { stories, componentDocs } = await load('/docs/data.ts');
+    const { buildControls } = await load('/docs/demo.tsx');
+    const out: string[] = [];
+    for (const { id, story } of stories) {
+      if (!story.demo?.needs) continue;
+      const controls = new Map<string, any>(buildControls(story.demo, componentDocs[story.demo.component]?.props ?? []).map((c: any) => [c.name, c.control]));
+      for (const [name, need] of Object.entries<any>(story.demo.needs)) {
+        if (!controls.has(name)) out.push(`${id}: ${name} is not a control`);
+        for (const n of [need].flat()) {
+          if (n.when) continue;
+          const control = controls.get(n.prop);
+          const values = control?.kind === 'boolean' ? ['true', 'false'] : (control?.options ?? []).map(String);
+          if (!(n.prop in story.demo.args)) out.push(`${id}: ${n.prop} has no value at first`);
+          for (const v of [n.value].flat()) if (!values.includes(String(v))) out.push(`${id}: ${n.prop} is never ${v}`);
+        }
+      }
+    }
+    return out;
+  });
+  expect(wrong).toEqual([]);
+});
+
 test('the Dropdown variants: the multi-select shows its search row, in a menu that stops at 380', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
   await page.goto('/#/components/dropdown');

@@ -7,6 +7,14 @@ export type Control =
   | { kind: 'text' };
 
 /**
+ * What a control waits for (Story `demo.needs`): another control at a value, or at any of a list of values. For
+ * anything else, `when` with its own `note` (backticks as in prose).
+ * `keep`: the prop still does its job, only not at this moment (a loading button gets its icon back), so what was
+ * picked stays in the panel and the code.
+ */
+export type Need = ({ prop: string; value: string | boolean | (string | boolean)[] } | { when: (args: Record<string, any>) => boolean; note: string }) & { keep?: boolean };
+
+/**
  * One component's docs page and screenshot fixture. File: src/components/<name>/<name>.stories.tsx.
  * `render` shows every state: it is what Playwright screenshots (#/raw/<name>). The page shows `demo` and `variants`.
  */
@@ -46,10 +54,11 @@ export interface Story {
      */
     nonVisual?: string[];
     /**
-     * Switches that only work beside a certain value of another prop: `{ searchable: { prop: 'type', value: 'multi-select' } }`.
-     * Until it is picked, the switch is off and disabled, and a line under it says what it needs.
+     * Controls that have no effect until another one is set: `{ searchable: { prop: 'type', value: 'multi-select' } }`.
+     * Until then the control is disabled, a line under it says what it needs, and the demo and its code act as if it
+     * was never set (docs/needs.ts). A list means all of them, and the line names the first one missing.
      */
-    needs?: Record<string, { prop: string; value: string }>;
+    needs?: Record<string, Need | Need[]>;
     render: (args: Record<string, any>) => ReactNode;
     /** Minimum height of the demo view in px, for a demo that grows (File Upload's list). Defaults to 384. */
     height?: number;

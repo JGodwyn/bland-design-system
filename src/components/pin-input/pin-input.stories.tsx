@@ -72,7 +72,13 @@ export default {
       defaultValue: { kind: 'text' },
       disabled: { kind: 'boolean' },
       length: { kind: 'select', options: ['4', '6'] },
+      value: false,
       name: false,
+    },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      status: { prop: 'disabled', value: false },
+      autoFocus: { prop: 'disabled', value: false },
     },
     // The key remounts the field when the starting code or the length changes in the controls.
     render: ({ length, ...args }) => (

@@ -55,14 +55,17 @@ export default {
   components: ['ButtonGroup', 'ButtonGroupSeparator'],
   demo: {
     component: 'ButtonGroup',
-    args: { orientation: 'horizontal', size: 'md', type: 'stroke', split: false, separator: true },
+    args: { orientation: 'horizontal', size: 'md', type: 'stroke', split: false, separator: true, 'aria-label': 'Message actions' },
     controls: {
       type: { kind: 'select', options: ['primary', 'secondary', 'ghost', 'stroke'] },
       split: { kind: 'boolean' },
       separator: { kind: 'boolean' },
     },
+    needs: {
+      separator: { prop: 'type', value: 'ghost' },
+    },
     render: ({ type, split, separator, ...args }) => (
-      <ButtonGroup {...(args as object)} aria-label="Message actions">
+      <ButtonGroup {...(args as object)}>
         <Button type={type}>Archive</Button>
         {type === 'ghost' && separator && <ButtonGroupSeparator />}
         <Button type={type}>Report</Button>

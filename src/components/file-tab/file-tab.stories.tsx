@@ -68,7 +68,7 @@ export default {
   components: ['FileTabs'],
   demo: {
     component: 'FileTabs',
-    args: { tabs: '3', size: 'sm', slot: true, close: true, disabled: false },
+    args: { tabs: '3', size: 'sm', slot: true, close: true, disabled: false, 'aria-label': 'Open files' },
     controls: {
       tabs: { kind: 'select', options: ['1', '2', '3', '4', '5', '6', '7', '8'] },
       slot: { kind: 'boolean' },
@@ -80,14 +80,12 @@ export default {
     render: ({ tabs: n, slot, close, ...args }) => (
       <FileTabs
         {...(args as object)}
-        aria-label="Demo"
         items={tabs(Number(n), { leading: slot ? <FileIcon /> : undefined })}
         onClose={close ? noop : undefined}
       />
     ),
     code: ({ tabs: n, slot, close, ...args }) => ({
       ...args,
-      'aria-label': 'Open files',
       items: tabs(Number(n)).map((t) => ({ ...t, ...(slot ? { leading: '<FileIcon />' } : {}) })),
     }),
   },

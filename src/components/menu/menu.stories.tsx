@@ -175,6 +175,11 @@ export default {
       defaultSelectedKeys: false,
       closeOnSelect: false,
     },
+    needs: {
+      size: { prop: 'disabled', value: false },
+      placement: { prop: 'disabled', value: false },
+      selectionMode: { prop: 'disabled', value: false },
+    },
     render: ({ selectionMode, ...args }) => (
       <div style={stage}>
         <Menu

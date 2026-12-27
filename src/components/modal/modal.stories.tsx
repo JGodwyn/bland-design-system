@@ -164,6 +164,9 @@ export default {
       titleAs: false,
       closeLabel: false,
     },
+    needs: {
+      align: { when: ({ description: text }) => Boolean(text), note: 'Works only with a `description`.' },
+    },
     render: ({ icon, ...args }) => (
       <Modal
         {...(args as ModalProps)}

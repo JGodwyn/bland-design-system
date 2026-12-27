@@ -91,6 +91,9 @@ export default {
       iconStart: { kind: 'select', options: Object.keys(icons) },
       iconEnd: { kind: 'select', options: Object.keys(icons) },
     },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+    },
     render: ({ iconStart, iconEnd, altText, leading, trailing, ...args }) => (
       <div style={column}>
         <TextInput

@@ -54,7 +54,7 @@ export default {
   components: ['SegmentedBar'],
   demo: {
     component: 'SegmentedBar',
-    args: { tabs: '3', size: 'md', icon: false, disabled: false },
+    args: { tabs: '3', size: 'md', icon: false, disabled: false, 'aria-label': 'Range' },
     controls: {
       tabs: { kind: 'select', options: ['2', '3', '4'] },
       icon: { kind: 'boolean' },
@@ -66,12 +66,11 @@ export default {
     },
     render: ({ tabs: n, icon, ...args }) => (
       <div style={{ width: 320 }}>
-        <SegmentedBar {...(args as object)} aria-label="Demo" items={segments(Number(n), { icon: icon ? <InfoIcon /> : undefined })} />
+        <SegmentedBar {...(args as object)} items={segments(Number(n), { icon: icon ? <InfoIcon /> : undefined })} />
       </div>
     ),
     code: ({ tabs: n, icon, ...args }) => ({
       ...args,
-      'aria-label': 'Range',
       items: segments(Number(n)).map((s) => ({ ...s, ...(icon ? { icon: '<InfoIcon />' } : {}) })),
     }),
   },

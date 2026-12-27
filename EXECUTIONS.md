@@ -3346,3 +3346,12 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Checked the built page against the old build: the computed styles of every element match at 1440, 800 and 390, and in the embed (only generated ids and end-of-animation opacity differ).
 - Left alone: React Aria's 30 languages of screen-reader labels (about 17 KB brotli in all). Dropping them would change what visitors with another browser language hear.
 - Checking the live page right after the deploy, the first load failed in both engines and the other 38 worked: the missing row was a file that wasn't there yet (404), not a slow download. Added `load-again.ts`; with a server answering 404 for the row's script, the shared script, the row's CSS or the rest's script, WebKit and Chromium both end with the full page, and the hero stays if a file never comes.
+
+## Playground controls that don't apply are disabled (cloud thread, 2026-12-27)
+
+- Godwin, after the Dropdown's `searchable`: "i'd like that for other playground panel parameters."
+- Found them by rendering, not by reading: a throwaway page drew every demo at its defaults and with each control changed once, then varied every other control and compared screenshots (about 7,000). A control whose values all look the same has no effect there. The source settled the ones pixels can't (what shows on hover, on open, or only to screen readers).
+- `demo.needs` now takes lists of values, several conditions and a custom line, and covers text fields and choices too. 39 stories use it.
+- Checked back with random mixes of settings: nothing disabled still changed the demo, and what stayed enabled without a visible change is all behavior that shows on use.
+- Found on the way, fixed in the docs: `scrollbar` on Scroll Area and `aria-label` on Button Group and the tab rows never reached the demo; Pin Input offered `value`, which froze the field.
+- Found, not changed (package): CodeSnippet's `collapsible={false}` shows every line, but its prop text says a long snippet stays collapsed and scrolls.

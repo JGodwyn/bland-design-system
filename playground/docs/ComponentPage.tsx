@@ -1,6 +1,6 @@
 // A component's docs page (Figma 7739:189444, 2026-12-15): props in a panel floating over the live preview, the demo's
 // code, one small Variants box with pickers, Usage with when to use and when not to, and the props tables.
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { IconButton } from '../../src/components/button/IconButton';
 import { CodeSnippet } from '../../src/components/code-snippet/CodeSnippet';
 import { CodeText } from '../../src/components/code-snippet/CodeText';
@@ -13,9 +13,10 @@ import { TextInput } from '../../src/components/text-input/TextInput';
 import { Toggle } from '../../src/components/toggle/Toggle';
 import type { Story } from '../story';
 import { buildControls, demoCode, PropsTable, ZoomStage, type Args } from './demo';
-import { componentDocs } from './data';
+import { componentDocs, type PropDoc } from './data';
 import { highlight } from './highlight';
 import { ArrowsClockwiseIcon, ArrowUUpLeftIcon } from './icons';
+import { resolveNeeds } from './needs';
 import { storyDescription } from './pages';
 import { PageHeader, Prose, Section } from './parts';
 import { bySize } from './sizeOrder';
@@ -49,14 +50,18 @@ export function ComponentPage({ id, story }: { id: string; story: Story }) {
   );
 }
 
+const NO_PROPS: PropDoc[] = [];
+
 function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
-  const [args, setArgs] = useState<Args>(demo.args);
+  const [picked, setPicked] = useState<Args>(demo.args);
   const [focused, setFocused] = useState(false);
   // One list of options open at a time, so the panel stays short.
   const [openRow, setOpenRow] = useState<string | null>(null);
-  const props = componentDocs[demo.component]?.props ?? [];
+  const props = componentDocs[demo.component]?.props ?? NO_PROPS;
   const controls = buildControls(demo, props);
-  const set = (name: string, value: unknown) => setArgs((a) => ({ ...a, [name]: value }));
+  // The panel, the demo and its code all read these args: a control that has no effect right now counts as never set.
+  const { args, waiting, unused } = useMemo(() => resolveNeeds(demo, buildControls(demo, props), picked), [demo, props, picked]);
+  const set = (name: string, value: unknown) => setPicked((a) => ({ ...a, [name]: value }));
 
   // Focused is offered only when the demo renders something that takes keyboard focus.
   const rendered = useRef<HTMLDivElement>(null);
@@ -81,42 +86,53 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
     };
   }, [openRow]);
 
-  const row = ({ name, control }: (typeof controls)[number]) => {
+  const control = ({ name, control }: (typeof controls)[number]) => {
     const value = args[name];
+    const disabled = name in waiting;
+    const describedBy = disabled ? `ctl-${name}-note` : undefined;
     if (control.kind === 'text') {
-      return <TextInput key={name} id={`ctl-${name}`} size="sm" label={name} value={String(value ?? '')} onChange={(e) => set(name, e.target.value)} />;
-    }
-    if (control.kind === 'boolean') {
-      const needs = demo.needs?.[name];
-      const off = needs !== undefined && args[needs.prop] !== needs.value;
       return (
-        <Fragment key={name}>
-          <ToggleRow name={name} checked={Boolean(value) && !off} disabled={off} describedBy={off ? `ctl-${name}-note` : undefined} onChange={(v) => set(name, v)} />
-          {off && (
-            <p id={`ctl-${name}-note`} className="docs-control-note">
-              Works only when <code>{needs.prop}</code> is <code>{needs.value}</code>.
-            </p>
-          )}
-        </Fragment>
+        <TextInput
+          id={`ctl-${name}`}
+          size="sm"
+          label={name}
+          value={String(value ?? '')}
+          disabled={disabled}
+          aria-describedby={describedBy}
+          onChange={(e) => set(name, e.target.value)}
+        />
       );
     }
+    if (control.kind === 'boolean') {
+      return <ToggleRow name={name} checked={Boolean(value)} disabled={disabled} describedBy={describedBy} onChange={(v) => set(name, v)} />;
+    }
     if (control.options.length === 2) {
-      return <SwapRow key={name} name={name} options={control.options} value={value} onChange={(v) => set(name, v)} />;
+      return <SwapRow name={name} options={control.options} value={value} disabled={disabled} describedBy={describedBy} onChange={(v) => set(name, v)} />;
     }
     return (
       <InlinePicker
-        key={name}
         id={`ctl-${name}`}
         label={wrapping(name)}
         options={control.options.map(String)}
         value={value === undefined ? null : String(value)}
         valueLabel={value === undefined ? shown(value) : undefined}
-        open={openRow === name}
+        disabled={disabled}
+        open={openRow === name && !disabled}
         onOpenChange={(open) => setOpenRow((now) => (open ? name : now === name ? null : now))}
         onValueChange={(v) => set(name, control.options.find((o) => String(o) === v))}
       />
     );
   };
+  const row = (c: (typeof controls)[number]) => (
+    <Fragment key={c.name}>
+      {control(c)}
+      {waiting[c.name] && (
+        <p id={`ctl-${c.name}-note`} className="docs-control-note">
+          {waiting[c.name]!.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}
+        </p>
+      )}
+    </Fragment>
+  );
 
   return (
     <section className="docs-section" id="playground" data-toc="Playground" aria-label="Playground">
@@ -135,7 +151,7 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
             aria-label="Reset props"
             title="Reset props"
             onClick={() => {
-              setArgs(demo.args);
+              setPicked(demo.args);
               setFocused(false);
               setOpenRow(null);
             }}
@@ -156,7 +172,7 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
           </form>
         </div>
       </div>
-      <CodeSnippet className="docs-example-code" code={{ tsx: demoCode(demo, args, props) }} languages={[{ id: 'tsx', label: 'React' }]} highlight={highlight} />
+      <CodeSnippet className="docs-example-code" code={{ tsx: demoCode(demo, args, props, unused) }} languages={[{ id: 'tsx', label: 'React' }]} highlight={highlight} />
     </section>
   );
 }
@@ -176,15 +192,29 @@ function ToggleRow({ name, checked, disabled = false, describedBy, onChange }: {
  * (Godwin 2026-12-15). The turns add up, so a quick second press carries on from where the icon is. From the keyboard
  * (a click with no detail) it stays still, as every keyboard action here does.
  */
-function SwapRow({ name, options, value, onChange }: { name: string; options: (string | boolean)[]; value: unknown; onChange: (value: string | boolean) => void }) {
+function SwapRow({
+  name,
+  options,
+  value,
+  disabled,
+  describedBy,
+  onChange,
+}: {
+  name: string;
+  options: (string | boolean)[];
+  value: unknown;
+  disabled: boolean;
+  describedBy?: string;
+  onChange: (value: string | boolean) => void;
+}) {
   const [turns, setTurns] = useState(0);
   const swap = (e: MouseEvent) => {
     if (e.detail > 0) setTurns((n) => n + 1);
     onChange(options.find((o) => o !== value)!);
   };
   return (
-    <div className="docs-row bland-smooth">
-      <button type="button" id={`ctl-${name}`} className="docs-row-head bland-focus-ring" data-swap="" onClick={swap}>
+    <div className="docs-row bland-smooth" data-disabled={disabled || undefined}>
+      <button type="button" id={`ctl-${name}`} className="docs-row-head bland-focus-ring" data-swap="" disabled={disabled} aria-describedby={describedBy} onClick={swap}>
         <span className="docs-row-name">{wrapping(name)}</span>
         <span className="docs-row-current">
           <span className="docs-row-value">{shown(value)}</span>

@@ -59,6 +59,10 @@ export default {
       description: { kind: 'boolean' },
       progressLabels: false,
     },
+    needs: {
+      fill: { prop: 'orientation', value: ['auto', 'horizontal'] },
+      layout: { prop: 'orientation', value: ['auto', 'horizontal'] },
+    },
     render: ({ steps, current, description, ...args }) => (
       <ProgressWizard
         {...args}

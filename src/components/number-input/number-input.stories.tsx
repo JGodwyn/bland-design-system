@@ -112,6 +112,11 @@ export default {
       decrementLabel: false,
       incrementLabel: false,
     },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      readOnly: { prop: 'disabled', value: false },
+      autoFocus: { prop: 'disabled', value: false },
+    },
     render: ({ leading, trailing, ...args }) => (
       <div style={column}>
         <NumberInput {...(args as object)} defaultValue={2} leading={leading || undefined} trailing={trailing || undefined} />

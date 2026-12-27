@@ -129,6 +129,9 @@ export default {
       trailing: { kind: 'select', options: Object.keys(trailings) },
       href: false,
     },
+    needs: {
+      lines: { when: ({ description: text }) => Boolean(text), note: 'Works only with a `description`.' },
+    },
     render: ({ row, leading, trailing, description: text, altText, ...args }) => {
       const oneLine = !text;
       const lead =

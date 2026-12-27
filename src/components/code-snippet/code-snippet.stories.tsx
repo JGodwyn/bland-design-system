@@ -209,6 +209,19 @@ export default {
       defaultLanguage: false,
       expanded: false,
     },
+    needs: {
+      description: [{ prop: 'actionBar', value: true }, { prop: 'switcher', value: 'dropdown' }],
+      copyable: { prop: 'actionBar', value: true },
+      switcher: { prop: 'actionBar', value: true },
+      collapsible: { prop: 'fullscreen', value: false },
+      defaultExpanded: [{ prop: 'fullscreen', value: false }, { prop: 'collapsible', value: true }],
+      showMoreLabel: [{ prop: 'fullscreen', value: false }, { prop: 'collapsible', value: true }],
+      showLessLabel: [{ prop: 'fullscreen', value: false }, { prop: 'collapsible', value: true }],
+      copyLabel: [{ prop: 'actionBar', value: true }, { prop: 'copyable', value: true }],
+      copiedLabel: [{ prop: 'actionBar', value: true }, { prop: 'copyable', value: true }],
+      filesLabel: { prop: 'tabs', value: true },
+      languageLabel: { prop: 'actionBar', value: true },
+    },
     render: ({ tabs, highlighted, fullscreen, ...args }) => (
       <Frame height={fullscreen ? 'var(--code-snippet-height-collapsed)' : undefined}>
         <CodeSnippet

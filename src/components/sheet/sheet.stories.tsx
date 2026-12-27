@@ -167,6 +167,10 @@ export default {
       closeLabel: false,
       icon: false,
     },
+    needs: {
+      handle: { prop: 'side', value: 'bottom' },
+      size: { prop: 'side', value: ['start', 'end'] },
+    },
     render: (args) => (
       <Sheet {...(args as SheetProps)} trigger={<Button type="stroke">Open sheet</Button>} actions={two} />
     ),

@@ -99,6 +99,12 @@ export default {
       helperText: { kind: 'text' },
       disabled: { kind: 'boolean' },
     },
+    needs: {
+      flush: { prop: 'type', value: 'list' },
+      orientation: { prop: 'type', value: 'plain' },
+      highlight: [{ prop: 'type', value: ['card', 'list'] }, { prop: 'disabled', value: false }],
+      status: { prop: 'disabled', value: false },
+    },
     render: (args) => (
       <div style={{ width: 320, maxWidth: '100cqi', ...onGray(args.type, args.flush) }}>
         <CheckboxGroup {...(args as { label: string })}>

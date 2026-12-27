@@ -56,6 +56,9 @@ export default {
       label: { kind: 'text' },
       decorative: false,
     },
+    needs: {
+      labelPlacement: { prop: 'showLabel', value: true },
+    },
     render: (args) => {
       const spinner = <Spinner {...(args as object)} />;
       return args.color === 'on-color' ? <div style={brandFill}>{spinner}</div> : spinner;

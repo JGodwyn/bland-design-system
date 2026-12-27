@@ -113,6 +113,17 @@ export default {
       playLabel: false,
       pauseLabel: false,
     },
+    needs: {
+      duration: { prop: 'type', value: 'audio' },
+      playing: { prop: 'type', value: 'audio' },
+      progress: { prop: 'type', value: 'audio' },
+      fileType: { prop: 'type', value: 'document' },
+      fileSize: { prop: 'type', value: 'document' },
+      children: { prop: 'type', value: ['text', 'image', 'video', 'document'] },
+      time: { prop: 'type', value: ['text', 'image', 'audio', 'video', 'document'] },
+      replying: { prop: 'type', value: ['text', 'image', 'audio', 'video', 'document'] },
+      status: [{ prop: 'who', value: 'sender' }, { prop: 'type', value: ['text', 'image', 'audio', 'video', 'document'] }],
+    },
     render: ({ replying, status, progress, ...args }) => (
       <Log>
         <ChatBubble

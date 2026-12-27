@@ -81,6 +81,11 @@ export default {
       readOnly: false,
       required: false,
     },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      confirm: { prop: 'disabled', value: false },
+      calendarSize: { prop: 'disabled', value: false },
+    },
     render: ({ helperText, locale, ...args }) => (
       <div style={stage}>
         <DateRangePicker {...args} key={String(locale)} locale={locale} helperText={helperText || undefined} />

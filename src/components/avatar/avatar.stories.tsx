@@ -119,6 +119,18 @@ export default {
       bottomEmotion: { kind: 'select', options: emotions },
       bottomCount: { kind: 'text' },
     },
+    needs: {
+      src: { prop: 'type', value: 'image' },
+      initials: {
+        when: ({ type, src }) => type === 'initials' || (type === 'image' && src !== 'portrait'),
+        note: 'Shows when `type` is `initials`, or when the image can’t load (`src` is `broken` or `none`).',
+        keep: true,
+      },
+      topEmotion: { prop: 'topSlot', value: ['dot', 'count'] },
+      topCount: [{ prop: 'topSlot', value: 'count' }, { prop: 'size', value: ['xl', '2xl', '3xl'] }],
+      bottomEmotion: { prop: 'bottomSlot', value: ['dot', 'count'] },
+      bottomCount: [{ prop: 'bottomSlot', value: 'count' }, { prop: 'size', value: ['xl', '2xl', '3xl'] }],
+    },
     render: (args) => {
       const { avatar, top, bottom } = demoSlots(args);
       return (

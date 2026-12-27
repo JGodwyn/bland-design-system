@@ -150,6 +150,12 @@ export default {
       onClose: false,
       closeLabel: false,
     },
+    needs: {
+      orientation: {
+        when: ({ actions, title }) => actions !== 'none' || title === '',
+        note: 'Looks the same both ways with a `title` and no `actions`.',
+      },
+    },
     render: ({ children, actions, title, timestamp, position, from, countdown, ...look }) => (
       <Toaster position={position} from={from === 'auto' ? undefined : from}>
         <OnScreen

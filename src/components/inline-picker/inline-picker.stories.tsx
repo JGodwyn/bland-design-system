@@ -123,6 +123,11 @@ export default {
       defaultValue: false,
       open: false,
     },
+    needs: {
+      marker: { prop: 'disabled', value: false },
+      searchable: { prop: 'disabled', value: false },
+      defaultOpen: { prop: 'disabled', value: false },
+    },
     // defaultOpen only counts on mount, so the key remounts the row when the control changes.
     render: ({ defaultOpen, ...args }) => (
       <Frame>

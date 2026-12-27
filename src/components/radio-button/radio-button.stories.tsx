@@ -88,6 +88,12 @@ export default {
       value: false,
       defaultValue: false,
     },
+    needs: {
+      flush: { prop: 'type', value: 'list' },
+      orientation: { prop: 'type', value: 'plain' },
+      highlight: [{ prop: 'type', value: ['card', 'list'] }, { prop: 'disabled', value: false }],
+      status: { prop: 'disabled', value: false },
+    },
     render: (args) => (
       <div style={{ width: 320, maxWidth: '100cqi', ...onGray(args.type, args.flush) }}>
         <RadioGroup defaultValue="prospect" {...(args as { label: string })}>

@@ -69,6 +69,12 @@ export default {
       size: { kind: 'select', options: sizes },
       radius: { kind: 'select', options: radii },
     },
+    needs: {
+      type: { prop: 'shape', value: 'text' },
+      lines: { prop: 'shape', value: 'text' },
+      size: { prop: 'shape', value: 'circle' },
+      radius: { prop: 'shape', value: 'rect' },
+    },
     render: ({ shape, lines, ...args }) => {
       const skeleton = <Skeleton {...(args as object)} shape={shape as SkeletonShape} lines={Number(lines)} />;
       // Text and rect fill a box; a circle has its own size, so it sits alone and the demo view centres it.

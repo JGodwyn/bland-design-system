@@ -64,6 +64,10 @@ export default {
       helperText: { kind: 'text' },
       disabled: { kind: 'boolean' },
     },
+    needs: {
+      border: { prop: 'status', value: 'default' },
+      status: { prop: 'disabled', value: false },
+    },
     render: (args) => (
       <div style={column}>
         <TextArea {...(args as object)} />

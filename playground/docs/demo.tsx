@@ -245,8 +245,11 @@ function jsx(args: Args, props: PropDoc[]) {
 }
 
 /** The code view's text for the demo's current props. */
-export const demoCode = (demo: NonNullable<Story['demo']>, args: Args, props: PropDoc[]) =>
-  demo.snippet ? demo.snippet(args) : example(demo.component, demo.code ? demo.code(args) : args, props);
+export function demoCode(demo: NonNullable<Story['demo']>, args: Args, props: PropDoc[], unused: string[] = []) {
+  if (demo.snippet) return demo.snippet(args);
+  const shown = demo.code ? demo.code(args) : args;
+  return example(demo.component, Object.fromEntries(Object.entries(shown).filter(([name]) => !unused.includes(name))), props);
+}
 
 const LINE = 72;
 

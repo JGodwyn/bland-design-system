@@ -212,6 +212,9 @@ export default {
       selectedKeys: false,
       defaultSelectedKeys: false,
     },
+    needs: {
+      border: { prop: 'flush', value: false },
+    },
     render: ({ sortable, option, avatars, ...args }) => {
       const size = (args.size ?? 'sm') as TableSize;
       return (

@@ -66,6 +66,12 @@ export default {
       'aria-label': false,
     },
     nonVisual: ['readOnly'],
+    needs: {
+      range: { prop: 'disabled', value: false },
+      actionsDivider: { prop: 'actionBar', value: true },
+      readOnly: { prop: 'disabled', value: false },
+      autoFocus: { prop: 'disabled', value: false },
+    },
     // Range changes the value's shape, so switching it starts a new calendar.
     render: ({ range, defaultView, actionBar, ...args }) => {
       const size = (args.size ?? 'md') as CalendarSize;

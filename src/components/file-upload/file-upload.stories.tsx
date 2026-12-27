@@ -218,6 +218,11 @@ export default {
       retryText: false,
       retry: { kind: 'boolean' },
     },
+    needs: {
+      view: { prop: 'disabled', value: false },
+      retry: { prop: 'disabled', value: false },
+      multiple: { prop: 'disabled', value: false },
+    },
     render: (args) => (
       <div style={frame}>
         <Uploader {...(args as unknown as UploaderProps)} />

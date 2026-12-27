@@ -73,6 +73,9 @@ export default {
       icon: { kind: 'boolean' },
       closeLabel: false,
     },
+    needs: {
+      iconPlacement: [{ prop: 'icon', value: true }, { prop: 'orientation', value: 'vertical' }],
+    },
     render: ({ actions, onClose, title, ...args }) => (
       <Banner
         {...(args as object)}

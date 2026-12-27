@@ -82,6 +82,14 @@ export default {
       name: false,
       thumbLabels: false,
     },
+    needs: {
+      type: { prop: 'track', value: ['thin', 'thick'] },
+      icon: { prop: 'track', value: 'inset' },
+      showValue: { prop: 'track', value: 'inset' },
+      grip: { prop: 'track', value: 'inset' },
+      tooltip: { prop: 'disabled', value: false },
+      snap: { prop: 'disabled', value: false },
+    },
     // The type changes the value's shape, so a new type starts a new slider.
     render: ({ type, labels, track, icon, ...args }) =>
       type === 'double' ? (
