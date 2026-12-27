@@ -3293,3 +3293,9 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
 - Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
 - Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).
+
+## Inline Picker (2026-12-27, cloud thread)
+
+- Proposal in Figma first (through Figma Bridge on the Mac), approved by Godwin with three changes: its own page, 8 between label and value with the value and caret in one container, and a roomier variant.
+- Built `src/components/inline-picker/` from ChoiceRow in `playground/docs/ComponentPage.tsx`; ArrowBendDownRight added to `src/icons` (the docs site's copy, scaled from its 24 grid to 32).
+- The docs panel still uses its own ChoiceRow: it switches once the reorder of the panel's controls is merged.

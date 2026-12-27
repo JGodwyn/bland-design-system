@@ -364,6 +364,14 @@ export const ArrowBendUpLeftIcon = (p: P) => (
   </svg>
 );
 
+/** Figma: ArrowBendDownRight (6080:105694). Inline Picker's marker before each option. */
+export const ArrowBendDownRightIcon = (p: P) => (
+  <svg {...stroked} {...p}>
+    <path d="M22 13L28 19L22 25" />
+    <path d="M4 7C4 10.1826 5.26428 13.2348 7.51472 15.4853C9.76516 17.7357 12.8174 19 16 19H28" />
+  </svg>
+);
+
 /** Figma: Smiley (6080:106103). Chat message bar's emoji button; the eyes are filled. */
 export const SmileyIcon = (p: P) => (
   <svg {...stroked} {...p}>

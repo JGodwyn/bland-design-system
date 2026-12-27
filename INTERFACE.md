@@ -3215,3 +3215,13 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - **`clamp`** (my call): true corrects a typed number to `min`, `max` and `step` on leaving. False keeps it, for the approved danger state ("Enter 10 or fewer").
 - **Digits are tabular**, so the number doesn't shift as it steps. With `sides`, the start padding matches a status icon, so the number stays centred; Figma's drawing sits about 14 left of centre there.
 - **`NumericInputField` is `PinInput`** (Godwin): beside NumberInput the old name read as a field for any number. Same props; the old export warns in development and goes in 0.10.0. Classes are `bland-pin-input`, with no alias for the old class. Where older entries here say Numeric Input Field, read Pin Input.
+
+### Inline Picker (Godwin 2026-12-27)
+
+- The docs panel's choice row becomes a component: `InlinePicker`, name picked by Godwin over Setting Row and Inline Select. Accordion reveals content and shows no value; Dropdown floats.
+- The arrows before the options are on by default and can be hidden or swapped (Godwin): one `marker` prop, as Alert's `icon`. They stay at the faint `icon-minimal`, decoration only.
+- Label to value is space-sm; the value and its caret share one container, space-xs apart (Godwin).
+- `size` sm is the docs panel's spacing and the default; md is Godwin's "more generous spacing" variant. Only the room changes, never the type or the icons.
+- Search is built in rather than left to the slot, so projects don't rebuild filtering. A search also lists the current option: leaving it out would answer "No results" to its own name.
+- Options are plain buttons (Tab and the arrows both reach them), not a listbox: the row can hold any content, and the disclosure pattern covers both.
+- `InlinePickerGroup` closes the other rows when one opens. A group's rows follow its `size`.
