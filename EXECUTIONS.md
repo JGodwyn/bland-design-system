@@ -3284,3 +3284,10 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Built both parts in code: `selection-group/` shared by CheckboxGroup and RadioGroup, stories, specs. Compared with a preview of the token's values.
 - Still open: Godwin sets the Dark value, then the token sync, switching the dark preview rows to the token, the Colors doc page, the Figma component sets, and the checkbox and radio screenshots (re-baselined on the Mac).
 - Same day, borderless versions: drew separate rows (A), one block (B) and flush (C) in Figma (`7880:22434`). Godwin chose A plus flush. The unreleased `card` boolean became `type="plain|card|list"` with `flush`.
+
+## Checkbox and radio groups: token sync, screenshots and the Figma sets (2026-12-27, on the Mac)
+- Godwin set the Dark value (Brand900). Drift check: one variable added, nothing else; applied, checksum 692 / `8b0d5d67` equal in Figma and the repo.
+- Full `npm test` from a worktree on ports 5390 and 5392 (temporary config, not committed): 1979 passed, 16 failed, 15 skipped, on a Mac with a load average above 100. Four were the checkbox and radio screenshots, looked at and re-baselined. The other 12 (accordion, docs, feature row, calendar axe, sidebar) passed when rerun with two workers.
+- Figma, through Figma Bridge: new private set `_selection-row` (`7884:26393`, 72 variants). Checkbox Group (`1478:8754`) and Radio Button Group (`1478:9505`) went from 4 to 20 variants each: `Type`, `Status`, label and helper text, the last two off by default. Tried on a clone first.
+- Existing instances: 10 (2 on the landing page, 8 in the proposal frame), exported before and after: identical images, same variants and sizes.
+- Page frames rearranged; the two proposal frames moved right to clear the wider Checkbox page. The Colors page shows only primitives, so `Control/surface-selected` was not added there.

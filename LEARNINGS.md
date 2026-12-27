@@ -1259,3 +1259,9 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** the danger border showed on unchecked checkboxes but not on radios with nothing selected.
 - **Cause:** a radio is `:indeterminate` while no radio of its name is checked, so `:not(:checked, :indeterminate)` skipped them all.
 - **Rule:** use `:indeterminate` in checkbox CSS only, never copy it to Radio.
+
+### Figma: extending a set that is already in use (2026-12-27, Checkbox Group)
+
+- **Wrapping a variant's children in a new frame keeps instance overrides** (labels, checked state, hidden items, stroke colors), when the children are moved with `appendChild` and not recreated. Rule: try it on a clone of the set first, and export every instance before and after.
+- **`getInstancesAsync()` loads every page** and failed with "Unable to establish connection to Figma". Rule: load the pages one at a time in separate scripts, then call it.
+- **A layer outside its clipping parent exports as a 1x1 image** (`absoluteRenderBounds` is null). Four variants looked broken after the set grew past its page frame. Rule: resize the page frame before comparing exports.
