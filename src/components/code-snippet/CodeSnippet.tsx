@@ -86,7 +86,7 @@ export interface CodeSnippetProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   highlight?: (code: string, language: string | undefined) => ReactNode;
   /**
    * The Show more / Show less button, shown when the code is taller than
-   * 18 lines. Default true. Without it a long snippet stays collapsed and scrolls.
+   * 18 lines. Default true. Set false, every line shows and there is no button.
    */
   collapsible?: boolean;
   /** Expanded (controlled): every line shows. */

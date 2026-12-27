@@ -3354,4 +3354,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - `demo.needs` now takes lists of values, several conditions and a custom line, and covers text fields and choices too. 39 stories use it.
 - Checked back with random mixes of settings: nothing disabled still changed the demo, and what stayed enabled without a visible change is all behavior that shows on use.
 - Found on the way, fixed in the docs: `scrollbar` on Scroll Area and `aria-label` on Button Group and the tab rows never reached the demo; Pin Input offered `value`, which froze the field.
-- Found, not changed (package): CodeSnippet's `collapsible={false}` shows every line, but its prop text says a long snippet stays collapsed and scrolls.
+- CodeSnippet's `collapsible` comment said a long snippet stays collapsed and scrolls without it; every line shows. The comment was wrong, the behavior stays (Godwin's coordinator, 2026-12-27).
