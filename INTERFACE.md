@@ -1142,6 +1142,10 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   than before. Existing tokens, so nothing new in Figma. `flush` keeps
   `Table/surface-header-rest`, `-hover` and `border-subtle`: it has no tray.
   A sticky header, if one is ever added, needs a solid fill.
+  In Figma the `body` stroke no longer counts in layout, so it sits over the
+  cells all the way round, as the cell borders do in code. Its Table is
+  therefore 2px shorter than code's, and each divider end has a 1px darker dot
+  where the two see-through lines cross (code has neither).
 
 ### Tooltip (2026-10-19, the React Aria and Floating UI pattern)
 - `import { Tooltip } from 'bland-ui'`, folder `tooltip/`. Figma: set `Tooltip`

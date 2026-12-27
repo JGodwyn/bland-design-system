@@ -1213,6 +1213,12 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Cause:** `.bland-icon` is inline-flex, so in a plain block wrapper it sits on a text baseline and the line box adds space under it.
 - **Rule:** a wrapper that holds only an icon is `display: flex`. Assert heights against Figma in the spec; the eye misses 3px.
 
+### A see-through stroke shows what is under it (2026-12-27, Table in Figma)
+
+- **Symptom:** the outline around the rows was darker on the straight edges and lighter in the corners, with a seam between.
+- **Cause:** the frame counted its stroke in layout, so on the edges the stroke lay over the tray, while the square cells reached under it at the rounded corners. A solid color had hidden this.
+- **Rule:** when a stroke changes to a see-through token, turn off "strokes included in layout" so one fill lies under all of it, and check the corners at 8x. Two see-through strokes that cross make a darker dot.
+
 ### Figma free plan: Dark values can't be changed (2026-12-17, File Upload)
 
 - **Symptom:** `setValueForMode` on a Theme variable's Dark mode failed with "cannot modify modes beyond limit of 1". Light, descriptions and new one-mode variables work.
