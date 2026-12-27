@@ -3313,3 +3313,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - The Figma page reuses an empty divider page (the free plan refuses a new one).
 - The docs panel still uses its own ChoiceRow: it switches once the reorder of the panel's controls is merged.
 - Mac run: WebKit lost focus to the page after a mouse click on an option or on the content's Save, because `fold()` only moved focus back when it was inside the row (Safari doesn't focus a clicked button). It now also does so when nothing has focus. The search row and "No results" were brought to Figma's 24 slots and heights.
+- Token sync on the Mac, after #5 merged: `inline-picker/width` created in Figma, bound on the 12 variants and synced (nothing else differed); the story frame reads it instead of `--menu-width`.

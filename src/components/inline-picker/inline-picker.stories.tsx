@@ -12,7 +12,7 @@ const statuses = ['default', 'danger', 'success', 'warning'];
 const countries = ['Benin', 'Cameroon', 'Côte d’Ivoire', 'Ghana', 'Kenya', 'Nigeria', 'Senegal', 'Togo'];
 
 function Frame({ children }: { children: ReactNode }) {
-  return <div style={{ width: 'var(--menu-width)' }}>{children}</div>;
+  return <div style={{ width: 'var(--inline-picker-width)' }}>{children}</div>;
 }
 
 function Row({ children }: { children: ReactNode }) {
