@@ -16,7 +16,7 @@ export interface SelectionGroupProps {
   helperText?: ReactNode;
   /** danger turns the helper text and the unchecked borders (the container's border on a card) red. */
   status?: SelectionGroupStatus;
-  /** plain (default): the bare options. card: roomier rows in one bordered container, divided by lines. list: the same rows with no border, each its own rounded block that shows white on a gray page. card and list are always vertical. */
+  /** plain (default): the bare options. card: compact rows in one bordered container on a tinted tray, divided by lines. list: the same rows with no border, each its own rounded block that shows white on a gray page. card and list are always vertical. */
   type?: SelectionGroupType;
   /** For `type="list"`: no background or corners, less room at the sides, and lines between the rows. */
   flush?: boolean;
@@ -54,6 +54,12 @@ export function SelectionGroup({
   const hasLabel = shown(label);
   const hasHelper = shown(helperText);
 
+  const options = (
+    <div className={`bland-selection-group__options${type === 'card' ? ' bland-smooth' : ''}`}>
+      <SelectionGroupContext.Provider value={{ row, invalid: status === 'danger' }}>{children}</SelectionGroupContext.Provider>
+    </div>
+  );
+
   return (
     <fieldset
       {...rest}
@@ -72,9 +78,7 @@ export function SelectionGroup({
           {label}
         </span>
       )}
-      <div className={`bland-selection-group__options${type === 'card' ? ' bland-smooth' : ''}`}>
-        <SelectionGroupContext.Provider value={{ row, invalid: status === 'danger' }}>{children}</SelectionGroupContext.Provider>
-      </div>
+      {type === 'card' ? <div className="bland-selection-group__tray bland-smooth">{options}</div> : options}
       {hasHelper && (
         <span className="bland-selection-group__helper" id={helperId}>
           {helperText}
