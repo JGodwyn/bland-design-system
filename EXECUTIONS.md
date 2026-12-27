@@ -3376,3 +3376,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin published 0.9.0; npm's manifest matches `releases/0.9.0.json`. 0.9.1 holds one fix, ListItem's row height with a leading slot, whose list tests passed in Chromium and WebKit in its own thread, so they weren't rerun.
 - Godwin's rule for a release: everything is done for them, the pull on the Mac and the tag included, until only `npm publish` is left.
 - Design System artifact: added the Number Input preview it lacked.
+
+## Table: see-through tray (2026-12-27, cloud thread)
+
+- Godwin asked what would go wrong with `surface-alpha` on the container and no header fill. Rendered now, the idea and the idea with fixes on a page, a gray page and a card, and measured the pixels: header hover on a gray page (1.001:1) and row lines on a dark card (1.002:1) disappeared. Godwin said to do it with both fixes.
+- Small change, so straight to main with only the table's own checks, for the version after 0.9.1.

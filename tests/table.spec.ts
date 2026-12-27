@@ -120,7 +120,7 @@ test('a sort button shows the inset focus ring and the header hover fill', async
   await expect(button).toHaveCSS('outline-offset', '-2px');
   const th = page.getByTestId('sortable').getByRole('columnheader', { name: 'Name' });
   await button.hover();
-  expect(await bg(th)).toBe(await tokenColor(page, '--table-surface-header-hover'));
+  expect(await bg(th)).toBe(await tokenColor(page, '--surface-alpha'));
 });
 
 test('body rows take the hover fill; selected rows keep the selected fill', async ({ page }) => {
@@ -179,13 +179,13 @@ test('a table wider than its container scrolls sideways and takes focus; labels 
   await expect(page.getByTestId('multiple').locator('xpath=ancestor::div[contains(@class,"bland-scroll-area__viewport")]')).not.toHaveAttribute('tabindex');
 });
 
-test('the tray: header fill and rad-md corners, no border by default, around a rounded body card; flush drops it', async ({ page }) => {
+test('the tray: surface-alpha and rad-md corners, no border by default, around a rounded body card; flush drops it', async ({ page }) => {
   const table = page.getByRole('table', { name: 'People sm', exact: true });
   const tray = await table.evaluate((t) => {
     const cs = getComputedStyle(t);
     return { bg: cs.backgroundColor, border: cs.borderTopWidth, pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft] };
   });
-  expect(tray.bg).toBe(await tokenColor(page, '--table-surface-header-rest'));
+  expect(tray.bg).toBe(await tokenColor(page, '--surface-alpha'));
   expect(tray.border).toBe('0px');
   expect(tray.pad).toEqual(['0px', '4px', '4px', '4px']);
   expect(await bg(table.locator('thead th').first())).toBe('rgba(0, 0, 0, 0)');
@@ -205,13 +205,13 @@ test('the tray: header fill and rad-md corners, no border by default, around a r
 test('border: a stroke-sm border around the tray, off by default', async ({ page }) => {
   const table = page.getByRole('table', { name: 'Bordered people', exact: true });
   const t = await table.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).borderTopWidth, pad: getComputedStyle(e).paddingLeft }));
-  expect(t).toEqual({ bg: await tokenColor(page, '--table-surface-header-rest'), border: '1px', pad: '4px' });
+  expect(t).toEqual({ bg: await tokenColor(page, '--surface-alpha'), border: '1px', pad: '4px' });
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`the rows have a stroke-sm border-subtle border, the same color as the lines between them (${theme})`, async ({ page }) => {
+  test(`the rows have a stroke-sm surface-alpha-hover border, the same color as the lines between them (${theme})`, async ({ page }) => {
     await openStory(page, 'table', theme);
-    const line = await tokenColor(page, '--border-subtle');
+    const line = await tokenColor(page, '--surface-alpha-hover');
     const cells = page.getByRole('table', { name: 'People sm', exact: true }).locator('tbody tr');
     const edges = (row: number, cell: 'first' | 'last') =>
       cells.nth(row).locator('td')[cell]().evaluate((e) => {

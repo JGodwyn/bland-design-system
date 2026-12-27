@@ -1131,6 +1131,17 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   cells (they follow the smoothed corners), so the first and last rows are a
   stroke taller, as in Figma, where the card counts its stroke in layout.
   Flush has no border around its rows.
+- **See-through tray** (Godwin 2026-12-27): the tray is `Surface/surface-alpha`,
+  because the solid `Table/surface-header-rest` equalled a gray page in light
+  and a `surface-raised` card in dark, so it disappeared there. The header
+  keeps no fill. Two parts had to follow: the sortable header's hover is
+  `surface-alpha` again on top (the solid hover equalled the tray on a gray
+  page), and every line in the tray, `border` included, is
+  `surface-alpha-hover` (`border-subtle` equalled the dark cells on a card,
+  because they are 6% white over the tray). Lines come out a little stronger
+  than before. Existing tokens, so nothing new in Figma. `flush` keeps
+  `Table/surface-header-rest`, `-hover` and `border-subtle`: it has no tray.
+  A sticky header, if one is ever added, needs a solid fill.
 
 ### Tooltip (2026-10-19, the React Aria and Floating UI pattern)
 - `import { Tooltip } from 'bland-ui'`, folder `tooltip/`. Figma: set `Tooltip`
