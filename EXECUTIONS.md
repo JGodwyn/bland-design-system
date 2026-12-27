@@ -3285,4 +3285,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin removed the divider before minus in light and accepted all three layouts and the PinInput name. Read the light board (12 fields changed, nothing else) and removed the same 12 dividers in dark.
 - Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
 - Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
-- Not done from the cloud: the Number Input screenshot baselines (made on the Mac) and WebKit.
+- Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).

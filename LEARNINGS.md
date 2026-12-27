@@ -1265,7 +1265,7 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 
 - **Symptom:** every test failed with "Executable doesn't exist" for `chromium_headless_shell-1248`.
 - **Cause:** the container's Chromium is another build than Playwright 1.64.1 wants, and `cdn.playwright.dev` was not an allowed host. WebKit isn't there at all.
-- **Rule:** run Chromium specs through a temporary config with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (don't commit it). Chromium screenshots of the field stories matched the Mac baselines. WebKit needs the setup in `HANDOFF.md`.
+- **Rule:** run Chromium specs through a temporary config with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (don't commit it). Chromium screenshots of the field stories matched the Mac baselines. `cdn.playwright.dev` has been allowed since 2026-12-27, so `npx playwright install --with-deps webkit` works (set `PLAYWRIGHT_BROWSERS_PATH` to a folder of your own).
 
 ### Figma: sizing set on a hidden text layer doesn't take (2026-12-27, Number Input)
 
