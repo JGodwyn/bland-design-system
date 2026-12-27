@@ -3323,4 +3323,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 ## Tab highlight off its tab in WebKit (2026-12-27, cloud thread)
 - 60+ tries in the cloud (Linux WebKit, dev and built site, slow fonts, load) never showed it. Measured on the Mac in a temporary clone: 31 failures, all the same 274.67px, still there after 2s and visible in the screenshot.
-- Cause in `useSelectionIndicator` (`LEARNINGS.md`, "A skipped first resize report"), shared by Segmented bar, Section, Pill and File tab. Fixed there; a new Segmented bar spec resizes the bar between the placement and the first report, so it fails every time without the fix.
+- Cause in `useSelectionIndicator` (`LEARNINGS.md`, "A skipped first resize report"), shared by Segmented bar and Section tab. Fixed there; a new Segmented bar spec resizes the bar between the placement and the first report, so it fails every time without the fix.
