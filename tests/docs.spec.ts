@@ -1352,3 +1352,18 @@ test.describe('on a phone', () => {
     expect(await sidewaysScroll(page)).toBe(0);
   });
 });
+
+test('the Dropdown playground: searchable waits for multi-select, then shows the search row', async ({ page }) => {
+  await page.goto('/#/components/dropdown');
+  const toggle = page.locator('#ctl-searchable');
+  await expect(toggle).toBeDisabled();
+  await expect(toggle).toHaveAccessibleDescription('Works only when type is multi-select.');
+  await pickOption(page, 'type', 'multi-select');
+  await expect(toggle).toBeEnabled();
+  await expect(page.locator('#ctl-searchable-note')).toHaveCount(0);
+  await toggle.click();
+  await page.getByTestId('demo-stage').locator('.bland-dropdown__button').click();
+  await expect(page.getByRole('searchbox', { name: 'Search…' })).toBeFocused();
+  await page.keyboard.type('aus');
+  await expect(page.getByRole('option')).toHaveText(['Australia']);
+});

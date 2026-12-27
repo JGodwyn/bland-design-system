@@ -223,6 +223,14 @@
   padding: var(--space-xs) var(--space-sm);
   cursor: pointer;
 }
+/* A switch waiting for another prop's value (Story `demo.needs`). */
+.docs-row-toggle[data-disabled] {
+  background: var(--surface-alpha);
+}
+.docs-row-toggle[data-disabled] > label:first-child {
+  color: var(--text-minimal);
+  cursor: not-allowed;
+}
 .docs-row button {
   display: flex;
   align-items: center;

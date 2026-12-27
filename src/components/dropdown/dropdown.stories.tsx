@@ -169,6 +169,7 @@ export default {
       searchPlaceholder: false,
       noResultsText: false,
     },
+    needs: { searchable: { prop: 'type', value: 'multi-select' } },
     render: ({ icon, leading, placeholder, type, searchable, ...args }) => (
       <div style={stage}>
         <Dropdown
@@ -176,7 +177,7 @@ export default {
           key={String(type)}
           type={type as 'basic'}
           {...(type === 'multi-select' ? { searchable } : {})}
-          items={type === 'filterable' || searchable ? countries : fruits}
+          items={type === 'filterable' || (type === 'multi-select' && searchable) ? countries : fruits}
           icon={icons[icon as keyof typeof icons]}
           leading={leading || undefined}
           placeholder={placeholder || undefined}
