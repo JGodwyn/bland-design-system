@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { Story } from '../../../playground/story';
-import { CheckIcon } from '../../icons';
+import { CaretRightIcon } from '../../icons';
 import { Button } from '../button/Button';
 import { Dropdown } from '../dropdown/Dropdown';
 import { Slider } from '../slider/Slider';
@@ -148,7 +148,7 @@ export default {
               <InlinePicker label="Status" options={statuses} defaultValue="default" size={size} defaultOpen marker={false} data-testid={`plain-${size}`} />
             </Frame>
             <Frame>
-              <InlinePicker label="Status" options={statuses} defaultValue="default" size={size} defaultOpen marker={<CheckIcon />} data-testid={`icon-${size}`} />
+              <InlinePicker label="Status" options={statuses} defaultValue="default" size={size} defaultOpen marker={<CaretRightIcon />} data-testid={`icon-${size}`} />
             </Frame>
           </Row>
           <span className="pg-label">

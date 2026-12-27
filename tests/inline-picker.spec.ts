@@ -146,6 +146,13 @@ test('sizes and spacing match Figma', async ({ page }) => {
     expect(await height(page.getByTestId(`open-${size}`))).toBe(open);
     expect(await style(head(page.getByTestId(`closed-${size}`)), 'padding-left')).toBe(side);
   }
+  for (const [size, empty, icon] of [['sm', 38, 10], ['md', 52, 14]] as const) {
+    const row = page.getByTestId(`search-${size}`);
+    await row.getByRole('searchbox').fill('zz');
+    expect(await height(row.getByRole('status'))).toBe(empty);
+    const svg = (await row.locator('.bland-inline-picker__search .bland-icon').first().boundingBox())!;
+    expect(svg.x - (await row.boundingBox())!.x).toBe(icon);
+  }
   const long = page.getByTestId('long');
   expect(await style(head(long), 'column-gap')).toBe('8px');
   expect(await style(long.locator('.bland-inline-picker__current'), 'column-gap')).toBe('4px');

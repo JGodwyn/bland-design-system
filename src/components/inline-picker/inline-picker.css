@@ -177,6 +177,17 @@
   background-color: var(--border-subtle);
 }
 
+/* Figma's 24 slots: the search icon, and the clear button at the other end. */
+.bland-inline-picker__search-slot,
+.bland-inline-picker__search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-xs);
+  height: var(--control-xs);
+}
+
 /* No focus ring: the text cursor shows the focus, as in the Dropdown's search. */
 .bland-inline-picker__search-input {
   flex: 1;
@@ -205,9 +216,6 @@
 }
 
 .bland-inline-picker__search-clear {
-  position: relative;
-  display: inline-flex;
-  flex: none;
   margin: var(--space-none);
   padding: var(--space-none);
   border: none;
@@ -216,19 +224,8 @@
   cursor: pointer;
 }
 
-/* The 20px icon is below the 24px target: the hit area is control/xs, centred (as Search Input's clear). */
-.bland-inline-picker__search-clear::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--control-xs);
-  height: var(--control-xs);
-  transform: translate(-50%, -50%);
-}
-
 .bland-inline-picker__empty {
-  padding: calc(var(--_above) + var(--_option)) var(--_side) calc(var(--_below) + var(--_option));
+  padding: calc(var(--_above) + var(--_head)) var(--_side) calc(var(--_below) + var(--_head)); /* as tall as the search row, as in Figma */
   color: var(--text-subtle);
   overflow-wrap: anywhere;
 }

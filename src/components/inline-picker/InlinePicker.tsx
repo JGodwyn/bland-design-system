@@ -167,9 +167,13 @@ export function InlinePicker({
     onOpenChange?.(next);
   };
   const head = () => root.current?.querySelector<HTMLButtonElement>('.bland-inline-picker__head');
-  /** Folds the row; focus goes back to it when it was inside, so it is never lost in the folded content. */
+  /**
+   * Folds the row. Focus goes back to it when it was inside, or nowhere: Safari on the Mac doesn't focus a button on
+   * click. Focus the content moved elsewhere on the page stays there.
+   */
   const fold = (keyboard: boolean) => {
-    if (root.current?.contains(document.activeElement)) head()?.focus({ preventScroll: true });
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || root.current?.contains(focused)) head()?.focus({ preventScroll: true });
     change(false, keyboard);
   };
 
@@ -281,9 +285,11 @@ export function InlinePicker({
             <>
               {search && (
                 <div className="bland-inline-picker__search">
-                  <Icon>
-                    <MagnifyingGlassIcon />
-                  </Icon>
+                  <span className="bland-inline-picker__search-slot">
+                    <Icon>
+                      <MagnifyingGlassIcon />
+                    </Icon>
+                  </span>
                   <input
                     ref={input}
                     type="search"

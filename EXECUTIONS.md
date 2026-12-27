@@ -3299,3 +3299,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Proposal in Figma first (through Figma Bridge on the Mac), approved by Godwin with three changes: its own page, 8 between label and value with the value and caret in one container, and a roomier variant.
 - Built `src/components/inline-picker/` from ChoiceRow in `playground/docs/ComponentPage.tsx`; ArrowBendDownRight added to `src/icons` (the docs site's copy, scaled from its 24 grid to 32).
 - The docs panel still uses its own ChoiceRow: it switches once the reorder of the panel's controls is merged.
+- Mac run: WebKit lost focus to the page after a mouse click on an option or on the content's Save, because `fold()` only moved focus back when it was inside the row (Safari doesn't focus a clicked button). It now also does so when nothing has focus. The search row and "No results" were brought to Figma's 24 slots and heights.
