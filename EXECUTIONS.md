@@ -3310,3 +3310,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin asked for the playground's controls that don't change the component's look, such as `aria-label`, to go to the bottom.
 - Changed each candidate control on its page and compared the preview before and after. Exact image comparison gave false changes (antialiasing, up to 12 of 255 a channel), so only differences above 20 count.
 - `readOnly` shows on Number Input but not at rest on Calendar, Date Picker and Time Picker, so it is set per story there.
+- After the merge (PR 5): the live docs pages showed only the plain style, so the Checkbox and Radio playgrounds now demo the group with type, flush, status, label and helper text controls, and Variants has type and flush.
