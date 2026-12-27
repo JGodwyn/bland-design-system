@@ -3381,3 +3381,5 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - Godwin asked what would go wrong with `surface-alpha` on the container and no header fill. Rendered now, the idea and the idea with fixes on a page, a gray page and a card, and measured the pixels: header hover on a gray page (1.001:1) and row lines on a dark card (1.002:1) disappeared. Godwin said to do it with both fixes.
 - Small change, so straight to main with only the table's own checks, for the version after 0.9.1.
+- Figma through Figma Bridge on the Mac: 6 `Table` containers, 30 `_table-header` variants (rest no fill, hover `surface-alpha`), the dividers of 60 `_table-cell` variants and 144 overrides, the outline around the rows, and the `Border=true` border. `_table-header` keeps its own `border-subtle` line for headers outside `Table`. No value changed.
+- Five variable descriptions reworded in Figma and copied into `tokens/figma/raw`; checksum 693 variables, `7166e3b9`, equal on both sides.
