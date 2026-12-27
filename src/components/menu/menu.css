@@ -22,7 +22,11 @@
   flex-direction: column;
   width: var(--menu-width);
   max-width: 100%;
-  max-height: var(--_available-height, none);
+  /* 9.5 rows, so a cut row shows there is more (380 at md), or the project's own; never past the space on screen. */
+  max-height: min(
+    var(--bland-menu-max-height, calc((var(--type-body-lg-line-height) + var(--_pad) * 2) * 9.5)),
+    var(--_available-height, 100dvh)
+  );
   --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
   background-color: var(--menu-surface-rest);
   box-shadow: var(--elevation-neutral-mid);

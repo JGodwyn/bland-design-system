@@ -103,6 +103,7 @@ export default {
   usage: [
     '`type`: `basic` picks one option, `filterable` lets people type to narrow a long list, `multi-select` picks several and shows them as chips.',
     'Add `searchable` to a multi-select with a long list: a search row sits at the top of its menu.',
+    'The menu stops at 9.5 rows (380px at `menuSize="md"`), or sooner if the page has less room, then scrolls. Set `--bland-menu-max-height` in CSS for another height.',
     'Group options under a heading with `{ id, heading, items }` in `items`.',
     'Give it a `label`, and put help or an error in `helperText` with `status`.',
     'Keep options short and in a predictable order, such as alphabetical.',
@@ -121,7 +122,16 @@ export default {
     render: ({ type, size, status }) => (
       <>
         <div style={column}>
-          <Dropdown key={type} type={type} size={size} status={status} label="Country" helperText={helper[status as DropdownStatus]} items={countries} />
+          <Dropdown
+            key={type}
+            type={type}
+            {...(type === 'multi-select' ? { searchable: true } : {})}
+            size={size}
+            status={status}
+            label="Country"
+            helperText={helper[status as DropdownStatus]}
+            items={countries}
+          />
         </div>
         <div style={column}>
           {type === 'multi-select' ? (

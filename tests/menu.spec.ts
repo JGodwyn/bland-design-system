@@ -112,6 +112,36 @@ test('a long menu is capped to the screen and scrolls with the fade and thumb; t
   await expect(popover.locator('.bland-scroll-fade')).toHaveAttribute('data-fade-start', '');
 });
 
+test('a long menu stops at 9.5 rows on a tall screen; --bland-menu-max-height changes it, never past the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 1400 });
+  const trigger = page.getByTestId('long-trigger');
+  const panel = page.locator('.bland-floating:popover-open .bland-menu');
+  const open = async () => {
+    await trigger.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel).toBeVisible();
+  };
+  const cap = (value: string) => page.evaluate((v) => document.documentElement.style.setProperty('--bland-menu-max-height', v), value);
+  const height = () => panel.evaluate((e) => e.getBoundingClientRect().height);
+
+  await open();
+  await expect.poll(height).toBeCloseTo(304, 0); // sm rows are 32
+  await expect(panel.locator('.bland-scroll-area')).toHaveAttribute('data-overflow', '');
+  await cap('200px');
+  await expect.poll(height).toBeCloseTo(200, 0);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  await cap('5000px');
+  await page.setViewportSize({ width: 900, height: 500 });
+  await open();
+  await expect.poll(async () => {
+    const box = (await panel.boundingBox())!;
+    return box.y >= 7 && box.y + box.height <= 500 - 7;
+  }).toBe(true);
+});
+
 test('a disabled trigger never opens it', async ({ page }) => {
   const trigger = page.getByRole('button', { name: 'Disabled' });
   await expect(trigger).toBeDisabled();
