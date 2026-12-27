@@ -70,15 +70,15 @@ test('search opens with the shortcut, finds pages and other mentions, and goes t
   await expect(field).toBeFocused();
   await field.fill('brand');
   await expect(dialog.getByRole('option', { name: /^Theming/ })).toBeVisible(); // found by its description
-  await field.fill('numeric');
-  await expect(dialog.getByRole('option', { name: 'Numeric Input Field', exact: true })).toBeVisible();
+  await field.fill('pin input');
+  await expect(dialog.getByRole('option', { name: 'Pin Input', exact: true })).toBeVisible();
   await field.fill('surface-100');
   await expect(dialog.getByText('Other results')).toBeVisible();
   await field.fill('nothing matches this');
   await expect(dialog.getByText('Nothing found')).toBeVisible();
-  await field.fill('numeric');
+  await field.fill('pin input');
   await field.press('Enter');
-  await expect(page).toHaveURL(/#\/components\/numeric-input-field$/);
+  await expect(page).toHaveURL(/#\/components\/pin-input$/);
   await expect(dialog).toBeHidden();
 });
 
@@ -542,8 +542,8 @@ test('the component page passes axe in dark, with an option list open', async ({
   }
 });
 
-test('the Numeric Input Field boxes sit in the middle of its Variants box, whatever is picked', async ({ page }) => {
-  await page.goto('/#/components/numeric-input-field');
+test('the Pin Input boxes sit in the middle of its Variants box, whatever is picked', async ({ page }) => {
+  await page.goto('/#/components/pin-input');
   const box = page.locator('.docs-variants-box');
   const pick = async (name: string, value: string) => {
     await page.locator('.docs-pick', { hasText: name }).locator('.docs-pick-button').click();
@@ -552,7 +552,7 @@ test('the Numeric Input Field boxes sit in the middle of its Variants box, whate
   const offsets = () =>
     box.evaluate((el) => {
       const middle = (a: DOMRect, b = a) => (a.left + b.right) / 2;
-      return [...el.querySelectorAll('.bland-numeric-input-field__boxes')].map((row) =>
+      return [...el.querySelectorAll('.bland-pin-input__boxes')].map((row) =>
         Math.abs(Math.round(middle(row.firstElementChild!.getBoundingClientRect(), row.lastElementChild!.getBoundingClientRect()) - middle(el.getBoundingClientRect()))),
       );
     });

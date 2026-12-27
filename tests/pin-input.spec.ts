@@ -1,4 +1,4 @@
-// Behaviour of Numeric Input Field: typing moves on, Backspace moves back, arrows, paste, letters ignored, wiring.
+// Behaviour of Pin Input: typing moves on, Backspace moves back, arrows, paste, letters ignored, wiring.
 import { expect, test, type Page } from '@playwright/test';
 import { openStory } from './stories';
 
@@ -6,7 +6,7 @@ const boxes = (page: Page, id: string) => page.getByTestId(id).getByRole('textbo
 const values = async (page: Page, id: string) => (await boxes(page, id).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).join('|');
 
 test.beforeEach(async ({ page }) => {
-  await openStory(page, 'numeric-input-field', 'light');
+  await openStory(page, 'pin-input', 'light');
 });
 
 test('a labelled group of boxes, each named and described', async ({ page }) => {
@@ -66,7 +66,7 @@ test('controlled: onValueChange and onComplete', async ({ page }) => {
 
 test('boxes are digit/sm, md and lg squares', async ({ page }) => {
   for (const [size, px] of [['sm', 40], ['md', 56], ['lg', 72]] as const) {
-    const box = (await page.locator(`.bland-numeric-input-field[data-size="${size}"] .bland-numeric-input-field__box`).first().boundingBox())!;
+    const box = (await page.locator(`.bland-pin-input[data-size="${size}"] .bland-pin-input__box`).first().boundingBox())!;
     expect([box.width, box.height]).toEqual([px, px]);
   }
 });
@@ -81,7 +81,7 @@ test('disabled matches Text Input: border-subtle whatever the status, label text
       probe.remove();
       return c;
     }, token);
-  const field = page.locator('.bland-numeric-input-field[data-status="danger"]:has(input:disabled)').first();
-  expect(await field.locator('.bland-numeric-input-field__label').evaluate((e) => getComputedStyle(e).color)).toBe(await color('--text-subtle'));
-  expect(await field.locator('.bland-numeric-input-field__box').first().evaluate((e) => getComputedStyle(e).boxShadow)).toContain(await color('--border-subtle'));
+  const field = page.locator('.bland-pin-input[data-status="danger"]:has(input:disabled)').first();
+  expect(await field.locator('.bland-pin-input__label').evaluate((e) => getComputedStyle(e).color)).toBe(await color('--text-subtle'));
+  expect(await field.locator('.bland-pin-input__box').first().evaluate((e) => getComputedStyle(e).boxShadow)).toContain(await color('--border-subtle'));
 });

@@ -151,7 +151,7 @@ Bland ships no icon set: pass any SVG as a React node (Phosphor, Lucide, your ow
 <TextInput label="Email" type="email" status="danger" helperText="Enter a valid email." />
 ```
 
-`status="danger"` sets `aria-invalid`, and `helperText` is read with the field. With no visible label, give `aria-label`. The same props work on `TextArea`, `Dropdown`, the date and time pickers and `NumericInputField`. `Checkbox`, `Radio` and `Toggle` take their label as `children`.
+`status="danger"` sets `aria-invalid`, and `helperText` is read with the field. With no visible label, give `aria-label`. The same props work on `TextArea`, `Dropdown`, the date and time pickers, `NumberInput` and `PinInput`. `Checkbox`, `Radio` and `Toggle` take their label as `children`.
 
 ## Modal, Sheet and Popover: `title`, `actions`, `trigger`
 

@@ -3286,3 +3286,10 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Chromium: 570 passed, 8 screenshots differ (the Dropdown and Menu pages, the open Menu and the open multi-select, light and dark). The pages are longer (new stories at the end), so the two open menus sit elsewhere on the page; the parts themselves look the same. Needs `npm run test:update` on the Mac.
 - WebKit specs not run in the cloud (not installed there).
 - Godwin said yes to the real Figma parts: three private components added, `👀 Search` on Menu, six new Dropdown variants, descriptions updated. All 54 existing variants and the 18 places using them kept their size and look, compared by exports.
+## Number Input and the Pin Input rename (2026-12-27, cloud thread)
+
+- Godwin asked for a field for quantities and prices, shown in Figma first. Drew "Draft: Number Input" (7879:6799, Text-input page) through Figma Bridge in light and dark, from Text Input's structure and existing tokens.
+- Godwin removed the divider before minus in light and accepted all three layouts and the PinInput name. Read the light board (12 fields changed, nothing else) and removed the same 12 dividers in dark.
+- Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
+- Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
+- Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).

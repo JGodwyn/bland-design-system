@@ -33,22 +33,22 @@ function Controlled() {
 export default {
   title: 'Text Input',
   description:
-    'A field for one line of text, such as a name, an email address or an amount.',
+    'A field for one line of text, such as a name or an email address.',
   usage: [
     'Give it a `label`, and put help or an error in `helperText`.',
     'When the value is invalid, set `status="danger"` and say why in `helperText`; screen readers hear the field as invalid.',
-    'Use `leading` and `trailing` for add-ons such as a currency or a domain, and `altText` for a unit.',
+    'Use `leading` and `trailing` for add-ons such as a domain, and `altText` for a unit.',
     'Don\'t use `placeholder` as the label: it disappears once people type.',
   ],
   whenToUse: [
     'People type something short that you can\'t list for them, such as a name or an email address.',
-    'The value has a fixed start or end, such as a currency or a domain (`leading`, `trailing`).',
+    'The value has a fixed start or end, such as a domain (`leading`, `trailing`).',
   ],
   whenNotToUse: [
     'For more than one line, use TextArea.',
     'To pick from a list, use Dropdown.',
     'For a search, use SearchInput.',
-    'For a one-time code, use NumericInputField. For a date, use DatePicker.',
+    'For a quantity or a price, use NumberInput. For a one-time code, use PinInput. For a date, use DatePicker.',
   ],
   variants: {
     props: { size: ['sm', 'md', 'lg'], status: ['default', 'danger', 'success', 'warning'], border: [true, false] },
