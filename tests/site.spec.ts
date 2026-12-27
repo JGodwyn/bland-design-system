@@ -279,3 +279,13 @@ test.describe('with reduced motion', () => {
     await expect(page.locator('.hero__action')).toHaveCSS('translate', '0px');
   });
 });
+
+// A file missing right after a deploy used to blank the whole page (site/src/load-again.ts).
+test('a script that fails once: the hero stays, then the page reloads and the feature row comes', async ({ page }) => {
+  let failed = 0;
+  await page.route(/\/FeatureRow[^/]*\.(tsx|js)/, (route) => (failed++ ? route.continue() : route.abort()));
+  await page.goto(site);
+  await expect.poll(() => failed).toBeGreaterThan(0);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('.row__card')).toHaveCount(6, { timeout: 15_000 });
+});

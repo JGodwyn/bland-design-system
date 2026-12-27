@@ -1308,3 +1308,9 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** `feature-row.spec.ts` "a tab row's selection sits on its tab in a card that was small when it was drawn" failed now and then in WebKit on the Mac (about 1 run in 6), the thumb always 274.67px off and visibly so. It was logged as a timing flake since 0.5.0; it was a real bug.
 - **Cause:** on the dev server the bar was drawn before the page's own styles arrived (1024 wide, then 200). `useSelectionIndicator` skipped the ResizeObserver's first report without looking, and that report was the only one that carried the change.
 - **Rule:** never drop an observer's first report blindly; compare it with what was last measured. An offset that is the same number in every failure is a bug, not load.
+
+### One missing script blanks the landing page (2026-12-27, landing loading)
+
+- **Symptom:** in the first loads right after a deploy the feature row never came; Safari's engine logged "Importing a module script failed" and the whole page, hero included, was gone.
+- **Cause:** for a moment after a deploy Cloudflare answers 404 for a new hashed file, and React unmounts the whole root when a `lazy()` part rejects. Safari then keeps the failed script even across a reload, and Vite never asks for a failed stylesheet twice.
+- **Rule:** never let a `lazy()` import reject on a page without an error boundary. Calling `import()` again is not enough: fetch the files with `cache: 'reload'`, then reload the page (`site/src/load-again.ts`). Test it with a server that really answers 404, in WebKit too.

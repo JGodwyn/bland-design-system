@@ -1,5 +1,5 @@
 // Bland landing page (npm run site). Sections are built one at a time from the Figma frame 7079:35060.
-import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
+import { StrictMode, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/tokens/tokens.css';
 import '../../src/styles/fonts.css';
@@ -11,18 +11,25 @@ import './landing.css';
 import { DialRoot } from 'dialkit';
 import 'dialkit/styles.css';
 import { Hero } from './hero/Hero';
+import { loadedAll, loadOrReload, once } from './load-again';
 import { rememberScroll } from './scroll-memory';
 
 // The hero is in this script. Everything under it loads once the hero has painted, so the hero shows without waiting
 // for the rest of the page (Godwin 2026-11-10), in two steps: the feature row, which comes right under the hero, then
 // the other sections (rest.tsx). The row needs well under half of the code, so on a slow connection it no longer waits
 // for the showcase's (2026-12-27). Sections and Footer share the second chunk.
-const loadRow = () => import('./features/row/FeatureRow');
+//
+// If a file doesn't arrive the page reloads (load-again.ts); a part that still fails is left out, and the hero stays.
+const Missing = (): ReactNode => null;
+const row = once(() => loadOrReload<{ FeatureRow: () => ReactNode }>(() => import('./features/row/FeatureRow'), { FeatureRow: Missing }));
 /** After the row's own files, so the two don't share the network. */
-const loadRest = () => loadRow().then(() => import('./rest'));
-const FeatureRow = lazy(() => loadRow().then((m) => ({ default: m.FeatureRow })));
-const Sections = lazy(() => loadRest().then((m) => ({ default: m.Sections })));
-const Footer = lazy(() => loadRest().then((m) => ({ default: m.Footer })));
+const rest = once(async () => {
+  await row();
+  return loadOrReload<{ Sections: () => ReactNode; Footer: () => ReactNode }>(() => import('./rest').then((m) => (loadedAll(), m)), { Sections: Missing, Footer: Missing });
+});
+const FeatureRow = lazy<() => ReactNode>(() => row().then((m) => ({ default: m.FeatureRow })));
+const Sections = lazy<() => ReactNode>(() => rest().then((m) => ({ default: m.Sections })));
+const Footer = lazy<() => ReactNode>(() => rest().then((m) => ({ default: m.Footer })));
 
 /**
  * True once the hero has painted (two frames after mount). The code for the rest of the page is only asked for
