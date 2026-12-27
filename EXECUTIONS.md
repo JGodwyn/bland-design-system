@@ -3394,3 +3394,7 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - A patch: the see-through table container and the checkbox and radio cards change looks only, no prop or token name. So `NumericInputField` stays until 0.10.0.
 - Chromium: screenshots, axe, docs, checkbox, radio and table specs, 558 passed. The WebKit runs were the component threads' own.
+
+## Checkbox and radio rows: more space beside the control at md (2026-12-27, cloud thread)
+
+- Godwin widened the gap on the 36 md variants of `_selection-row` in Figma (space-xs to space-sm); sm and the plain groups are as they were. Read through Figma Bridge, matched in `selection-group.css`. Checkbox and radio specs in Chromium and WebKit, their screenshots retaken.

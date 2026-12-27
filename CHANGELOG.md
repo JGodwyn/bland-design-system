@@ -2,6 +2,10 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **CheckboxGroup and RadioGroup `card` and `list` at `md`: more space beside the control.** The text now starts 10px from the box or circle (was 6). `sm` is unchanged. Nothing to change in a project.
+
 ## 0.9.2 (2026-12-27)
 
 - **Table: a see-through tray.** The tray around the rows now uses `--surface-alpha`, so it shows on a gray page and on a card, where it used to blend in. The lines around and between rows use `--surface-alpha-hover` and are slightly stronger. `flush` tables look the same. Nothing to change in a project, unless your own CSS overrides `--table-surface-header-rest` or `--table-surface-header-hover` to recolor the tray: those now apply to `flush` tables only.

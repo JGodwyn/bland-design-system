@@ -182,14 +182,14 @@ test('list rows are white blocks 4 apart; flush rows touch and have no fill', as
 });
 
 test('a card row is as compact in both sizes: 8 around, 12 on the right, the title centred on the control', async ({ page }) => {
-  for (const [name, height] of [['Card sm', 56], ['Card md', 60]] as const) {
+  for (const [name, height, gap] of [['Card sm', 56, 4], ['Card md', 60, 8]] as const) {
     const row = page.getByRole('group', { name, exact: true }).locator('.bland-selection-row').first();
     await expect(row).toHaveCSS('padding', '8px 12px 8px 8px');
     expect((await row.boundingBox())!.height).toBe(height);
     const control = (await row.locator('.bland-checkbox__control').boundingBox())!;
     const title = (await row.locator('.bland-selection-row__title').boundingBox())!;
     expect([control.width, control.height]).toEqual([24, 24]);
-    expect(title.x - (control.x + control.width)).toBe(4);
+    expect(title.x - (control.x + control.width)).toBe(gap);
     expect(title.y + title.height / 2).toBeCloseTo(control.y + control.height / 2, 0);
   }
 });

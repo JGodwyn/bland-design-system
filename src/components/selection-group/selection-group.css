@@ -108,7 +108,7 @@
 }
 
 /* ---- Rows, in a card or a list ----
-   Both sizes: a control/xs slot, space-xs, then the text, with the description right under the title. The label is the
+   A control/xs slot in both sizes, space-xs (sm) or space-sm (md, whose box fills more of the slot), then the text, with the description right under the title. The label is the
    hit area, so md's bigger slot isn't needed here. More room on the right than beside the control. */
 
 .bland-selection-group .bland-selection-row[data-size] {
@@ -118,6 +118,10 @@
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
   transition: background-color var(--duration-xs) var(--easing-ease);
+}
+
+.bland-selection-group .bland-selection-row[data-size="md"] {
+  gap: var(--space-sm);
 }
 
 .bland-selection-group .bland-selection-row[data-size] :is(.bland-checkbox__control, .bland-radio__control) {
