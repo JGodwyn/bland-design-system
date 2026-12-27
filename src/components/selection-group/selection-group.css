@@ -93,38 +93,40 @@
   pointer-events: none;
 }
 
-/* ---- Rows, in a card or a list ---- */
+/* ---- Rows, in a card or a list ----
+   Both sizes: a control/xs slot, space-xs, then the text, with the description right under the title. The label is the
+   hit area, so md's bigger slot isn't needed here. More room on the right than beside the control. */
 
 .bland-selection-group .bland-selection-row[data-size] {
   --bland-radius: var(--rad-null); /* drawn by .bland-smooth */
 
   display: flex;
   gap: var(--space-xs);
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-sm);
   transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
-.bland-selection-group .bland-selection-row[data-size="md"] {
-  padding: var(--space-lg);
+.bland-selection-group .bland-selection-row[data-size] :is(.bland-checkbox__control, .bland-radio__control) {
+  width: var(--control-xs);
+  height: var(--control-xs);
 }
 
 :is([data-type="card"], [data-flush]) > .bland-selection-group__options > .bland-selection-row + .bland-selection-row {
   border-top: var(--stroke-sm) solid var(--border-subtle);
 }
 
-/* The same offset as a plain label, so the title's first line centres on the control. */
+/* sm's offset centres the title's first line on the control; md's body-lg line is as tall as the control. */
 .bland-selection-row__text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-2xs);
   min-width: var(--space-none);
   padding-block: var(--space-2xs);
   overflow-wrap: break-word;
 }
 
 .bland-selection-row[data-size="md"] .bland-selection-row__text {
-  padding-block: var(--space-xs);
+  padding-block: var(--space-none);
 }
 
 .bland-selection-row__description {
