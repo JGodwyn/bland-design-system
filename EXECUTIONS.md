@@ -3330,6 +3330,10 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - Godwin turned `searchable` on with `type` at `basic` and saw no search row: it is multi-select only, and the playground offered the switch anyway. A story can now say `demo.needs`; the switch stays off and disabled, with "Works only when type is multi-select." under it, until the type is picked. Other props that need a partner can use the same field.
 
+## 2026-12-27: Dropdown menu height, search in the variants example
+
+- Godwin: the multi-select in the Dropdown page's Variants had no search row, and a long menu grew to the bottom of the page.
+- Variants: the Country multi-select is `searchable`; Fruit (7 options) stays plain. `menu.css`: `max-height` is the smaller of 9.5 rows (or `--bland-menu-max-height`) and the space on screen. Specs in `tests/menu.spec.ts` and `tests/docs.spec.ts`.
 ## Number Input: trailing after the buttons (2026-12-27, cloud thread)
 
 - Godwin asked for the trailing content at the very end, after plus. `InputField` got an `innerEndCell` before the trailing add-on; `controls="end"` uses it.

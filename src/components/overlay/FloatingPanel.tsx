@@ -59,7 +59,7 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
 /**
  * The floating panel Menu and Dropdown share: a manual popover right after its trigger in the DOM (top layer, no
  * clipping, no z-index, inherits the theme), placed by Floating UI under the reference, space-xs away, and capped
- * to the screen space left (no max-height token: Godwin 2026-10-19). Motion is CSS: `@starting-style` in, and
+ * to the screen space left (a menu also stops at 9.5 rows: menu.css, Godwin 2026-12-27). Motion is CSS: `@starting-style` in, and
  * out while still shown (overlay/exit.ts, so every engine plays it); the children stay mounted until then.
  */
 export function FloatingPanel({

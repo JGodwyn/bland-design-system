@@ -134,6 +134,7 @@ export default {
     'Wrap the trigger (a Button or IconButton) in Menu, and handle choices in `onAction`.',
     'Mark destructive actions with `danger`, and separate groups with `divider`, or name them with `{ id, heading, items }` in `items`.',
     'Set `selectionMode` for a menu that picks options; picked rows show a check.',
+    'The menu stops at 9.5 rows, or sooner if the page has less room, then scrolls. Set `--bland-menu-max-height` in CSS for another height.',
   ],
   whenToUse: [
     'Actions don\'t fit on screen, or are used too rarely to take up room.',

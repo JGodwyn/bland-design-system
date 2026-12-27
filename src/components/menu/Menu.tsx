@@ -73,8 +73,9 @@ const toIds = (keys: 'all' | Set<Key>, items: MenuEntry[]) =>
 
 /**
  * A list of actions in a floating panel, opened from its trigger. React Aria runs the behaviour (arrow keys,
- * typeahead, Escape returning focus to the trigger, `role="menu"`); Floating UI places it under the trigger and
- * caps it to the screen, past which it scrolls with the fade and the visible thumb. Figma: Dropdown page, sets
+ * typeahead, Escape returning focus to the trigger, `role="menu"`); Floating UI places it under the trigger. It
+ * grows to 9.5 rows (`--bland-menu-max-height` changes that), never past the screen, then scrolls with the fade
+ * and the visible thumb. Figma: Dropdown page, sets
  * "Menu" and "_menu-item".
  */
 export function Menu({

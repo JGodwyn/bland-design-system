@@ -3233,3 +3233,9 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - Options are plain buttons (Tab and the arrows both reach them), not a listbox: the row can hold any content, and the disclosure pattern covers both.
 - `InlinePickerGroup` closes the other rows when one opens. A group's rows follow its `size`.
 - **The docs panel uses it** (2026-12-27): props with three or more options are InlinePickers, one open at a time. A prop with exactly two options keeps its own swap row (Godwin 2026-12-15), laid out the same: name, then value and icon in one box, space-sm apart. Names wrap where a new word starts (keyboard, Activation).
+
+### Dropdown and Menu: a default maximum height (Godwin 2026-12-27)
+
+- Godwin asked for a default cap, high but not the whole page, and never past the page. This replaces "no token, the screen space left" from 2026-10-19 as the default.
+- The cap is **9.5 rows** of the menu's own size: 304 at sm, 380 at md, 456 at lg, search row and headings included. The half row shows there is more. It is worked out in `menu.css` from the row's own tokens, so no new token.
+- `--bland-menu-max-height` (on `:root`, a Dropdown or a Menu) sets another height. `min()` with the space left on screen applies to both, so no value runs off the page.

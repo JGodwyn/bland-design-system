@@ -1367,3 +1367,15 @@ test('the Dropdown playground: searchable waits for multi-select, then shows the
   await page.keyboard.type('aus');
   await expect(page.getByRole('option')).toHaveText(['Australia']);
 });
+
+test('the Dropdown variants: the multi-select shows its search row, in a menu that stops at 380', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.goto('/#/components/dropdown');
+  await page.locator('.docs-pick', { hasText: 'type' }).locator('.docs-pick-button').click();
+  await page.getByRole('menuitemradio', { name: 'multi-select', exact: true }).click();
+  const field = page.locator('.docs-variants-box .bland-dropdown').first();
+  await field.scrollIntoViewIfNeeded();
+  await field.locator('.bland-dropdown__button').click();
+  await expect(page.getByRole('searchbox', { name: 'Search…' })).toBeFocused();
+  await expect.poll(() => page.locator('.bland-menu', { has: page.getByRole('searchbox') }).evaluate((e) => (e as HTMLElement).offsetHeight)).toBe(380);
+});
