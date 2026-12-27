@@ -1377,5 +1377,5 @@ test('the Dropdown variants: the multi-select shows its search row, in a menu th
   await field.scrollIntoViewIfNeeded();
   await field.locator('.bland-dropdown__button').click();
   await expect(page.getByRole('searchbox', { name: 'Search…' })).toBeFocused();
-  await expect.poll(() => page.locator('.bland-floating:popover-open .bland-menu').evaluate((e) => e.offsetHeight)).toBe(380);
+  await expect.poll(() => page.locator('.bland-menu', { has: page.getByRole('searchbox') }).evaluate((e) => (e as HTMLElement).offsetHeight)).toBe(380);
 });
