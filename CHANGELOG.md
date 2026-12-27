@@ -2,7 +2,7 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
-## Unreleased
+## 0.9.2 (2026-12-27)
 
 - **Table: a see-through tray.** The tray around the rows now uses `--surface-alpha`, so it shows on a gray page and on a card, where it used to blend in. The lines around and between rows use `--surface-alpha-hover` and are slightly stronger. `flush` tables look the same. Nothing to change in a project, unless your own CSS overrides `--table-surface-header-rest` or `--table-surface-header-hover` to recolor the tray: those now apply to `flush` tables only.
 - **CheckboxGroup and RadioGroup `card`: a tinted tray.** The bordered card now sits in a soft gray tray, 4px in on every side, so its rows are 8px narrower. With `status="danger"` the tray turns light red. The label and helper text stay outside it. The border uses `--border-bold` (was `--border-input`): the same color, unless your project changed one of them. Nothing to change in a project. If your own CSS reaches the card with `.bland-selection-group > .bland-selection-group__options`, drop the `>`.

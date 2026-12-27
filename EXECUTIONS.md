@@ -3389,3 +3389,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Figma first, at their request, through Figma Bridge on the Mac: all 72 `_selection-row` variants, then a `tray` frame around the card in Checkbox Group and Radio Button Group. The nested md Checkbox and Radio can't shrink their 32 hit area, so the instance itself is set to 24 and nothing is detached. Godwin's own frame `7938:233568` now shows two trays and was left as is.
 - Code follows. Straight to main as a small change: checkbox and radio specs and axe in Chromium and WebKit, their screenshots taken again in the cloud (four other stories matched the Mac's baselines there).
 - Then Godwin filled the error card's tray with `surface-danger-light` in the Checkbox set; the Radio set and the code match.
+
+## Release 0.9.2 (2026-12-27, cloud thread)
+
+- A patch: the see-through table container and the checkbox and radio cards change looks only, no prop or token name. So `NumericInputField` stays until 0.10.0.
+- Chromium: screenshots, axe, docs, checkbox, radio and table specs, 558 passed. The WebKit runs were the component threads' own.
