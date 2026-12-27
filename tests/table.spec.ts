@@ -229,3 +229,18 @@ for (const theme of ['light', 'dark'] as const) {
     expect(await flush.evaluate((e) => getComputedStyle(e).borderWidth)).toBe('0px');
   });
 }
+
+test('in the tray, body cells line up with their headers and a Badge is centred in its row', async ({ page }) => {
+  for (const size of ['sm', 'md', 'lg']) {
+    const table = page.locator(`.bland-table[data-size="${size}"]:not([data-flush])`).first();
+    const edges = (els: Element[]) => els.map((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right]);
+    const head = await table.locator('thead .bland-table__inner').evaluateAll(edges);
+    const body = await table.locator('tbody tr').nth(1).locator('.bland-table__inner').evaluateAll(edges);
+    expect(body).toEqual(head);
+
+    // The second row: the first has the card's border on top.
+    const badge = (await table.locator('tbody tr').nth(1).locator('.bland-badge').boundingBox())!;
+    const inner = (await table.locator('tbody tr').nth(1).locator('.bland-table__inner', { has: page.locator('.bland-badge') }).boundingBox())!;
+    expect(Math.abs(badge.y + badge.height / 2 - (inner.y + inner.height / 2))).toBeLessThanOrEqual(0.5);
+  }
+});

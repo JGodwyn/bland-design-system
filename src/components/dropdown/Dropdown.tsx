@@ -661,9 +661,12 @@ function SearchList({
   return (
     <>
       <div className="bland-menu__search">
-        <Icon>
-          <MagnifyingGlassIcon />
-        </Icon>
+        {/* The rows' slot, so the search text lines up with the option labels. */}
+        <span className="bland-menu__slot">
+          <Icon>
+            <MagnifyingGlassIcon />
+          </Icon>
+        </span>
         <input
           {...(input as InputHTMLAttributes<HTMLInputElement>)}
           ref={inputRef}

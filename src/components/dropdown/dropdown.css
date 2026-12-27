@@ -308,6 +308,11 @@
   --_border: transparent;
 }
 
+/* Its chips' text fades like any other value. */
+.bland-dropdown[data-disabled] .bland-chip {
+  color: var(--text-minimal);
+}
+
 .bland-dropdown[data-disabled] .bland-dropdown__field,
 .bland-dropdown[data-disabled] .bland-dropdown__toggle {
   cursor: not-allowed;

@@ -3398,3 +3398,12 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 ## Checkbox and radio rows: more space beside the control at md (2026-12-27, cloud thread)
 
 - Godwin widened the gap on the 36 md variants of `_selection-row` in Figma (space-xs to space-sm); sm and the plain groups are as they were. Read through Figma Bridge, matched in `selection-group.css`. Checkbox and radio specs in Chromium and WebKit, their screenshots retaken.
+
+## Figma and code compared, nine fixes (2026-12-27, cloud thread)
+
+- Read all 117 sets (every variant's sizes, bindings and a PNG) and the 693 variables through Figma Bridge on the Mac, and compared them with the CSS. Variables and styles: no difference. Not covered: the Icons page, page templates, motion.
+- Godwin approved all nine. Code: List, Table (two), Dropdown (two), Chip, Code snippet. Figma: the disabled option cell's dots are `icon-minimal`; Dropdown `State=open` draws its placeholder in `text-subtle` (basic) and today's chips with "+N" (multi-select).
+- Small changes, so straight to main with only these components' specs and axe, in Chromium and WebKit; their screenshots retaken in the cloud, where the untouched baselines still passed first.
+- The dump scripts are in `~/Code/figma-drafts/audit-2026-12-27` on the Mac.
+- `dropdown.spec.ts` "groups: a heading names its options" times out most of the time in the cloud's WebKit (the open menu's heading is outside the viewport), on main before this change too (7 of 8 runs). Not looked into.
+- After a `git stash`, the running docs server kept serving the old CSS: restart it before testing.

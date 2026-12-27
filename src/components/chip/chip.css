@@ -22,7 +22,7 @@
   max-width: 100%;
   height: var(--chip-sm);
   padding: var(--space-none) var(--space-sm);
-  border: var(--stroke-sm) solid var(--border-subtle);
+  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--border-subtle); /* Figma's inside stroke: takes no room */
   --bland-radius: var(--rad-sm); /* drawn by .bland-smooth */
   background-color: var(--surface-raised);
   color: var(--text-bold);

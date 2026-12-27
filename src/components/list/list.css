@@ -206,6 +206,10 @@
   --_icon: var(--icon-minimal);
 }
 
+.bland-list-item[data-disabled] .bland-list-item__trailing > .bland-icon {
+  color: var(--icon-minimal);
+}
+
 .bland-list-item[data-disabled] > .bland-list-item__row:is(button, a) {
   cursor: not-allowed;
 }

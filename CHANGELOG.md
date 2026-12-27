@@ -5,6 +5,11 @@ Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor vers
 ## Unreleased
 
 - **CheckboxGroup and RadioGroup `card` and `list` at `md`: more space beside the control.** The text now starts 10px from the box or circle (was 6). `sm` is unchanged. Nothing to change in a project.
+- **Fixed: small differences from the Figma file.** Nothing to change in a project.
+  - ListItem: a disabled row also fades an icon in `trailing`.
+  - Table: a Badge in a cell is centred in its row (it sat about 2px low), and the first column's text lines up with its header (it was 1px to the right).
+  - Dropdown: a disabled `multi-select` fades the text of its chips, and the search text of a `searchable` one lines up with the options.
+  - Chip and CodeSnippet: the border takes no room, so a chip is 2px narrower and a snippet 2px shorter.
 
 ## 0.9.2 (2026-12-27)
 

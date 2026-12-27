@@ -155,6 +155,17 @@
   border-inline-end: var(--stroke-sm) solid var(--_line);
 }
 
+/* Figma's stroke is inside: the content reaches over the side borders, so each column lines up with its header. */
+.bland-table:not([data-flush]) .bland-table__cell:first-child > .bland-table__inner {
+  width: auto;
+  margin-inline-start: calc(var(--stroke-sm) * -1);
+}
+
+.bland-table:not([data-flush]) .bland-table__cell:last-child > .bland-table__inner {
+  width: auto;
+  margin-inline-end: calc(var(--stroke-sm) * -1);
+}
+
 .bland-table:not([data-flush]) .bland-table__body > .bland-table__row > .bland-table__cell {
   --_corner: var(--rad-md);
 }
@@ -224,6 +235,12 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* A Badge is centred on the line, not set on the text's baseline, where it sits about 2px low. */
+.bland-table__label > .bland-badge {
+  margin-block-start: max(var(--space-none), calc((var(--type-body-lg-line-height) - var(--_size)) / 2));
+  vertical-align: top;
 }
 
 /* Figma's 🧩 slots: at least table/slot-sm, md or lg square, content centred; wider content (a Badge) widens it. */

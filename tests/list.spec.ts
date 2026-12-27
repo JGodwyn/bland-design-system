@@ -151,3 +151,8 @@ test('a leading slot adds no height to a 3+ line row', async ({ page }) => {
     expect((await item.boundingBox())!.height - description.height).toBe(50);
   }
 });
+
+test('a disabled row fades the icon in its trailing slot too', async ({ page }) => {
+  const icon = page.locator('.bland-list-item', { hasText: 'Billing' }).locator('.bland-list-item__trailing > .bland-icon');
+  await expect(icon).toHaveCSS('color', await tokenColor(page, '--icon-minimal'));
+});

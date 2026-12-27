@@ -3263,3 +3263,10 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - Godwin asked for a default cap, high but not the whole page, and never past the page. This replaces "no token, the screen space left" from 2026-10-19 as the default.
 - The cap is **9.5 rows** of the menu's own size: 304 at sm, 380 at md, 456 at lg, search row and headings included. The half row shows there is more. It is worked out in `menu.css` from the row's own tokens, so no new token.
 - `--bland-menu-max-height` (on `:root`, a Dropdown or a Menu) sets another height. `min()` with the space left on screen applies to both, so no value runs off the page.
+
+### Figma and code compared before a release (Godwin 2026-12-27)
+
+- **Figma's inside strokes take no room in code.** Chip's border is an inset shadow and Code snippet's is drawn over its parts (`::after`, since their fills would hide an inset shadow); as real borders they made a chip 2px wider and a snippet 2px taller. The snippet's own focus rings sit a stroke further in, clear of it. Table's body card keeps its real border (it is two strokes taller, as in Figma), and the content of its outer cells reaches over it, so each column lines up with its header.
+- **A Badge that is a direct child of a table cell** is centred on the line with a top margin, not on the text's baseline. Bigger than the line (xl), it has none and the row grows.
+- **Disabled means everything in it fades:** the icon in a List row's trailing slot, and the text of the chips in a disabled multi-select (Figma draws neither; Godwin approved). An Avatar or Badge in a disabled table row keeps its color.
+- **The search row in a searchable Dropdown** has its icon in a `menu/slot` box, as the rows do, so the text lines up with the option labels.

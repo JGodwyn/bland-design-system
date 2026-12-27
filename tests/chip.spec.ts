@@ -27,7 +27,7 @@ test('a count and a close button together sit as close as the box is to the end 
     const count = await rect(chip.locator('.bland-chip__count'));
     const close = await rect(chip.locator('.bland-chip__close'));
     expect(close.x - (count.x + count.width)).toBeCloseTo(gap, 1);
-    expect(box.x + box.width - 1 - (close.x + close.width)).toBeCloseTo(gap, 1); // inside the 1px border
+    expect(box.x + box.width - (close.x + close.width)).toBeCloseTo(gap, 1); // the border takes no room
     expect(count.x - (label.x + label.width)).toBeCloseTo(8, 1);
 
     // Without a count the close button keeps the label's gap.

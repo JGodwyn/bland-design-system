@@ -324,3 +324,18 @@ test('open menus with headings and a search have no axe violations', async ({ pa
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
   }
 });
+
+test('searchable: the search text lines up with the option labels', async ({ page }) => {
+  await button(page, 'searchable').click();
+  // Read together: the menu scales while it opens.
+  const label = page.getByRole('option').first().locator('.bland-menu__label');
+  await expect(label).toBeVisible();
+  const apart = await label.evaluate((e) => e.getBoundingClientRect().left - document.querySelector('.bland-menu__search-input')!.getBoundingClientRect().left);
+  expect(Math.abs(apart)).toBeLessThan(0.1);
+});
+
+test('multi-select: a disabled field fades its chips\' text', async ({ page }) => {
+  const chip = page.locator('.bland-dropdown[data-disabled] .bland-chip').first();
+  const minimal = await page.locator('.bland-dropdown[data-disabled] .bland-dropdown__helper').first().evaluate((e) => getComputedStyle(e).color);
+  await expect(chip).toHaveCSS('color', minimal);
+});

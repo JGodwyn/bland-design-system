@@ -26,12 +26,23 @@
 .bland-code-snippet {
   --bland-radius: var(--rad-md);
 
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: var(--space-none);
   overflow: hidden;
-  border: var(--stroke-sm) solid var(--border-subtle);
   background-color: var(--surface-raised);
+}
+
+/* Figma's inside stroke: drawn over the parts, whose fills would hide it, and takes no room. */
+.bland-code-snippet::after {
+  position: absolute;
+  inset: var(--space-none);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--border-subtle);
+  content: "";
+  pointer-events: none;
 }
 
 .bland-code-snippet[data-fullscreen] {
@@ -58,9 +69,9 @@
   --_fill: var(--surface-raised);
   --_close-fill: var(--surface-raised-hover);
 }
-/* The snippet clips, so rings on its parts sit inside them. */
+/* The snippet clips, so rings on its parts sit inside them, and inside its border, which is drawn over them. */
 .bland-code-snippet__files > .bland-tab-panel:focus-visible {
-  outline-offset: calc(var(--stroke-lg) * -1);
+  outline-offset: calc((var(--stroke-lg) + var(--stroke-sm)) * -1);
 }
 
 .bland-code-snippet__main {
@@ -147,7 +158,7 @@ button.bland-code-snippet__language {
 .bland-code-snippet__scroll:has(> .bland-scroll-area__viewport:focus-visible),
 .bland-code-snippet__code-scroll:has(> .bland-scroll-area__viewport:focus-visible) {
   outline: var(--stroke-lg) solid var(--border-focused);
-  outline-offset: calc(var(--stroke-lg) * -1);
+  outline-offset: calc((var(--stroke-lg) + var(--stroke-sm)) * -1);
 }
 .bland-code-snippet .bland-scroll-area__viewport:focus-visible {
   outline: none;
