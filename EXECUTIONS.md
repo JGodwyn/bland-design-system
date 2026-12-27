@@ -3408,3 +3408,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - `dropdown.spec.ts` "groups: a heading names its options" times out most of the time in the cloud's WebKit (the open menu's heading is outside the viewport), on main before this change too (7 of 8 runs). On the Mac's WebKit it passes 8 of 8 (at b00e3cc), so it is the cloud container, not a known fault; why is not known.
 - After a `git stash`, the running docs server kept serving the old CSS: restart it before testing.
 - Then the file tab's focus ring in a Code snippet, which the snippet cut off: inside the tab now. Code snippet and tab specs, axe and screenshots pass in Chromium and WebKit.
+
+## Release 0.9.3 (2026-12-27, cloud thread)
+
+- A patch: the md checkbox and radio row gap and the fixes from the Figma comparison change looks only, no prop or token name. `NumericInputField` stays until 0.10.0.
+- The component threads had already run the covering specs on this code, so only typecheck, the CSS lint and the package smoke test ran here.

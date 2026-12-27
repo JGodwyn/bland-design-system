@@ -36,9 +36,9 @@ Bland is Godwin's design system: tokens, React components, docs site, npm packag
 
 ## Where things stand
 
-- `bland-ui` 0.9.1 is on npm (published 2026-12-27). Every component on the roadmap is built.
+- `bland-ui` 0.9.2 is on npm (published 2026-12-27). Every component on the roadmap is built.
 - The public site is live at blandui.com, deployed by Cloudflare Pages on every push to `main`.
-- 0.9.2 (table and checkbox and radio group looks) was prepared on 2026-12-27 for Godwin to publish (`npm view bland-ui version` shows whether it is out).
+- 0.9.3 (small fixes so the code matches Figma) was prepared on 2026-12-27 for Godwin to publish (`npm view bland-ui version` shows whether it is out).
 - The release after, 0.10.0, removes `NumericInputField` (now `PinInput`). Check `tokens/deprecated.json` and the CHANGELOG for the full list.
 - Open items: `CLAUDE.md`, "Roadmap". Live status: the Bland Build Tracker and Bland Audit Tracker, linked from `CLAUDE.md`, "Progress tracker".
 

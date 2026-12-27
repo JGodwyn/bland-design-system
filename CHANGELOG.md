@@ -2,7 +2,7 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
-## Unreleased
+## 0.9.3 (2026-12-27)
 
 - **CheckboxGroup and RadioGroup `card` and `list` at `md`: more space beside the control.** The text now starts 10px from the box or circle (was 6). `sm` is unchanged. Nothing to change in a project.
 - **Fixed: small differences from the Figma file.** Nothing to change in a project.
