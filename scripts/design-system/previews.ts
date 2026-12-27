@@ -26,7 +26,7 @@ Checkbox: ['Forms', 150, `R(h(B.CheckboxGroup,{'aria-label':'Notifications'},h(B
  h(B.CheckboxGroup,{'aria-label':'Size md',size:'md'},h(B.Checkbox,{defaultChecked:true},'Medium checked'),h(B.Checkbox,null,'Medium')))`],
 Radio: ['Forms', 150, `R(h(B.RadioGroup,{'aria-label':'Plan',defaultValue:'pro'},h(B.Radio,{value:'free'},'Free'),h(B.Radio,{value:'pro'},'Pro'),h(B.Radio,{value:'team',disabled:true},'Team')),
  h(B.RadioGroup,{'aria-label':'Billing',orientation:'horizontal',size:'md',defaultValue:'m'},h(B.Radio,{value:'m'},'Monthly'),h(B.Radio,{value:'y'},'Yearly')))`],
-Toggle: ['Forms', 120, `C(R(h(B.Toggle,{defaultChecked:true},'Wi-Fi'),h(B.Toggle,null,'Bluetooth'),h(B.Toggle,{disabled:true},'Airplane')),R(h(B.Toggle,{size:'md',defaultChecked:true},'Medium'),h(B.Toggle,{size:'xs',defaultChecked:true},'Extra small')))`],
+Toggle: ['Forms', 120, `C(R(h(B.Toggle,{defaultChecked:true},'Wi-Fi'),h(B.Toggle,null,'Bluetooth'),h(B.Toggle,{disabled:true},'Airplane')),R(h(B.Toggle,{size:'md',defaultChecked:true},'Medium'),h(B.Toggle,{size:'sm',defaultChecked:true},'Small')))`],
 Slider: ['Forms', 190, `C(h(B.Slider,{'aria-label':'Volume',defaultValue:40}),h(B.Slider,{'aria-label':'Price',type:'double',defaultValue:[20,70],labels:true,size:'md'}))`],
 Dropdown: ['Forms', 160, `h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:16}},
  h(B.Dropdown,{label:'Country',defaultValue:'nl',items:[{id:'nl',label:'Netherlands'},{id:'ng',label:'Nigeria'},{id:'us',label:'United States'}]}),
