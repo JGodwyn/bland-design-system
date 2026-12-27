@@ -3381,3 +3381,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - Godwin asked what would go wrong with `surface-alpha` on the container and no header fill. Rendered now, the idea and the idea with fixes on a page, a gray page and a card, and measured the pixels: header hover on a gray page (1.001:1) and row lines on a dark card (1.002:1) disappeared. Godwin said to do it with both fixes.
 - Small change, so straight to main with only the table's own checks, for the version after 0.9.1.
+## Checkbox and radio cards: tighter rows and a tray (2026-12-27, cloud thread)
+
+- Godwin asked for the structure of the hand-made "Status (before)" group on Ahia's New client page. Measured both there: rows 60 tall against 86, padded 8 / 12 / 8 / 8.
+- Figma first, at their request, through Figma Bridge on the Mac: all 72 `_selection-row` variants, then a `tray` frame around the card in Checkbox Group and Radio Button Group. The nested md Checkbox and Radio can't shrink their 32 hit area, so the instance itself is set to 24 and nothing is detached. Godwin's own frame `7938:233568` now shows two trays and was left as is.
+- Code follows. Straight to main as a small change: checkbox and radio specs and axe in Chromium and WebKit, their screenshots taken again in the cloud (four other stories matched the Mac's baselines there).
