@@ -1,4 +1,5 @@
-import { createContext, useContext, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useId, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { rowAria, SelectionRowText, SelectionGroupContext } from '../selection-group/SelectionGroup';
 import './radio-button.css';
 
 export type RadioSize = 'sm' | 'md';
@@ -15,6 +16,8 @@ export const RadioGroupContext = createContext<{
 export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'value' | 'children'> {
   /** Clickable. Leave it out and give the radio an `aria-label`. */
   children?: ReactNode;
+  /** A second line under the label, read after it. Only for a radio in a group with `type="card"` or `type="list"`. */
+  description?: ReactNode;
   /** The value this option submits, and what RadioGroup's `value` matches. */
   value: string;
   /** sm: a 16 circle in a 24 hit area, body-md label (default). md: 20 in 32, body-lg. Inside a RadioGroup, the group's size. */
@@ -31,8 +34,10 @@ export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  * Use it inside a RadioGroup, which names the set and gives arrow-key movement between options.
  * Figma: Radio Button page, set "Radio Button".
  */
-export function Radio({ children, value, size, checked, defaultChecked, name, onChange, className, ...rest }: RadioProps) {
+export function Radio({ children, description, value, size, checked, defaultChecked, name, onChange, className, ...rest }: RadioProps) {
   const group = useContext(RadioGroupContext);
+  const { row } = useContext(SelectionGroupContext);
+  const id = useId();
   const controlled = checked !== undefined || group?.value !== undefined;
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -41,10 +46,11 @@ export function Radio({ children, value, size, checked, defaultChecked, name, on
   };
 
   return (
-    <label className={`bland-radio${className ? ` ${className}` : ''}`} data-size={size ?? group?.size ?? 'sm'}>
+    <label className={`bland-radio${row ? ' bland-selection-row bland-smooth' : ''}${className ? ` ${className}` : ''}`} data-size={size ?? group?.size ?? 'sm'}>
       <span className="bland-radio__control">
         <input
           {...rest}
+          {...(row ? rowAria(id, children, description, rest) : null)}
           type="radio"
           className="bland-radio__input bland-focus-ring"
           name={name ?? group?.name}
@@ -55,7 +61,13 @@ export function Radio({ children, value, size, checked, defaultChecked, name, on
         />
         <span className="bland-radio__dot" aria-hidden="true" />
       </span>
-      {children != null && children !== false && <span className="bland-radio__label">{children}</span>}
+      {children != null &&
+        children !== false &&
+        (row ? (
+          <SelectionRowText id={id} title={children} description={description} />
+        ) : (
+          <span className="bland-radio__label">{children}</span>
+        ))}
     </label>
   );
 }

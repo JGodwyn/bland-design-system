@@ -196,3 +196,6 @@ One Theme variable added: `Slider/icon` (Neutral600 light; dark is white until G
 
 ## Sync of 2026-12-22 (Body bold weight)
 Godwin: regular and bold body text looked too alike. In Figma `Body/body-lg-bold`, `-md-bold`, `-sm-bold` and `body-lg-bold-underline` now bind `weight/semibold` (Inter Semi Bold, 600) instead of `weight/medium` (500); `weight/medium` stays for the Code title and heading styles, and both weight descriptions say so. Full export through Figma Bridge (only those two variables and four styles differed; Figma returned the chunks in a different order), `npm run tokens` (647 emitted). Checksum 690 / `dc454a5`, equal in Figma and the repo.
+
+## Sync of 2026-12-27 (Selected row)
+One Theme variable added: `Control/surface-selected` (Brand50 light, Brand900 dark, set by Godwin by hand), the tint of a selected row in a card or list style Checkbox or Radio group. Drift: 1 added; 649 emitted, checksum 692 / `8b0d5d67`, equal in Figma and the repo.

@@ -88,3 +88,5 @@ Raw material for the agent skill: what an agent needs to know to build a project
 - Whether the package ships the token lint rule (`bland/use-tokens`) for projects: not now (Godwin 2026-11-21).
 - The brand command stays in the Bland repo; projects use the docs site's Theming page.
 - Toggle (Godwin 2026-12-22): sizes sm 32x16 (dense layouts only), md 40x20 (default), lg 48x24, xl 56x32; `shape` `square` (default) or `round`, one shape across a product. From 0.7.0: `xs` is now `sm` (the old name works until 0.9.0), `sm` is `md`, `md` is `xl`.
+
+- **Checkbox and radio groups:** give the group a visible `label`; put hints and errors in its `helperText`, with `status="danger"` for an error, never in markup of your own. Use `type="card"` when options need a `description` or more room, `type="list"` for the same without a border (white rows on a gray page), and `flush` with it to line rows up with the content around them. `highlight` sets the selected tint. Since the release after 0.8.0.

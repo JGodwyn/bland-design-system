@@ -111,3 +111,51 @@ test('vertical rows touch, horizontal items sit 16 apart, and a disabled group d
   }
   await expect(page.getByRole('radiogroup', { name: 'Vertical md' }).locator('.bland-radio').first()).toHaveAttribute('data-size', 'md');
 });
+
+test('a visible label names the group, and the helper text describes it', async ({ page }) => {
+  await expect(page.getByRole('radiogroup', { name: 'Status', exact: true })).toHaveAccessibleDescription('You can change this later');
+});
+
+test('an error marks the group and reddens the unchecked borders', async ({ page }) => {
+  const group = page.getByRole('radiogroup', { name: 'Status with an error' });
+  await expect(group).toHaveAccessibleDescription('Pick a status to continue');
+  await expect(group).toHaveAttribute('aria-invalid', 'true');
+  const shadow = await group.getByRole('radio', { name: 'Prospect' }).evaluate((e) => getComputedStyle(e).boxShadow);
+  expect(shadow).toContain(await tokenColor(page, '--border-danger'));
+});
+
+test('a card row is one hit area, named by its title and described by its description', async ({ page }) => {
+  const group = page.getByRole('radiogroup', { name: 'Card md' });
+  const past = group.getByRole('radio', { name: 'Past', exact: true });
+  await expect(past).toHaveAccessibleDescription('The work is done, for now');
+  const row = past.locator('xpath=ancestor::label[1]');
+  const box = (await row.boundingBox())!;
+  await row.click({ position: { x: box.width - 4, y: box.height - 4 } }); // the row's far corner
+  await expect(past).toBeChecked();
+});
+
+test('a card tints its selected rows, unless highlight is off or the row is disabled', async ({ page }) => {
+  const row = (name: string) =>
+    page.getByRole('radiogroup', { name }).getByRole('radio', { name: 'Prospect' }).locator('xpath=ancestor::label[1]');
+  const clear = 'rgba(0, 0, 0, 0)';
+  const tint = await tokenColor(page, '--control-surface-selected');
+  expect(tint).not.toBe(clear);
+  expect(await bg(row('Card sm'))).toBe(tint);
+  expect(await bg(row('No highlight'))).toBe(clear);
+  expect(await bg(row('Disabled card'))).toBe(clear);
+});
+
+test('list rows are white blocks 4 apart; flush rows touch and have no fill', async ({ page }) => {
+  const rows = (name: string) => page.getByRole('radiogroup', { name, exact: true }).locator('.bland-selection-row');
+  const gap = async (name: string) => {
+    const a = (await rows(name).nth(0).boundingBox())!;
+    const b = (await rows(name).nth(1).boundingBox())!;
+    return b.y - (a.y + a.height);
+  };
+  expect(await gap('List sm')).toBe(4);
+  expect(await bg(rows('List sm').nth(2))).toBe(await tokenColor(page, '--surface-raised'));
+  expect(await gap('Flush list')).toBe(0);
+  expect(await bg(rows('Flush list').first())).toBe('rgba(0, 0, 0, 0)'); // selected, but highlight is off by default
+  await rows('List md').nth(2).hover();
+  await expect.poll(() => bg(rows('List md').nth(2))).toBe(await tokenColor(page, '--surface-300'));
+});
