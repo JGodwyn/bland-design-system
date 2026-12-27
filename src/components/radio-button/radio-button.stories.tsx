@@ -43,28 +43,76 @@ export default {
     'For switching a view at once, use SegmentedBar.',
   ],
   variants: {
-    props: { size: ['sm', 'md'], orientation: ['vertical', 'horizontal'], disabled: [false, true] },
-    render: ({ size, orientation, disabled }) => (
-      <RadioGroup size={size} orientation={orientation} disabled={disabled} defaultValue="pro" aria-label="Example plans">
-        <Radio value="free">Free</Radio>
-        <Radio value="pro">Pro</Radio>
-        <Radio value="team">Team</Radio>
-      </RadioGroup>
+    props: { type: ['plain', 'card', 'list'], flush: [false, true], size: ['sm', 'md'], disabled: [false, true] },
+    render: ({ type, flush, size, disabled }) => (
+      <div className="pg-stack" style={{ width: 320, maxWidth: '100%' }}>
+        <RadioGroup defaultValue="prospect" type={type} flush={flush} size={size} disabled={disabled} label="Status">
+          <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+            Prospect
+          </Radio>
+          <Radio value="active" description="You’re working together now">
+            Active
+          </Radio>
+          <Radio value="past" description="The work is done, for now">
+            Past
+          </Radio>
+        </RadioGroup>
+      </div>
     ),
   },
   components: ['Radio', 'RadioGroup'],
   demo: {
-    component: 'Radio',
-    args: { children: 'Label', value: 'a', size: 'sm', defaultChecked: false, disabled: false },
-    controls: {
-      children: { kind: 'text' },
-      defaultChecked: { kind: 'boolean' },
-      disabled: { kind: 'boolean' },
-      value: false,
-      checked: false,
+    component: 'RadioGroup',
+    args: {
+      label: 'Status',
+      helperText: 'You can change this later',
+      type: 'card',
+      status: 'default',
+      size: 'sm',
+      orientation: 'vertical',
+      flush: false,
+      highlight: true,
+      disabled: false,
     },
-    // The key remounts the radio when defaultChecked changes in the controls.
-    render: (args) => <Radio key={String(args.defaultChecked)} {...(args as { value: string })} />,
+    controls: {
+      label: { kind: 'text' },
+      helperText: { kind: 'text' },
+      disabled: { kind: 'boolean' },
+      name: false,
+      value: false,
+      defaultValue: false,
+    },
+    render: (args) => (
+      <div style={{ width: 320, maxWidth: '100%' }}>
+        <RadioGroup defaultValue="prospect" {...(args as { label: string })}>
+          <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+            Prospect
+          </Radio>
+          <Radio value="active" description="You’re working together now">
+            Active
+          </Radio>
+          <Radio value="past" description="The work is done, for now">
+            Past
+          </Radio>
+        </RadioGroup>
+      </div>
+    ),
+    // The defaults are left out, and the props that do nothing on the picked type.
+    code: ({ type, status, flush, highlight, disabled, orientation, ...args }) => ({
+      ...args,
+      defaultValue: 'prospect',
+      type: type === 'plain' ? undefined : type,
+      flush: (type === 'list' && flush) || undefined,
+      highlight: type === 'plain' || highlight === !(type === 'list' && flush) ? undefined : highlight,
+      status: status === 'default' ? undefined : status,
+      orientation: type === 'plain' ? orientation : undefined,
+      disabled: disabled || undefined,
+      children: [
+        `<Radio value="prospect"${type === 'plain' ? '' : ' description="You’re talking, but nothing’s agreed yet"'}>Prospect</Radio>`,
+        `<Radio value="active"${type === 'plain' ? '' : ' description="You’re working together now"'}>Active</Radio>`,
+        `<Radio value="past"${type === 'plain' ? '' : ' description="The work is done, for now"'}>Past</Radio>`,
+      ].join('\n      '),
+    }),
   },
   render: () => (
     <>

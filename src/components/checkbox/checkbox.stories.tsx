@@ -54,32 +54,75 @@ export default {
     'For a long list of options, use Dropdown with `type="multi-select"`.',
   ],
   variants: {
-    props: { size: ['sm', 'md'], orientation: ['vertical', 'horizontal'], disabled: [false, true] },
-    render: ({ size, orientation, disabled }) => (
-      <div className="pg-stack">
-        <CheckboxGroup size={size} orientation={orientation} disabled={disabled} aria-label="Toppings">
-          <Checkbox defaultChecked>Cheese</Checkbox>
-          <Checkbox>Olives</Checkbox>
-          <Checkbox>Basil</Checkbox>
+    props: { type: ['plain', 'card', 'list'], flush: [false, true], size: ['sm', 'md'], disabled: [false, true] },
+    render: ({ type, flush, size, disabled }) => (
+      <div className="pg-stack" style={{ width: 320, maxWidth: '100%' }}>
+        <CheckboxGroup type={type} flush={flush} size={size} disabled={disabled} label="Status">
+          <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+            Prospect
+          </Checkbox>
+          <Checkbox description="You’re working together now">
+            Active
+          </Checkbox>
+          <Checkbox description="The work is done, for now">
+            Past
+          </Checkbox>
         </CheckboxGroup>
         <Checkbox size={size} disabled={disabled} defaultChecked="mixed">
-          All drinks
+          All statuses
         </Checkbox>
       </div>
     ),
   },
   components: ['Checkbox', 'CheckboxGroup'],
   demo: {
-    component: 'Checkbox',
-    args: { children: 'Label', size: 'sm', defaultChecked: false, disabled: false },
-    controls: {
-      children: { kind: 'text' },
-      defaultChecked: { kind: 'select', options: [false, true, 'mixed'] },
-      disabled: { kind: 'boolean' },
-      checked: false,
+    component: 'CheckboxGroup',
+    args: {
+      label: 'Status',
+      helperText: 'You can change this later',
+      type: 'card',
+      status: 'default',
+      size: 'sm',
+      orientation: 'vertical',
+      flush: false,
+      highlight: true,
+      disabled: false,
     },
-    // The key remounts the checkbox when defaultChecked changes in the controls.
-    render: (args) => <Checkbox key={String(args.defaultChecked)} {...(args as object)} />,
+    controls: {
+      label: { kind: 'text' },
+      helperText: { kind: 'text' },
+      disabled: { kind: 'boolean' },
+    },
+    render: (args) => (
+      <div style={{ width: 320, maxWidth: '100%' }}>
+        <CheckboxGroup {...(args as { label: string })}>
+          <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+            Prospect
+          </Checkbox>
+          <Checkbox description="You’re working together now">
+            Active
+          </Checkbox>
+          <Checkbox description="The work is done, for now">
+            Past
+          </Checkbox>
+        </CheckboxGroup>
+      </div>
+    ),
+    // The defaults are left out, and the props that do nothing on the picked type.
+    code: ({ type, status, flush, highlight, disabled, orientation, ...args }) => ({
+      ...args,
+      type: type === 'plain' ? undefined : type,
+      flush: (type === 'list' && flush) || undefined,
+      highlight: type === 'plain' || highlight === !(type === 'list' && flush) ? undefined : highlight,
+      status: status === 'default' ? undefined : status,
+      orientation: type === 'plain' ? orientation : undefined,
+      disabled: disabled || undefined,
+      children: [
+        `<Checkbox defaultChecked${type === 'plain' ? '' : ' description="You’re talking, but nothing’s agreed yet"'}>Prospect</Checkbox>`,
+        `<Checkbox${type === 'plain' ? '' : ' description="You’re working together now"'}>Active</Checkbox>`,
+        `<Checkbox${type === 'plain' ? '' : ' description="The work is done, for now"'}>Past</Checkbox>`,
+      ].join('\n      '),
+    }),
   },
   render: () => (
     <>
