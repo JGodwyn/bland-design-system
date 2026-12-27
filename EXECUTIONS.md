@@ -3320,4 +3320,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - `readOnly` shows on Number Input but not at rest on Calendar, Date Picker and Time Picker, so it is set per story there.
 - After the merge (PR 5): the live docs pages showed only the plain style, so the Checkbox and Radio playgrounds now demo the group with type, flush, status, label and helper text controls, and Variants has type and flush.
 - Chromium passes in full (the accordion height test failed once under load and passed alone). WebKit is not installed in the cloud container, so it was not run; this only changes the docs site, which is tested in Chromium only.
+
+## Tab highlight off its tab in WebKit (2026-12-27, cloud thread)
+- 60+ tries in the cloud (Linux WebKit, dev and built site, slow fonts, load) never showed it. Measured on the Mac in a temporary clone: 31 failures, all the same 274.67px, still there after 2s and visible in the screenshot.
+- Cause in `useSelectionIndicator` (`LEARNINGS.md`, "A skipped first resize report"), shared by Segmented bar and Section tab. Fixed there; a new Segmented bar spec resizes the bar between the placement and the first report, so it fails every time without the fix.
 - Docs panel switched: ChoiceRow and its CSS are gone, InlinePicker replaces them. SwapRow's icon no longer leaves the row on `keyboardActivation`.
