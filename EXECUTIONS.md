@@ -3369,3 +3369,4 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Godwin asked why the avatar row was taller: 98 against 90, from the 8px first-line offset of 2026-10-27, made for a 24px icon in the 40px slot and applied to avatars too.
 - The text stays at the top; the slot is placed instead (`list.css`). Story row and specs for an avatar and an icon.
 - Small change, so straight to main with only List's own checks. It is after the v0.9.0 tag, for the next version.
+- Figma's 8 `Lines=3+` variants match (through Figma Bridge on the Mac): `line-offset` deleted, the leading slot centred in a 46 high `leading-align` frame. Heights with the slot on equal those with it off; the 15 instances kept their settings. Library not published.
