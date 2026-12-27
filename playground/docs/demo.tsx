@@ -184,18 +184,34 @@ export function ZoomStage({ children, focused }: { children: ReactNode; focused:
   );
 }
 
-/** Controls for the demo: the story's overrides first, then any prop with a type that has one. */
+/**
+ * Props that change nothing you can see: what screen readers hear, and behavior. A name that is only sometimes
+ * one of these (`label`, `readOnly`) goes in the story's `demo.nonVisual` instead.
+ */
+const NON_VISUAL = new Set([
+  // Accessible names and semantics
+  ...['alt', 'cancelLabel', 'collapseLabel', 'copiedLabel', 'copyLabel', 'expandLabel', 'filesLabel', 'languageLabel', 'meter', 'required', 'titleAs'],
+  // Behavior
+  ...['autoDismiss', 'autoFocus', 'dismissable', 'href', 'keyboardActivation', 'multiple', 'snap'],
+]);
+const isNonVisual = (name: string, demo: NonNullable<Story['demo']>) =>
+  name.startsWith('aria-') || NON_VISUAL.has(name) || Boolean(demo.nonVisual?.includes(name));
+
+/** The panel's order, as in Figma: what you type, then the switches, then the choices. */
+const kinds: Control['kind'][] = ['text', 'boolean', 'select'];
+
+/** Controls for the demo: the story's overrides first, then any prop with a type that has one. Those that change nothing you can see come last (Godwin 2026-12-27). */
 export function buildControls(demo: NonNullable<Story['demo']>, props: PropDoc[]) {
   const names = [...new Set([...Object.keys(demo.args), ...props.map((p) => p.name)])];
-  const out: { name: string; control: Control }[] = [];
+  const out: { name: string; control: Control; nonVisual: boolean }[] = [];
   for (const name of names) {
     const override = demo.controls?.[name];
     if (override === false) continue;
     const prop = props.find((p) => p.name === name);
     const control = override ?? (prop ? autoControl(prop) : undefined);
-    if (control) out.push({ name, control });
+    if (control) out.push({ name, control, nonVisual: isNonVisual(name, demo) });
   }
-  return out;
+  return out.sort((a, b) => Number(a.nonVisual) - Number(b.nonVisual) || kinds.indexOf(a.control.kind) - kinds.indexOf(b.control.kind));
 }
 
 function autoControl(prop: PropDoc): Control | undefined {
