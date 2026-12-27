@@ -89,7 +89,7 @@ export default {
       defaultValue: false,
     },
     render: (args) => (
-      <div style={{ width: 320, maxWidth: '100%', ...onGray(args.type, args.flush) }}>
+      <div style={{ width: 320, maxWidth: '100cqi', ...onGray(args.type, args.flush) }}>
         <RadioGroup defaultValue="prospect" {...(args as { label: string })}>
           <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
             Prospect
