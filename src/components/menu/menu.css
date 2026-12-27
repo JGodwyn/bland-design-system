@@ -58,6 +58,134 @@
   outline: none;
 }
 
+/* ---- Groups: a heading over its rows, a line between groups (Godwin 2026-12-27, Figma "Proposal: headings…") ---- */
+
+.bland-menu__section {
+  position: relative;
+}
+
+.bland-menu__heading {
+  display: block;
+  padding: var(--space-sm) var(--space-md) var(--space-2xs);
+  color: var(--text-subtle);
+  font: var(--type-body-sm-bold);
+  letter-spacing: var(--type-body-sm-bold-letter-spacing);
+  overflow-wrap: break-word;
+  cursor: default;
+  user-select: none;
+}
+
+/* The heading shows again when the keyboard goes back up to its first row. */
+.bland-menu__heading + .bland-menu__list > .bland-menu__item:first-child {
+  scroll-margin-block-start: calc(var(--type-body-sm-bold-line-height) + var(--space-sm) + var(--space-2xs));
+}
+
+/* The same line as an item's divider, above a group and above rows that follow one. */
+.bland-menu__list > :not([data-divider]) + .bland-menu__section::before,
+.bland-menu__section + .bland-menu__item::before {
+  content: "";
+  position: absolute;
+  top: var(--space-none);
+  right: var(--space-md);
+  left: var(--space-md);
+  height: var(--stroke-sm);
+  background-color: var(--menu-border);
+}
+
+/* ---- Search: a row pinned above a searchable multi-select's options (Godwin 2026-12-27) ---- */
+
+.bland-menu__search {
+  --bland-icon-size: var(--icon-md);
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--_pad) var(--space-md);
+  color: var(--icon-subtle);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+}
+
+/* As tall as the rows under it. */
+.bland-menu[data-size="sm"] { --_pad: var(--space-xs); }
+.bland-menu[data-size="md"] { --_pad: var(--space-sm); }
+.bland-menu[data-size="lg"] { --_pad: var(--space-md); }
+
+.bland-menu__search::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--space-none);
+  bottom: var(--space-none);
+  height: var(--stroke-sm);
+  background-color: var(--menu-border);
+}
+
+/* No focus ring: it holds the focus the whole time the menu is open, and the caret shows it, as Figma draws it. */
+.bland-menu__search-input {
+  flex: 1;
+  min-width: var(--space-none);
+  height: var(--type-body-lg-line-height);
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+  background: none;
+  color: var(--text-bold);
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  appearance: none;
+  outline: none;
+}
+
+.bland-menu__search-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+.bland-menu__search-input::-webkit-search-cancel-button,
+.bland-menu__search-input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.bland-menu__search-clear {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* The 20px icon is below the 24px target: the hit area is control/xs, centered (as Search Input's clear). */
+.bland-menu__search-clear::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--control-xs);
+  height: var(--control-xs);
+  transform: translate(-50%, -50%);
+}
+
+.bland-menu__status {
+  flex: none;
+}
+
+.bland-menu__empty {
+  padding: var(--_pad) var(--space-md);
+  color: var(--text-subtle);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  overflow-wrap: break-word;
+}
+
 /* ---- Item: Figma _menu-item ---- */
 
 .bland-menu__item {

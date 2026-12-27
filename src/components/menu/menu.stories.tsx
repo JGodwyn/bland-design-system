@@ -5,7 +5,7 @@ import { Avatar } from '../avatar/Avatar';
 import { Button } from '../button/Button';
 import { IconButton } from '../button/IconButton';
 import { Icon } from '../icon/Icon';
-import { MenuRow, type MenuItemData, type MenuSize } from './items';
+import { MenuRow, type MenuEntry, type MenuItemData, type MenuSize } from './items';
 import { Menu } from './Menu';
 
 const sizes: MenuSize[] = ['sm', 'md', 'lg'];
@@ -19,6 +19,19 @@ const actions: MenuItemData[] = [
   { id: 'move', label: 'Move to', trailing: icon(<CaretRightIcon />), divider: true },
   { id: 'archive', label: 'Archive', disabled: true },
   { id: 'delete', label: 'Delete', leading: icon(<XIcon />), danger: true },
+];
+
+const grouped: MenuEntry[] = [
+  { id: 'open', label: 'Open' },
+  {
+    id: 'edit',
+    heading: 'Edit',
+    items: [
+      { id: 'rename', label: 'Rename' },
+      { id: 'duplicate', label: 'Duplicate', trailing: 'Ctrl D' },
+    ],
+  },
+  { id: 'share-with', heading: 'Share', items: [{ id: 'copy', label: 'Copy link' }, { id: 'invite', label: 'Invite people' }] },
 ];
 
 const many: MenuItemData[] = Array.from({ length: 24 }, (_, i) => ({ id: `item-${i + 1}`, label: `Menu item ${i + 1}` }));
@@ -97,13 +110,29 @@ function Actions() {
   );
 }
 
+function Grouped() {
+  const [last, setLast] = useState('none');
+  return (
+    <div className="pg-row">
+      <Menu items={grouped} onAction={setLast} aria-label="File">
+        <Button type="stroke" data-testid="grouped-trigger">
+          Grouped
+        </Button>
+      </Menu>
+      <output className="pg-label" data-testid="grouped-action">
+        {last}
+      </output>
+    </div>
+  );
+}
+
 export default {
   title: 'Menu',
   description:
     'A list of actions or options in a floating panel, opened from a button. Use it for actions that don\'t fit on screen, such as behind a More button.',
   usage: [
     'Wrap the trigger (a Button or IconButton) in Menu, and handle choices in `onAction`.',
-    'Mark destructive actions with `danger`, and separate groups with `divider`.',
+    'Mark destructive actions with `danger`, and separate groups with `divider`, or name them with `{ id, heading, items }` in `items`.',
     'Set `selectionMode` for a menu that picks options; picked rows show a check.',
   ],
   whenToUse: [
@@ -200,6 +229,10 @@ export default {
             </Button>
           </Menu>
         </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label">Items under headings</span>
+        <Grouped />
       </div>
     </>
   ),

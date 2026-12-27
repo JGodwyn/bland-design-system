@@ -1265,6 +1265,14 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Wrapping a variant's children in a new frame keeps instance overrides** (labels, checked state, hidden items, stroke colors), when the children are moved with `appendChild` and not recreated. Rule: try it on a clone of the set first, and export every instance before and after.
 - **`getInstancesAsync()` loads every page** and failed with "Unable to establish connection to Figma". Rule: load the pages one at a time in separate scripts, then call it.
 - **A layer outside its clipping parent exports as a 1x1 image** (`absoluteRenderBounds` is null). Four variants looked broken after the set grew past its page frame. Rule: resize the page frame before comparing exports.
+## Cloud threads: Playwright's browser build (2026-12-27)
+
+- **Symptom:** every spec fails at once with "Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1248". **Cause:** the environment's own Chromium is another build than `@playwright/test` 1.64.1 expects, and the setup script from `HANDOFF.md` has not run. **Rule:** use a throwaway config that spreads `playwright.config.ts` and sets `launchOptions.executablePath` to `/opt/pw-browsers/chromium`; don't commit it. WebKit is not there at all.
+- The Mac's Chromium baselines for Dropdown and Menu passed unchanged in that Linux Chromium (139 of 139), so a screenshot difference there is worth reading, not noise.
+
+## React Stately: filtering a list that has sections (2026-12-27, searchable Dropdown)
+
+- `UNSTABLE_useFilteredListState` calls `collection.filter`, which hook collections (`ListCollection`) don't have; `useAutocompleteState` is not exported from `react-stately`. **Rule:** filter the data and give it to a second `useListState` that shares the value; pass `useAutocomplete` a plain state object with its four fields.
 ### Figma Bridge: font loading and the Icons page can stall the plugin (2026-12-27, Number Input)
 
 - **Symptom:** scripts froze the plugin for a while, and other sessions using the same file had to wait.

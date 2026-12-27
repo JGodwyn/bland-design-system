@@ -1,5 +1,6 @@
 // Behaviour of Dropdown: basic (select), multi-select (chips), filterable (combobox), forms, placement and
 // screenshots of open menus.
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { openStory } from './stories';
 
@@ -199,6 +200,8 @@ for (const theme of ['light', 'dark'] as const) {
       ['basic', (p: Page) => button(p, 'basic').focus().then(() => p.keyboard.press('ArrowDown'))],
       ['multi', (p: Page) => button(p, 'multi').focus().then(() => p.keyboard.press('ArrowDown'))],
       ['filterable', (p: Page) => p.getByRole('combobox', { name: 'Country' }).pressSequentially('a')],
+      ['grouped', (p: Page) => button(p, 'grouped').focus().then(() => p.keyboard.press('ArrowDown'))],
+      ['searchable', (p: Page) => button(p, 'searchable').focus().then(() => p.keyboard.press('ArrowDown'))],
     ] as const) {
       await page.getByTestId(id).evaluate((el) => el.scrollIntoView({ block: 'start' }));
       await open(page);
@@ -216,3 +219,108 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+const search = (page: Page) => page.getByRole('searchbox', { name: 'Search…' });
+
+test('groups: a heading names its options, is skipped by the keyboard and lines up with the rows', async ({ page }) => {
+  await button(page, 'grouped').focus();
+  await page.keyboard.press('ArrowDown');
+  const design = page.getByRole('group', { name: 'Design' });
+  await expect(design.getByRole('option')).toHaveText(['Ada Lovelace', 'Dele Adeyemi', 'Grace Hopper']);
+  await expect(page.getByRole('option', { name: 'Dele Adeyemi' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option', { name: 'Alan Turing' })).toBeFocused();
+  const heading = page.locator('.bland-menu__heading').first();
+  expect(await heading.evaluate((e) => getComputedStyle(e).paddingInlineStart)).toBe(
+    await page.getByRole('option').first().evaluate((e) => getComputedStyle(e).paddingInlineStart),
+  );
+  await heading.click();
+  await expect(listbox(page)).toBeVisible();
+  await page.getByRole('option', { name: 'Mary Jackson' }).click();
+  await expect(page.getByTestId('grouped-value')).toHaveText('mary');
+});
+
+test('searchable: typing narrows the options under their headings, Enter ticks, hidden choices stay', async ({ page }) => {
+  await button(page, 'searchable').click();
+  await expect(search(page)).toBeFocused();
+  await search(page).pressSequentially('de');
+  await expect(page.getByRole('option')).toHaveText(['Dele Adeyemi', 'Denise Okafor']);
+  await expect(page.getByRole('group')).toHaveCount(2);
+  await expect(search(page)).toHaveAttribute('aria-activedescendant', /.+/);
+  await search(page).press('ArrowDown');
+  await search(page).press('Enter');
+  await expect(page.getByTestId('searchable-value')).toHaveText('ada, alan, denise');
+  await expect(listbox(page)).toBeVisible();
+  await page.getByRole('option', { name: 'Dele Adeyemi' }).click();
+  await expect(page.getByTestId('searchable-value')).toHaveText('ada, alan, denise, dele');
+  await expect(search(page)).toBeFocused();
+  await search(page).fill('lovelace');
+  await page.getByRole('option', { name: 'Ada Lovelace' }).click();
+  await expect(page.getByTestId('searchable-value')).toHaveText('alan, denise, dele');
+});
+
+test('searchable: no match says so; Clear and Escape empty the search, Escape again closes', async ({ page }) => {
+  const status = page.locator('.bland-menu__status');
+  await button(page, 'searchable').click();
+  await search(page).fill('zz');
+  await expect(status).toHaveText('No results');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await page.locator('.bland-menu').getByRole('button', { name: 'Clear' }).click();
+  await expect(search(page)).toHaveValue('');
+  await expect(search(page)).toBeFocused();
+  await expect(page.getByRole('option')).toHaveCount(7);
+  await search(page).pressSequentially('ma');
+  await search(page).press('Escape');
+  await expect(search(page)).toHaveValue('');
+  await expect(listbox(page)).toBeVisible();
+  await search(page).press('Escape');
+  await expect(listbox(page)).toBeHidden();
+  await expect(button(page, 'searchable')).toBeFocused();
+  await expect(page.getByTestId('searchable-value')).toHaveText('ada, alan');
+  // Each open starts with an empty search.
+  await page.keyboard.press('Enter');
+  await expect(search(page)).toHaveValue('');
+});
+
+test('searchable: Enter with nothing to tick never submits the form around it, and every value is posted', async ({ page }) => {
+  const root = page.getByTestId('searchable');
+  await root.evaluate((el) => {
+    const form = document.createElement('form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.dataset.submitted = 'true';
+    });
+    el.parentElement!.insertBefore(form, el);
+    form.append(el);
+  });
+  await button(page, 'searchable').click();
+  await search(page).fill('zz');
+  await search(page).press('Enter');
+  await expect(page.locator('form[data-submitted]')).toHaveCount(0);
+  expect(await root.locator('select').evaluate((s) => [...(s as HTMLSelectElement).selectedOptions].map((o) => o.value))).toEqual(['ada', 'alan']);
+});
+
+test('searchable: above the field, the menu stays there as the list gets shorter', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.getByTestId('searchable').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await button(page, 'searchable').click();
+  const panel = page.locator('.bland-floating:popover-open');
+  await expect(panel).toHaveAttribute('data-side', 'top');
+  await search(page).fill('lovelace');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await expect(panel).toHaveAttribute('data-side', 'top');
+  const f = (await field(page, 'searchable').boundingBox())!;
+  await expect.poll(async () => { const b = (await panel.boundingBox())!; return Math.round(f.y - (b.y + b.height)); }).toBe(4);
+});
+
+test('open menus with headings and a search have no axe violations', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await openStory(page, 'dropdown', theme);
+    await button(page, 'searchable').focus();
+    await page.keyboard.press('Enter');
+    await search(page).pressSequentially('de');
+    const { violations } = await new AxeBuilder({ page }).include('.bland-floating:popover-open').analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
+  }
+});

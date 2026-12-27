@@ -5,6 +5,7 @@ import {
   type HTMLAttributes,
   type Key,
   type ReactElement,
+  type ReactNode,
   type Ref,
 } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
   useFocusVisible,
   useMenu,
   useMenuItem,
+  useMenuSection,
   useMenuTrigger,
   type AriaMenuOptions,
 } from 'react-aria';
@@ -22,11 +24,11 @@ import { useMenuTriggerState, useTreeState, type Node, type TreeState } from 're
 import type { Placement } from '@floating-ui/react-dom';
 import { ScrollArea } from '../scroll-area/ScrollArea';
 import { FloatingPanel } from '../overlay/FloatingPanel';
-import { disabledKeysOf, MenuRow, renderItem, type MenuItemData, type MenuSize } from './items';
+import { disabledKeysOf, MenuRow, MenuSection, renderItem, rowsOf, type MenuEntry, type MenuItemData, type MenuSize } from './items';
 import '../overlay/floating-panel.css';
 import './menu.css';
 
-export type { MenuItemData, MenuSize } from './items';
+export type { MenuEntry, MenuItemData, MenuSectionData, MenuSize } from './items';
 export type MenuPlacement = Placement;
 export type MenuSelectionMode = 'single' | 'multiple';
 
@@ -36,8 +38,8 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
    * press and keyboard handlers, `aria-haspopup` and `aria-expanded`.
    */
   children: ReactElement;
-  /** The rows, top to bottom. */
-  items: MenuItemData[];
+  /** The rows, top to bottom. Group some under a heading with `{ id, heading, items }`. */
+  items: MenuEntry[];
   /** Called with an item's `id` when it is chosen (a press, Enter or Space). The menu then closes. */
   onAction?: (id: string) => void;
   /** The row size. sm 32 (default), md 40, lg 48 with one line. */
@@ -66,8 +68,8 @@ export interface MenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
   ref?: Ref<HTMLDivElement>;
 }
 
-const toIds = (keys: 'all' | Set<Key>, items: MenuItemData[]) =>
-  keys === 'all' ? items.filter((i) => !i.disabled).map((i) => i.id) : [...keys].map(String);
+const toIds = (keys: 'all' | Set<Key>, items: MenuEntry[]) =>
+  keys === 'all' ? rowsOf(items).filter((i) => !i.disabled).map((i) => i.id) : [...keys].map(String);
 
 /**
  * A list of actions in a floating panel, opened from its trigger. React Aria runs the behaviour (arrow keys,
@@ -148,14 +150,14 @@ export function Menu({
   );
 }
 
-interface MenuListProps extends AriaMenuOptions<MenuItemData> {
-  items: MenuItemData[];
+interface MenuListProps extends AriaMenuOptions<MenuEntry> {
+  items: MenuEntry[];
   size: MenuSize;
   closeOnSelect?: boolean;
 }
 
 function MenuList({ items, size, closeOnSelect, ...props }: MenuListProps) {
-  const state = useTreeState<MenuItemData>({
+  const state = useTreeState<MenuEntry>({
     ...props,
     items,
     children: renderItem,
@@ -166,15 +168,30 @@ function MenuList({ items, size, closeOnSelect, ...props }: MenuListProps) {
   return (
     <ScrollArea fadeSize="sm" className="bland-menu__scroll">
       <ul {...menuProps} ref={listRef} className="bland-menu__list">
-        {[...state.collection].map((node) => (
-          <MenuItem key={node.key} node={node} state={state} size={size} closeOnSelect={closeOnSelect} />
-        ))}
+        {[...state.collection].map((node) => {
+          const row = (n: Node<MenuEntry>) => <MenuItem key={n.key} node={n} state={state} size={size} closeOnSelect={closeOnSelect} />;
+          return node.type === 'section' ? (
+            <Group key={node.key} heading={node.rendered}>
+              {[...node.childNodes].map(row)}
+            </Group>
+          ) : (
+            row(node)
+          );
+        })}
       </ul>
     </ScrollArea>
   );
 }
 
-function MenuItem({ node, state, size, closeOnSelect }: { node: Node<MenuItemData>; state: TreeState<MenuItemData>; size: MenuSize; closeOnSelect?: boolean }) {
+function Group({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+  return (
+    <MenuSection heading={heading} {...useMenuSection({ heading })}>
+      {children}
+    </MenuSection>
+  );
+}
+
+function MenuItem({ node, state, size, closeOnSelect }: { node: Node<MenuEntry>; state: TreeState<MenuEntry>; size: MenuSize; closeOnSelect?: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
   const { menuItemProps, labelProps, isFocusVisible, isPressed, isDisabled, isSelected } = useMenuItem(
     { key: node.key, closeOnSelect },
@@ -186,7 +203,7 @@ function MenuItem({ node, state, size, closeOnSelect }: { node: Node<MenuItemDat
     <MenuRow
       {...menuItemProps}
       ref={ref}
-      item={node.value!}
+      item={node.value as MenuItemData}
       size={size}
       mark={selectable ? 'check' : undefined}
       selected={isSelected}
