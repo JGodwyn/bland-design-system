@@ -200,6 +200,8 @@ for (const theme of ['light', 'dark'] as const) {
       ['basic', (p: Page) => button(p, 'basic').focus().then(() => p.keyboard.press('ArrowDown'))],
       ['multi', (p: Page) => button(p, 'multi').focus().then(() => p.keyboard.press('ArrowDown'))],
       ['filterable', (p: Page) => p.getByRole('combobox', { name: 'Country' }).pressSequentially('a')],
+      ['grouped', (p: Page) => button(p, 'grouped').focus().then(() => p.keyboard.press('ArrowDown'))],
+      ['searchable', (p: Page) => button(p, 'searchable').focus().then(() => p.keyboard.press('ArrowDown'))],
     ] as const) {
       await page.getByTestId(id).evaluate((el) => el.scrollIntoView({ block: 'start' }));
       await open(page);
