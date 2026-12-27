@@ -22,6 +22,12 @@ function Controlled() {
   );
 }
 
+/** A list that isn't flush shows its white rows only on another color, so the previews put it on a gray panel. */
+const onGray = (type: string, flush: boolean) =>
+  type === 'list' && !flush
+    ? { boxSizing: 'border-box' as const, width: 352, padding: 16, borderRadius: 16, background: 'var(--surface-sunken)' }
+    : {};
+
 export default {
   title: 'Radio Button',
   description:
@@ -45,7 +51,7 @@ export default {
   variants: {
     props: { type: ['plain', 'card', 'list'], flush: [false, true], size: ['sm', 'md'], disabled: [false, true] },
     render: ({ type, flush, size, disabled }) => (
-      <div className="pg-stack" style={{ width: 320, maxWidth: '100%' }}>
+      <div className="pg-stack" style={{ width: 320, maxWidth: '100%', ...onGray(type, flush) }}>
         <RadioGroup defaultValue="prospect" type={type} flush={flush} size={size} disabled={disabled} label="Status">
           <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
             Prospect
@@ -83,7 +89,7 @@ export default {
       defaultValue: false,
     },
     render: (args) => (
-      <div style={{ width: 320, maxWidth: '100%' }}>
+      <div style={{ width: 320, maxWidth: '100%', ...onGray(args.type, args.flush) }}>
         <RadioGroup defaultValue="prospect" {...(args as { label: string })}>
           <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
             Prospect
