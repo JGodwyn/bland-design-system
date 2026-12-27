@@ -40,6 +40,11 @@ export interface Story {
     args: Record<string, unknown>;
     /** Override a generated control, or `false` to hide one. Props of type ReactNode never get one. */
     controls?: Record<string, Control | false>;
+    /**
+     * Controls that change nothing you can see on this page, on top of the ones every page counts as such
+     * (`isNonVisual` in docs/demo.tsx). The panel lists them last.
+     */
+    nonVisual?: string[];
     render: (args: Record<string, any>) => ReactNode;
     /** Minimum height of the demo view in px, for a demo that grows (File Upload's list). Defaults to 384. */
     height?: number;

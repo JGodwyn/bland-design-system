@@ -3305,3 +3305,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
 - Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
 - Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).
+
+## Docs panel: non-visual controls last (2026-12-27, cloud thread)
+- Godwin asked for the playground's controls that don't change the component's look, such as `aria-label`, to go to the bottom.
+- Changed each candidate control on its page and compared the preview before and after. Exact image comparison gave false changes (antialiasing, up to 12 of 255 a channel), so only differences above 20 count.
+- `readOnly` shows on Number Input but not at rest on Calendar, Date Picker and Time Picker, so it is set per story there.

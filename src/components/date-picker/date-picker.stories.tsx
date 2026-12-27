@@ -83,6 +83,7 @@ export default {
       applyLabel: false,
       firstDayOfWeek: false,
     },
+    nonVisual: ['readOnly'],
     render: ({ helperText, locale, ...args }) => (
       <div style={stage}>
         <DatePicker {...args} key={String(locale)} locale={locale} helperText={helperText || undefined} />

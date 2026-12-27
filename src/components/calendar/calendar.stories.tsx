@@ -65,6 +65,7 @@ export default {
       firstDayOfWeek: { kind: 'select', options: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] },
       'aria-label': false,
     },
+    nonVisual: ['readOnly'],
     // Range changes the value's shape, so switching it starts a new calendar.
     render: ({ range, defaultView, actionBar, ...args }) => {
       const size = (args.size ?? 'md') as CalendarSize;
