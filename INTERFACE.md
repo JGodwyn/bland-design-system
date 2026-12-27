@@ -3194,3 +3194,14 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - A Link without a `size` draws its icon at 1em of the text and always at 1: the slot can't read an em size without loosening the lint.
 - `tests/icon-stroke.spec.ts` checks every icon in every story.
 - Figma matches (same day): every icon at 16 and under in every component is bound to `stroke-sm`. An icon swapped in by hand keeps its own 1.5, so set its stroke there; code does it by itself.
+
+### Dropdown and Menu: group headings, and a searchable multi-select (Godwin 2026-12-27)
+
+- Designed in Figma first (Dropdown page, frame "Proposal: headings and searchable multi-select (2026-12-27)", 7880:7106). Godwin picked option A: a search row in the menu, over typing in the field after the chips (at 256 wide, one chip and "+2" leave little room to type). The proposal's parts are not component sets in Figma yet.
+- **Headings are data:** an entry of `items` may be `{ id, heading, items }` (`MenuSectionData`), next to plain rows, in Menu and every Dropdown type. No nesting. The id shares the rows' key space. React Aria's `useListBoxSection` / `useMenuSection`: `role="group"` named by the heading, which itself is skipped by the keyboard and can't be pressed.
+- **Look:** body-sm-bold in `text-subtle`, space-sm above, space-2xs below, space-md at the sides, the same at every menu size. A `stroke-sm` `Menu/border` line inset space-md (the item divider) sits above each group and above rows that follow one; none above the first entry, none doubled when the row before has its own `divider`. The first row of a group has a scroll margin of the heading's height, so going back up with the keyboard shows the heading.
+- **`searchable`** (multi-select only, default off, so nothing changes in a project): a search row pinned above the list, as tall as the rows (`menuSize`), a full-width line under it, Clear while it has text. `searchPlaceholder` (also its accessible name), `noResultsText`, `clearLabel`.
+- **Focus stays in the search input** (`useAutocomplete`, virtual focus): typing marks the first match, arrows move, Enter ticks and the menu stays open, Escape empties the search and then closes (as Search Input). Enter never submits a form around it. No focus ring on the row: it holds focus the whole time the menu is open and the caret shows it, as Figma draws it.
+- **Filtering** matches the text anywhere, ignoring case and accents, and hides a heading with no match. Chosen options that are filtered out stay chosen and stay in the form. Each open starts with an empty search.
+- **The menu keeps its side while searching** (`keepSide` on the internal FloatingPanel): a menu above its field would otherwise jump under it as the list gets shorter.
+- Filterable still closes when nothing matches; only the searchable menu has "No results".

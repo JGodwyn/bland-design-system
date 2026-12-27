@@ -2,6 +2,11 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **New: headings in Dropdown and Menu.** Put `{ id, heading, items }` in `items` to group rows under a small heading, with a line between groups. Works in every Dropdown type and next to plain rows. Nothing to change in a project. In TypeScript, `items` now also accepts these groups (`DropdownEntry`, `MenuEntry`).
+- **New: Dropdown `searchable`.** On a `multi-select`, a search row at the top of the open menu narrows the options as you type; what is already chosen stays chosen. `searchPlaceholder` and `noResultsText` set its words. Nothing to change in a project.
+
 ## 0.8.0 (2026-12-22)
 
 - **Bold body text is heavier.** `--type-body-lg-bold`, `--type-body-md-bold`, `--type-body-sm-bold` and `--type-body-lg-bold-underline` are now weight 600 (was 500), so bold text stands apart from regular text. Every component that uses them follows: Button labels, tabs, selected Sidebar rows, table headers, Chips, Badges, the Accordion's open title and more. What to change: nothing in code. If you set your own body font in `brand.css`, load its 600 weight (you no longer need 500 for it). `bland-ui/fonts.css` already loads Inter 600.

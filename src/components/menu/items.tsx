@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
-import { Item } from 'react-stately';
+import { Item, Section } from 'react-stately';
 import { CheckIcon } from '../../icons';
 import { Icon } from '../icon/Icon';
 
@@ -25,16 +25,44 @@ export interface MenuItemData {
   divider?: boolean;
 }
 
-/** The React Stately collection element for one item, so the hooks get its key and typeahead text. */
-export function renderItem(item: MenuItemData) {
+/** Rows under a small heading, among a Menu's or a Dropdown's `items`. A line separates it from what comes before and after. */
+export interface MenuSectionData {
+  /** Unique among the items' ids too. */
+  id: string;
+  /** Names the group on screen and for screen readers. Can't be chosen, and the keyboard skips it. */
+  heading: ReactNode;
+  /** The group's rows, top to bottom. */
+  items: MenuItemData[];
+}
+
+/** What `items` takes: rows, groups of rows under a heading, or both. */
+export type MenuEntry = MenuItemData | MenuSectionData;
+
+export const isSection = (entry: MenuEntry): entry is MenuSectionData => 'items' in entry;
+
+/** Every row, whether or not it sits in a group. */
+export const rowsOf = (entries: MenuEntry[]): MenuItemData[] => entries.flatMap((entry) => (isSection(entry) ? entry.items : [entry]));
+
+/** The text typeahead, filtering and screen readers use for a row. */
+export const textOf = (item: MenuItemData) => item.textValue ?? (typeof item.label === 'string' ? item.label : item.id);
+
+/** The React Stately collection element for one entry, so the hooks get its key and typeahead text. */
+export function renderItem(item: MenuEntry) {
+  if (isSection(item)) {
+    return (
+      <Section key={item.id} title={item.heading} items={item.items}>
+        {renderItem}
+      </Section>
+    );
+  }
   return (
-    <Item key={item.id} textValue={item.textValue ?? (typeof item.label === 'string' ? item.label : item.id)}>
+    <Item key={item.id} textValue={textOf(item)}>
       {item.label}
     </Item>
   );
 }
 
-export const disabledKeysOf = (items: MenuItemData[]) => items.filter((i) => i.disabled).map((i) => i.id);
+export const disabledKeysOf = (entries: MenuEntry[]) => rowsOf(entries).filter((i) => i.disabled).map((i) => i.id);
 
 interface MenuRowProps extends HTMLAttributes<HTMLLIElement> {
   item: MenuItemData;
@@ -88,6 +116,29 @@ export function MenuRow({ item, size, mark, selected = false, focusVisible, pres
         {item.label}
       </span>
       {trailing != null && trailing !== false && <span className="bland-menu__slot" data-slot="trailing">{trailing}</span>}
+    </li>
+  );
+}
+
+interface MenuSectionProps {
+  heading: ReactNode;
+  /** From React Aria's `useMenuSection` or `useListBoxSection`. */
+  itemProps: HTMLAttributes<HTMLElement>;
+  headingProps: HTMLAttributes<HTMLElement>;
+  groupProps: HTMLAttributes<HTMLElement>;
+  children: ReactNode;
+}
+
+/** A group of rows under its heading, for a Menu or a Dropdown. */
+export function MenuSection({ heading, itemProps, headingProps, groupProps, children }: MenuSectionProps) {
+  return (
+    <li {...itemProps} className="bland-menu__section">
+      <span {...headingProps} className="bland-menu__heading">
+        {heading}
+      </span>
+      <ul {...groupProps} className="bland-menu__list">
+        {children}
+      </ul>
     </li>
   );
 }
