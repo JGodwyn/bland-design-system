@@ -3270,3 +3270,4 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - **A Badge that is a direct child of a table cell** is centred on the line with a top margin, not on the text's baseline. Bigger than the line (xl), it has none and the row grows.
 - **Disabled means everything in it fades:** the icon in a List row's trailing slot, and the text of the chips in a disabled multi-select (Figma draws neither; Godwin approved). An Avatar or Badge in a disabled table row keeps its color.
 - **The search row in a searchable Dropdown** has its icon in a `menu/slot` box, as the rows do, so the text lines up with the option labels.
+- **A focused file tab in a Code snippet** has its ring inside the tab: outside, the snippet clipped all but its left side. File tabs elsewhere keep the ring outside.

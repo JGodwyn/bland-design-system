@@ -122,3 +122,12 @@ test('code text copies its code', async ({ page }) => {
   expect(await clipboard(page)).toBe('bland-ui/tokens.css');
   await expect(text.getByRole('status')).toHaveText('Copied');
 });
+
+test('a focused file tab shows its whole ring inside the snippet, which clips', async ({ page }) => {
+  const snippet = page.locator('.bland-code-snippet:has(.bland-code-snippet__files)').first();
+  await snippet.getByRole('tab').first().focus();
+  await page.keyboard.press('ArrowRight');
+  const item = snippet.locator('.bland-file-tabs__item').nth(1);
+  await expect(item).toHaveCSS('outline-width', '2px');
+  await expect(item).toHaveCSS('outline-offset', '-3px');
+});

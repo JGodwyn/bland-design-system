@@ -70,6 +70,7 @@
   --_close-fill: var(--surface-raised-hover);
 }
 /* The snippet clips, so rings on its parts sit inside them, and inside its border, which is drawn over them. */
+.bland-code-snippet__files .bland-file-tabs__item:has(> .bland-file-tabs__tab:focus-visible),
 .bland-code-snippet__files > .bland-tab-panel:focus-visible {
   outline-offset: calc((var(--stroke-lg) + var(--stroke-sm)) * -1);
 }

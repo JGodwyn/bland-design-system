@@ -10,6 +10,7 @@ Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor vers
   - Table: a Badge in a cell is centred in its row (it sat about 2px low), and the first column's text lines up with its header (it was 1px to the right).
   - Dropdown: a disabled `multi-select` fades the text of its chips, and the search text of a `searchable` one lines up with the options.
   - Chip and CodeSnippet: the border takes no room, so a chip is 2px narrower and a snippet 2px shorter.
+  - CodeSnippet: the keyboard focus ring on a file tab shows whole (the snippet cut off all but its left side).
 
 ## 0.9.2 (2026-12-27)
 
