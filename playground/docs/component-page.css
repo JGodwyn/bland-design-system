@@ -146,10 +146,14 @@
   gap: var(--space-sm);
   padding: var(--space-lg);
 }
+/* Belongs to the control above it: space-xs from that one, space-lg from the next (the list's gap is space-sm). */
 .docs-control-note {
-  margin: 0;
+  margin-block: calc(-1 * var(--space-xs)) var(--space-sm);
   font: var(--type-body-sm);
   color: var(--text-subtle);
+}
+.docs-control-note code {
+  font: var(--type-code-body-sm);
 }
 @container docs-play (min-width: 640px) {
   .docs-play-box {
