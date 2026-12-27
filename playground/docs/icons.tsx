@@ -287,10 +287,3 @@ export const ArrowUUpLeftIcon = (p: P) => (
   </svg>
 );
 
-/** Figma: ArrowBendDownRight (component page, 7739:194829). Before each option under a prop in the playground's panel. */
-export const ArrowBendDownRightIcon = (p: P) => (
-  <svg {...stroked} {...p}>
-    <path d="M16.5 9.75L21 14.25L16.5 18.75" />
-    <path d="M3 5.25C3 7.63694 3.94821 9.92613 5.63604 11.614C7.32387 13.3018 9.61305 14.25 12 14.25H21" />
-  </svg>
-);

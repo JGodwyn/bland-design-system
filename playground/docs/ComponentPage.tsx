@@ -5,6 +5,7 @@ import { IconButton } from '../../src/components/button/IconButton';
 import { CodeSnippet } from '../../src/components/code-snippet/CodeSnippet';
 import { CodeText } from '../../src/components/code-snippet/CodeText';
 import { Icon } from '../../src/components/icon/Icon';
+import { InlinePicker } from '../../src/components/inline-picker/InlinePicker';
 import { Menu } from '../../src/components/menu/Menu';
 import { DropdownCaret } from '../../src/components/overlay/DropdownCaret';
 import { ScrollArea } from '../../src/components/scroll-area/ScrollArea';
@@ -14,7 +15,7 @@ import type { Story } from '../story';
 import { buildControls, demoCode, PropsTable, ZoomStage, type Args } from './demo';
 import { componentDocs } from './data';
 import { highlight } from './highlight';
-import { ArrowBendDownRightIcon, ArrowsClockwiseIcon, ArrowUUpLeftIcon } from './icons';
+import { ArrowsClockwiseIcon, ArrowUUpLeftIcon } from './icons';
 import { storyDescription } from './pages';
 import { PageHeader, Prose, Section } from './parts';
 import { bySize } from './sizeOrder';
@@ -22,6 +23,9 @@ import './component-page.css';
 
 /** A value as the panel shows it. Names and values keep their case from the code (Godwin 2026-12-15); one left unset is the default. */
 const shown = (value: unknown) => (value === undefined ? 'default' : String(value));
+
+/** A prop name that may wrap where a new word starts (keyboard|Activation), not in the middle of one. */
+const wrapping = (name: string) => name.split(/(?=[A-Z])/).flatMap((word, i) => (i === 0 ? [word] : [<wbr key={i} />, word]));
 
 export function ComponentPage({ id, story }: { id: string; story: Story }) {
   const names = story.components ?? (story.demo ? [story.demo.component] : []);
@@ -63,6 +67,20 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
     if (!has) setFocused(false);
   }, [args]);
 
+  // An opened list that runs past the panel's edge scrolls into view once it has opened.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opened = openRow && list.current?.querySelector(`#${CSS.escape(`ctl-${openRow}`)}`);
+    if (!opened) return;
+    let live = true;
+    const running = opened.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows');
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    Promise.allSettled(running.map((a) => a.finished)).then(() => live && opened.scrollIntoView({ block: 'nearest', behavior }));
+    return () => {
+      live = false;
+    };
+  }, [openRow]);
+
   const row = ({ name, control }: (typeof controls)[number]) => {
     const value = args[name];
     if (control.kind === 'text') {
@@ -75,14 +93,16 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
       return <SwapRow key={name} name={name} options={control.options} value={value} onChange={(v) => set(name, v)} />;
     }
     return (
-      <ChoiceRow
+      <InlinePicker
         key={name}
-        name={name}
-        options={control.options}
-        value={value}
+        id={`ctl-${name}`}
+        label={wrapping(name)}
+        options={control.options.map(String)}
+        value={value === undefined ? null : String(value)}
+        valueLabel={value === undefined ? shown(value) : undefined}
         open={openRow === name}
-        onOpenChange={(open) => setOpenRow(open ? name : null)}
-        onChange={(v) => set(name, v)}
+        onOpenChange={(open) => setOpenRow((now) => (open ? name : now === name ? null : now))}
+        onValueChange={(v) => set(name, control.options.find((o) => String(o) === v))}
       />
     );
   };
@@ -111,7 +131,7 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
           />
           <form className="docs-panel" onSubmit={(e) => e.preventDefault()} aria-label="Props">
             <ScrollArea className="docs-panel-scroll" scrollbar={false}>
-              <div className="docs-panel-list">
+              <div ref={list} className="docs-panel-list">
                 {controls.filter((c) => !c.nonVisual).map(row)}
                 {focusable && (
                   <>
@@ -134,7 +154,7 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
 function ToggleRow({ name, checked, onChange }: { name: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
     <div className="docs-row docs-row-toggle bland-smooth">
-      <label htmlFor={`ctl-${name}`}>{name}</label>
+      <label htmlFor={`ctl-${name}`}>{wrapping(name)}</label>
       <Toggle id={`ctl-${name}`} size="sm" checked={checked} onCheckedChange={onChange} />
     </div>
   );
@@ -154,107 +174,14 @@ function SwapRow({ name, options, value, onChange }: { name: string; options: (s
   return (
     <div className="docs-row bland-smooth">
       <button type="button" id={`ctl-${name}`} className="docs-row-head bland-focus-ring" data-swap="" onClick={swap}>
-        <span className="docs-row-name">{name}</span>
-        <span className="docs-row-value">{shown(value)}</span>
-        <Icon size="sm" className="docs-row-swap" style={{ rotate: `${turns * 360}deg` }}>
-          <ArrowsClockwiseIcon />
-        </Icon>
+        <span className="docs-row-name">{wrapping(name)}</span>
+        <span className="docs-row-current">
+          <span className="docs-row-value">{shown(value)}</span>
+          <Icon size="sm" className="docs-row-swap" style={{ rotate: `${turns * 360}deg` }}>
+            <ArrowsClockwiseIcon />
+          </Icon>
+        </span>
       </button>
-    </div>
-  );
-}
-
-/** A prop with three or more options: the row shows the current one and opens to list the others under it. Escape closes it. */
-function ChoiceRow({
-  name,
-  options,
-  value,
-  open,
-  onOpenChange,
-  onChange,
-}: {
-  name: string;
-  options: (string | boolean)[];
-  value: unknown;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onChange: (value: string | boolean) => void;
-}) {
-  const id = useId();
-  const head = useRef<HTMLButtonElement>(null);
-  // The listed options are fixed while the row is open and while it folds, so a pick doesn't swap them mid-motion.
-  const [listed, setListed] = useState(value);
-  const [instant, setInstant] = useState(false);
-
-  const change = (next: boolean, keyboard: boolean) => {
-    setInstant(keyboard);
-    if (next) setListed(value);
-    onOpenChange(next);
-  };
-
-  // An opened list that runs past the panel's edge scrolls into view.
-  useEffect(() => {
-    if (!open) return;
-    const row = head.current?.parentElement;
-    const show = () => row?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const fold = row?.querySelector('.docs-row-fold');
-    const running = fold?.getAnimations() ?? [];
-    let live = true;
-    Promise.allSettled(running.map((a) => a.finished)).then(() => live && show());
-    return () => {
-      live = false;
-    };
-  }, [open]);
-
-  return (
-    <div
-      className="docs-row docs-row-choice bland-smooth"
-      data-open={open || undefined}
-      data-instant={instant || undefined}
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape' || !open) return;
-        e.stopPropagation();
-        change(false, true);
-        head.current?.focus();
-      }}
-    >
-      <button
-        ref={head}
-        type="button"
-        id={`ctl-${name}`}
-        className="docs-row-head bland-focus-ring"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={(e) => change(!open, e.detail === 0)}
-      >
-        <span className="docs-row-name">{name}</span>
-        <span className="docs-row-value">{shown(value)}</span>
-        <DropdownCaret open={open} size="sm" />
-      </button>
-      <div className="docs-row-fold" inert={!open}>
-        <ul id={id} aria-label={`${name} options`}>
-          {options
-            .filter((o) => o !== listed)
-            .map((o) => (
-              <li key={String(o)}>
-                <button
-                  type="button"
-                  className="docs-row-option bland-focus-ring"
-                  onClick={(e) => {
-                    onChange(o);
-                    change(false, e.detail === 0);
-                    head.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  <Icon size="md">
-                    <ArrowBendDownRightIcon />
-                  </Icon>
-                  {String(o)}
-                </button>
-              </li>
-            ))}
-        </ul>
-      </div>
     </div>
   );
 }

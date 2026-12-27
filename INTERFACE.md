@@ -3231,3 +3231,4 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - Search is built in rather than left to the slot, so projects don't rebuild filtering. A search also lists the current option: leaving it out would answer "No results" to its own name.
 - Options are plain buttons (Tab and the arrows both reach them), not a listbox: the row can hold any content, and the disclosure pattern covers both.
 - `InlinePickerGroup` closes the other rows when one opens. A group's rows follow its `size`.
+- **The docs panel uses it** (2026-12-27): props with three or more options are InlinePickers, one open at a time. A prop with exactly two options keeps its own swap row (Godwin 2026-12-15), laid out the same: name, then value and icon in one box, space-sm apart. Names wrap where a new word starts (keyboard, Activation).
