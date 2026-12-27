@@ -950,7 +950,14 @@ Rules in `CLAUDE.md` and `docs/motion.md`. Decisions on top of them:
   slot (40) the text and the trailing slot move down half the difference
   from the title's line (`(list/slot-lg - body-lg line) / 2`, 8), so the
   title centres on the slot and the description runs below; without a
-  leading slot nothing moves. Code first; Figma to follow.
+  leading slot nothing moves. Code first; Figma to follow. *Replaced
+  2026-12-27, below.*
+- **3+ rows are the same height with or without a leading slot (Godwin
+  2026-12-27):** moving the text down made rows with an avatar or icon 8
+  taller, a side effect nobody asked for. The text now starts at the top
+  padding. An Avatar or coin (40) centres on the title and the description's
+  first line together, as on a 2 line row; an icon, Radio or Checkbox centres
+  on the title, so the first-line rule holds.
 - **2 line rows (Godwin 2026-10-27):** Figma's row is to hug with padding
   tokens instead of the fixed 64, with no new token; code's 62 stands.
 

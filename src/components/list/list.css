@@ -24,9 +24,9 @@
  * space-md padding never shows there; code pads them space-sm: 8 + 46 + 8 = 62. 3+ line rows
  * hug, as in Figma. Godwin 2026-10-27: Figma's 2 line row is to hug with padding tokens too; code's 62 stands.
  *
- * First-line alignment (docs/components.md): on a 3+ line row the 40px leading slot is taller than the title's
- * line, so the text and the trailing slot move down half the difference and the title centres on the slot
- * (Godwin 2026-10-27).
+ * 3+ line rows (Godwin 2026-12-27): the text starts at the top padding with or without a leading slot, so every
+ * row is the same height. An Avatar or a coin centres on the title and the description's first line together, as
+ * on a 2 line row; an icon, Radio or Checkbox centres on the title (first-line rule, docs/components.md).
  */
 
 .bland-list-item {
@@ -43,7 +43,6 @@
   --_title: var(--text-bold);
   --_subtle: var(--text-subtle);
   --_icon: var(--icon-bold);
-  --_line-offset: var(--space-none); /* moves the title line down to centre on a taller leading slot */
 
   display: flex;
   align-items: center;
@@ -73,10 +72,6 @@
 .bland-list-item[data-lines="3+"] > .bland-list-item__row {
   align-items: flex-start;
   padding-block: var(--space-md);
-}
-
-.bland-list-item[data-lines="3+"] > .bland-list-item__row:has(> .bland-list-item__leading) {
-  --_line-offset: calc((var(--list-slot-lg) - var(--type-body-lg-line-height)) / 2);
 }
 
 /* Flush: no resting fill, no radius, space-sm above and below (space-xs on 1 line rows), space-2xs at the sides. */
@@ -118,13 +113,22 @@
   height: var(--list-slot-sm);
 }
 
+/* 3+ lines: a slot-sized item (Avatar, coin) centres on the title and the description's first line. */
+.bland-list-item[data-lines="3+"] .bland-list-item__leading {
+  margin-block-start: calc((var(--type-body-lg-line-height) + var(--space-2xs) + var(--type-body-md-line-height) - var(--list-slot-lg)) / 2);
+}
+
+/* A small one centres on the title: the 40px slot reaches past the line by the same amount above and below, adding no height. */
+.bland-list-item[data-lines="3+"] .bland-list-item__leading:has(> :is(svg, .bland-icon, .bland-radio, .bland-checkbox)) {
+  margin-block: calc((var(--type-body-lg-line-height) - var(--list-slot-lg)) / 2);
+}
+
 .bland-list-item__text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-2xs);
   min-width: var(--space-none);
-  margin-block-start: var(--_line-offset);
 }
 
 .bland-list-item__header {
@@ -170,7 +174,6 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  margin-block-start: var(--_line-offset);
   color: var(--_subtle);
 }
 

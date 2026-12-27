@@ -3363,3 +3363,9 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - In the cloud the installed Playwright looks for a newer Chromium than the container has: point `executablePath` at `/opt/pw-browsers/chromium_headless_shell`. Full Chromium fails the package smoke test with a 404 the headless shell doesn't have.
 - Checks: type check, CSS lint, unit tests and `test:package` pass. Full Chromium run: 1243 of 1246, and the 3 left (two page reloads during axe, one Toast playground click) passed on a rerun. The Notification docs test needed an action picked first, since `orientation` now waits for one. WebKit isn't in the cloud container, so it wasn't run on the release commit; its last full run on the Mac was PR 12.
 - The cloud container can't push tags (403), so Godwin tags `v0.9.0` after publishing.
+
+## List item: a leading slot adds no height on 3+ rows (2026-12-27, cloud thread)
+
+- Godwin asked why the avatar row was taller: 98 against 90, from the 8px first-line offset of 2026-10-27, made for a 24px icon in the 40px slot and applied to avatars too.
+- The text stays at the top; the slot is placed instead (`list.css`). Story row and specs for an avatar and an icon.
+- Small change, so straight to main with only List's own checks. It is after the v0.9.0 tag, for the next version.

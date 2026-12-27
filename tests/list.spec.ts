@@ -124,10 +124,30 @@ test('on a 3+ line row a trailing icon centres on the title line', async ({ page
   expect(Math.abs(mid(icon) - mid(title))).toBeLessThanOrEqual(0.5);
 });
 
-test('on a 3+ line row the title centres on the 40px leading slot', async ({ page }) => {
+test('on a 3+ line row a leading icon centres on the title, an Avatar on the title and first description line', async ({ page }) => {
   const mid = (b: { y: number; height: number }) => b.y + b.height / 2;
-  const item = page.locator('.bland-list-item', { hasText: 'An icon in the trailing slot' });
-  const title = (await item.locator('.bland-list-item__title').boundingBox())!;
-  const leading = (await item.locator('.bland-list-item__leading').boundingBox())!;
-  expect(Math.abs(mid(leading) - mid(title))).toBeLessThanOrEqual(0.5);
+  const iconRow = page.locator('.bland-list-item', { hasText: 'An icon in the trailing slot' });
+  const title = (await iconRow.locator('.bland-list-item__title').boundingBox())!;
+  const icon = (await iconRow.locator('.bland-list-item__leading .bland-icon').boundingBox())!;
+  expect(Math.abs(mid(icon) - mid(title))).toBeLessThanOrEqual(0.5);
+
+  const avatarRow = page.locator('.bland-list-item', { hasText: 'Grace Hopper' });
+  const name = (await avatarRow.locator('.bland-list-item__title').boundingBox())!;
+  const avatar = (await avatarRow.locator('.bland-list-item__leading .bland-avatar').boundingBox())!;
+  // Title 24, gap 2, first description line 20.
+  expect(Math.abs(mid(avatar) - (name.y + 46 / 2))).toBeLessThanOrEqual(0.5);
+});
+
+test('a leading slot adds no height to a 3+ line row', async ({ page }) => {
+  const items = [
+    page.locator('.bland-list-item', { hasText: 'Grace Hopper' }),
+    page.locator('.bland-list-item', { hasText: 'An icon in the trailing slot' }),
+    page.locator('ul').first().locator('.bland-list-item').nth(2),
+  ];
+  // Around the description: padding 12, title 24, gap 2, padding 12. The description itself wraps differently beside a slot.
+  for (const item of items) {
+    const description = (await item.locator('.bland-list-item__description').boundingBox())!;
+    expect(description.height).toBeGreaterThan(20);
+    expect((await item.boundingBox())!.height - description.height).toBe(50);
+  }
 });

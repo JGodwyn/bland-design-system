@@ -197,6 +197,14 @@ export default {
             trailing="Value"
           />
           <ListItem
+            title="Grace Hopper"
+            description={long}
+            lines="3+"
+            leading={<Avatar initials="GH" size="lg" />}
+            trailing={<Icon><CaretRightIcon /></Icon>}
+            onClick={() => {}}
+          />
+          <ListItem
             title="An icon in the trailing slot"
             description={long}
             lines="3+"
