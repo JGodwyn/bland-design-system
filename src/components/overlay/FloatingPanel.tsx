@@ -36,6 +36,8 @@ export interface FloatingPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
   placement: Placement;
   /** Take the reference's width (a Dropdown's panel), instead of the panel's own (menu/width). */
   matchWidth?: boolean;
+  /** Stay on the side it is on while the content changes size (a list narrowed by its search), instead of flipping back. */
+  keepSide?: boolean;
   /** Skip the motion this time: opened from the keyboard, or open from the start. */
   instant: boolean;
   /** Close on Escape, a press outside or focus leaving the panel. Off for a combobox, whose input handles them. */
@@ -65,6 +67,7 @@ export function FloatingPanel({
   reference,
   placement,
   matchWidth = false,
+  keepSide = false,
   instant,
   dismissable = true,
   onClose,
@@ -92,8 +95,10 @@ export function FloatingPanel({
   const openRef = useRef(open);
   openRef.current = open;
 
+  // The side it last opened on, for keepSide.
+  const [side, setSide] = useState(placement);
   const { refs, elements, update, x, y, placement: placed } = useFloating<HTMLElement>({
-    placement,
+    placement: keepSide ? side : placement,
     strategy: 'fixed',
     transform: false,
     platform: zoomAwarePlatform,
@@ -101,7 +106,7 @@ export function FloatingPanel({
     middleware: [
       uncap,
       offset(({ elements }) => tokenPx(elements.floating, '--space-xs')),
-      flip(({ elements }) => ({ padding: tokenPx(elements.floating, '--space-sm') })),
+      !keepSide && flip(({ elements }) => ({ padding: tokenPx(elements.floating, '--space-sm') })),
       shift(({ elements }) => ({ padding: tokenPx(elements.floating, '--space-sm') })),
       // Capped to the space left on screen; the list scrolls past it. Floating UI answers in screen px, the
       // panel's styles are drawn at its zoom.
@@ -115,6 +120,8 @@ export function FloatingPanel({
       })),
     ],
   });
+
+  if (!keepSide && placed !== side) setSide(placed);
 
   useLayoutEffect(() => {
     // Our own ref, not Floating UI's element: that one arrives a render later, so a panel open from the start

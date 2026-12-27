@@ -1255,6 +1255,14 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 **`--update-snapshots` leaves a stale screenshot alone (2026-12-22).** After the inset Slider's redesign the baseline still showed the old fill and even an old label: on a long story the change was inside `maxDiffPixelRatio` (0.002), so the test passed and the update skipped it. Rule: after an intended change run `npx playwright test tests/visual.spec.ts -g "<name> looks" --project=chromium --update-snapshots=all`, then look at the PNG.
 - Symptom: a Figma script failed with "Component set has existing errors". Cause: `componentPropertyDefinitions` throws while some variants in a set lack a property others have (halfway through adding one). Rule: read the property keys before renaming variants, or rename them all in the same script.
 
+## Cloud threads: Playwright's browser build (2026-12-27)
+
+- **Symptom:** every spec fails at once with "Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1248". **Cause:** the environment's own Chromium is another build than `@playwright/test` 1.64.1 expects, and the setup script from `HANDOFF.md` has not run. **Rule:** use a throwaway config that spreads `playwright.config.ts` and sets `launchOptions.executablePath` to `/opt/pw-browsers/chromium`; don't commit it. WebKit is not there at all.
+- The Mac's Chromium baselines for Dropdown and Menu passed unchanged in that Linux Chromium (139 of 139), so a screenshot difference there is worth reading, not noise.
+
+## React Stately: filtering a list that has sections (2026-12-27, searchable Dropdown)
+
+- `UNSTABLE_useFilteredListState` calls `collection.filter`, which hook collections (`ListCollection`) don't have; `useAutocompleteState` is not exported from `react-stately`. **Rule:** filter the data and give it to a second `useListState` that shares the value; pass `useAutocomplete` a plain state object with its four fields.
 ### Figma Bridge: font loading and the Icons page can stall the plugin (2026-12-27, Number Input)
 
 - **Symptom:** scripts froze the plugin for a while, and other sessions using the same file had to wait.

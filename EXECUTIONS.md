@@ -3279,6 +3279,13 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - `HANDOFF.md` at the root: project instructions to paste, cloud environment, what stays on the Mac, a first thread. The cloud setup is untested.
 - `npm run typecheck` and `npm run test:lint` pass; Playwright not run (no component, style or page changed).
 
+## Dropdown headings and searchable multi-select (cloud thread, 2026-12-27)
+
+- Godwin asked for both, and to see them in Figma before any code. Drew the proposal through Figma Bridge from a Remote Control session on his Mac; he picked the search row in the menu.
+- Built headings in `menu/items.tsx` (shared by Menu and Dropdown) and `searchable` in `Dropdown.tsx`, with `keepSide` on FloatingPanel. Types `MenuEntry`, `MenuSectionData` and `DropdownEntry` exported.
+- Chromium: 570 passed, 8 screenshots differ (the Dropdown and Menu pages, the open Menu and the open multi-select, light and dark). The pages are longer (new stories at the end), so the two open menus sit elsewhere on the page; the parts themselves look the same. Needs `npm run test:update` on the Mac.
+- WebKit specs not run in the cloud (not installed there).
+- Godwin said yes to the real Figma parts: three private components added, `👀 Search` on Menu, six new Dropdown variants, descriptions updated. All 54 existing variants and the 18 places using them kept their size and look, compared by exports.
 ## Number Input and the Pin Input rename (2026-12-27, cloud thread)
 
 - Godwin asked for a field for quantities and prices, shown in Figma first. Drew "Draft: Number Input" (7879:6799, Text-input page) through Figma Bridge in light and dark, from Text Input's structure and existing tokens.

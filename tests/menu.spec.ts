@@ -157,3 +157,15 @@ test('a wrapping label keeps its slots on the first line', async ({ page }) => {
     expect(Math.abs(mid(box) - (label.y + 12))).toBeLessThanOrEqual(0.5); // centre of the first 24px line
   }
 });
+
+test('groups: headings name their items and the keyboard goes past them', async ({ page }) => {
+  await openStory(page, 'menu', 'light');
+  await page.getByTestId('grouped-trigger').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('group', { name: 'Edit' }).getByRole('menuitem')).toHaveCount(2);
+  await expect(page.getByRole('menuitem', { name: 'Open' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('grouped-action')).toHaveText('rename');
+});

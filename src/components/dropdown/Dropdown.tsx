@@ -1,23 +1,25 @@
-import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type HTMLAttributes, type InputHTMLAttributes, type KeyboardEventHandler, type ReactNode, type Ref, type RefObject } from 'react';
 import {
   HiddenSelect,
   mergeProps,
   mergeRefs,
+  useAutocomplete,
   useButton,
   useComboBox,
   useFilter,
   useFocusVisible,
   useListBox,
+  useListBoxSection,
   useOption,
   useSelect,
   VisuallyHidden,
   type AriaListBoxOptions,
 } from 'react-aria';
-import { useComboBoxState, useSelectState, type Key, type ListState, type Node } from 'react-stately';
-import { CheckCircleIcon, WarningCircleIcon, WarningOctagonIcon, XCircleIcon } from '../../icons';
+import { useComboBoxState, useListState, useSelectState, type Key, type ListState, type Node } from 'react-stately';
+import { CheckCircleIcon, MagnifyingGlassIcon, WarningCircleIcon, WarningOctagonIcon, XCircleIcon } from '../../icons';
 import { Chip } from '../chip/Chip';
 import { Icon } from '../icon/Icon';
-import { disabledKeysOf, MenuRow, renderItem, type MenuItemData, type MenuSize } from '../menu/items';
+import { disabledKeysOf, isSection, MenuRow, MenuSection, renderItem, rowsOf, textOf, type MenuEntry, type MenuItemData, type MenuSize } from '../menu/items';
 import { DropdownCaret } from '../overlay/DropdownCaret';
 import { FloatingPanel } from '../overlay/FloatingPanel';
 import { ScrollArea } from '../scroll-area/ScrollArea';
@@ -30,10 +32,12 @@ export type DropdownSize = 'sm' | 'md' | 'lg';
 export type DropdownStatus = 'default' | 'danger' | 'success' | 'warning';
 /** One option: the same rows as a Menu (Figma `_menu-item`). */
 export type DropdownItem = MenuItemData;
+/** What `items` takes: options, groups of options under a heading (`{ id, heading, items }`), or both. */
+export type DropdownEntry = MenuEntry;
 
 interface DropdownBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** The options, top to bottom. */
-  items: DropdownItem[];
+  /** The options, top to bottom. Group some under a heading with `{ id, heading, items }`. */
+  items: DropdownEntry[];
   /** The field height. sm 32 (default), md 40, lg 48. */
   size?: DropdownSize;
   /** The border, the helper text color and a status icon. danger also sets `aria-invalid`. */
@@ -62,7 +66,7 @@ interface DropdownBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaul
   defaultInputValue?: string;
   /** Filterable only: called with the input's text as it changes. */
   onInputChange?: (value: string) => void;
-  /** Filterable only: accessible name of the clear button, shown while the input has text. Default "Clear". */
+  /** Filterable and `searchable`: accessible name of the clear button, shown while the input has text. Default "Clear". */
   clearLabel?: string;
   /** Reaches the trigger: the button (basic, multi-select) or the input (filterable). */
   ref?: Ref<HTMLElement>;
@@ -90,6 +94,12 @@ export interface DropdownMultipleProps extends DropdownBaseProps {
   defaultValue?: string[];
   /** Called with every chosen id after a change. */
   onValueChange?: (value: string[]) => void;
+  /** Multi-select only: a search row at the top of the open menu narrows the options. For long lists. */
+  searchable?: boolean;
+  /** With `searchable`: the search row's placeholder and accessible name. Default "Search…". */
+  searchPlaceholder?: string;
+  /** With `searchable`: shown when nothing matches. Default "No results". */
+  noResultsText?: string;
 }
 
 export type DropdownProps = DropdownSingleProps | DropdownMultipleProps;
@@ -152,8 +162,11 @@ function Field({ base, open, filled, labelProps, labelElement, helperProps, setF
     value: _value,
     defaultValue: _defaultValue,
     onValueChange: _onValueChange,
+    searchable: _searchable,
+    searchPlaceholder: _searchPlaceholder,
+    noResultsText: _noResultsText,
     ...rest
-  } = base as DropdownBaseProps & { type: DropdownType; value?: unknown; defaultValue?: unknown; onValueChange?: unknown };
+  } = base as DropdownBaseProps & { type: DropdownType } & Partial<Record<'value' | 'defaultValue' | 'onValueChange' | 'searchable' | 'searchPlaceholder' | 'noResultsText', unknown>>;
   const Label = labelElement;
   const statusIcon = status !== 'default' ? statusIcons[status] : null;
   return (
@@ -236,7 +249,9 @@ function SelectDropdown(props: DropdownProps) {
     id,
   } = props;
   const multiple = type === 'multi-select';
-  const state = useSelectState<DropdownItem, 'single' | 'multiple'>({
+  const search = props.type === 'multi-select' && props.searchable ? props : null;
+  const [searching, setSearching] = useState(false);
+  const state = useSelectState<DropdownEntry, 'single' | 'multiple'>({
     items,
     children: renderItem,
     disabledKeys: disabledKeysOf(items),
@@ -307,25 +322,40 @@ function SelectDropdown(props: DropdownProps) {
           reference={field}
           placement="bottom-start"
           matchWidth
+          keepSide={state.isOpen && searching}
           instant={instant}
           onClose={state.close}
           returnFocus={buttonRef}
         >
           <div className="bland-menu bland-smooth" data-size={menuSize}>
-            <ListBox listProps={menuProps} state={state} size={menuSize} mark={multiple ? 'checkbox' : 'check'} />
+            {search ? (
+              <SearchList
+                items={items}
+                listProps={menuProps}
+                value={keys}
+                onChange={(next) => state.setValue(next)}
+                size={menuSize}
+                placeholder={search.searchPlaceholder}
+                noResultsText={search.noResultsText}
+                clearLabel={search.clearLabel}
+                onSearching={setSearching}
+              />
+            ) : (
+              <ListBox listProps={menuProps} state={state} size={menuSize} mark={multiple ? 'checkbox' : 'check'} />
+            )}
           </div>
         </FloatingPanel>
       }
     >
       {multiple && filled ? (
         <>
-          <ChipRow size={size} chips={selected.map((node) => ({ key: node.key, label: node.value?.label ?? node.textValue, name: node.textValue }))} onRemove={disabled ? undefined : remove} />
+          <ChipRow size={size} chips={selected.map((node) => ({ key: node.key, label: labelOf(node), name: node.textValue }))} onRemove={disabled ? undefined : remove} />
           {/* The button's name reads the value from here; the chips' remove buttons would add "Remove …". */}
           <VisuallyHidden {...valueProps}>{selected.map((n) => n.textValue).join(', ')}</VisuallyHidden>
         </>
       ) : (
         <span {...valueProps} className="bland-dropdown__value">
-          {first ? (first.value?.label ?? first.textValue) : placeholder}
+          {first ? labelOf(first) : placeholder}
         </span>
       )}
     </Field>
@@ -461,7 +491,7 @@ function FilterableDropdown(props: DropdownSingleProps) {
     'aria-labelledby': ariaLabelledBy,
     'aria-describedby': ariaDescribedBy,
   };
-  const state = useComboBoxState<DropdownItem>(options);
+  const state = useComboBoxState<DropdownEntry>(options);
   const inputRef = useRef<HTMLInputElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listBoxRef = useRef<HTMLUListElement>(null);
@@ -549,11 +579,150 @@ function FilterableDropdown(props: DropdownSingleProps) {
   );
 }
 
+// ---- multi-select with `searchable`: a search row pinned above the options ----
+
+interface SearchListProps {
+  items: DropdownEntry[];
+  listProps: AriaListBoxOptions<DropdownEntry>;
+  value: Key[];
+  onChange: (value: Key[]) => void;
+  size: MenuSize;
+  placeholder?: string;
+  noResultsText?: string;
+  clearLabel?: string;
+  /** Told whether there is a query, so the panel keeps its side while the list changes height. */
+  onSearching: (searching: boolean) => void;
+}
+
+/**
+ * The open menu of a searchable multi-select (Godwin 2026-12-27). The search input keeps the focus and points at the
+ * options (React Aria's useAutocomplete, virtual focus): arrows move, Enter ticks, Escape empties the search and
+ * then closes. The list is its own state over the matching options, sharing the Dropdown's value, so what is
+ * chosen but filtered out stays chosen. Mounted on every open, so each one starts with an empty search.
+ */
+function SearchList({
+  items,
+  listProps,
+  value,
+  onChange,
+  size,
+  placeholder = 'Search…',
+  noResultsText = 'No results',
+  clearLabel = 'Clear',
+  onSearching,
+}: SearchListProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const { contains } = useFilter({ sensitivity: 'base' });
+  // The state useAutocomplete works on (React Stately doesn't export its hook for it).
+  const [inputValue, setText] = useState('');
+  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
+  const setInputValue = (text: string) => {
+    setText(text);
+    onSearching(text !== '');
+  };
+  const search = { inputValue, setInputValue, focusedNodeId, setFocusedNodeId };
+  const query = search.inputValue.trim();
+  const matches = useMemo(() => {
+    if (query === '') return items;
+    const match = (item: DropdownItem) => contains(textOf(item), query);
+    return items.flatMap<DropdownEntry>((entry) => {
+      if (!isSection(entry)) return match(entry) ? [entry] : [];
+      const rows = entry.items.filter(match);
+      return rows.length > 0 ? [{ ...entry, items: rows }] : [];
+    });
+  }, [items, query, contains]);
+  const state = useListState<DropdownEntry>({
+    items: matches,
+    children: renderItem,
+    disabledKeys: disabledKeysOf(items),
+    selectionMode: 'multiple',
+    selectedKeys: value,
+    // "all" (Ctrl+A on the list) means the options it shows; anything already chosen stays.
+    onSelectionChange: (next) =>
+      onChange(next === 'all' ? [...new Set([...value, ...rowsOf(matches).filter((i) => !i.disabled).map((i) => i.id)])] : [...next]),
+  });
+  const { inputProps, collectionProps, collectionRef } = useAutocomplete<DropdownEntry>({ inputRef, collectionRef: listRef }, search);
+  const { onChange: onText, onKeyDown, ...input } = inputProps;
+  const { 'aria-label': _suggestions, ...virtual } = collectionProps;
+
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+    return () => onSearching(false);
+    // Once per open: this component mounts with the menu.
+  }, []);
+
+  const clear = () => {
+    search.setFocusedNodeId(null);
+    search.setInputValue('');
+    inputRef.current?.focus();
+  };
+
+  return (
+    <>
+      <div className="bland-menu__search">
+        <Icon>
+          <MagnifyingGlassIcon />
+        </Icon>
+        <input
+          {...(input as InputHTMLAttributes<HTMLInputElement>)}
+          ref={inputRef}
+          type="search"
+          className="bland-menu__search-input"
+          placeholder={placeholder}
+          aria-label={placeholder}
+          onChange={(event) => onText?.(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Escape' && search.inputValue !== '') {
+              event.preventDefault();
+              event.stopPropagation();
+              clear();
+              return;
+            }
+            (onKeyDown as KeyboardEventHandler | undefined)?.(event);
+            // Never submits the form around the Dropdown.
+            if (event.key === 'Enter') event.preventDefault();
+          }}
+        />
+        {search.inputValue !== '' && (
+          <button
+            type="button"
+            className="bland-menu__search-clear"
+            aria-label={clearLabel}
+            tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={clear}
+          >
+            <Icon>
+              <XCircleIcon />
+            </Icon>
+          </button>
+        )}
+      </div>
+      <ListBox
+        listProps={{ ...mergeProps(listProps, virtual), escapeKeyBehavior: 'none' }}
+        state={state}
+        size={size}
+        mark="checkbox"
+        listRef={collectionRef as RefObject<HTMLUListElement | null>}
+      />
+      {/* Always there, so screen readers hear it when the text appears. */}
+      <div role="status" className="bland-menu__status">
+        {matches.length === 0 && <div className="bland-menu__empty">{noResultsText}</div>}
+      </div>
+    </>
+  );
+}
+
 // ---- the options ----
 
+/** What the field shows for a chosen option. */
+const labelOf = (node: Node<DropdownEntry>) => (node.value as DropdownItem | null)?.label ?? node.textValue;
+
 interface ListBoxProps {
-  listProps: AriaListBoxOptions<DropdownItem>;
-  state: ListState<DropdownItem>;
+  listProps: AriaListBoxOptions<DropdownEntry>;
+  state: ListState<DropdownEntry>;
   size: MenuSize;
   mark: 'check' | 'checkbox';
   listRef?: RefObject<HTMLUListElement | null>;
@@ -566,22 +735,37 @@ function ListBox({ listProps, state, size, mark, listRef }: ListBoxProps) {
   return (
     <ScrollArea fadeSize="sm" className="bland-menu__scroll">
       <ul {...listBoxProps} ref={ref} className="bland-menu__list">
-        {[...state.collection].map((node) => (
-          <Option key={node.key} node={node} state={state} size={size} mark={mark} />
-        ))}
+        {[...state.collection].map((node) => {
+          const row = (n: Node<DropdownEntry>) => <Option key={n.key} node={n} state={state} size={size} mark={mark} />;
+          return node.type === 'section' ? (
+            <Group key={node.key} heading={node.rendered}>
+              {[...node.childNodes].map(row)}
+            </Group>
+          ) : (
+            row(node)
+          );
+        })}
       </ul>
     </ScrollArea>
   );
 }
 
-function Option({ node, state, size, mark }: { node: Node<DropdownItem>; state: ListState<DropdownItem>; size: MenuSize; mark: 'check' | 'checkbox' }) {
+function Group({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+  return (
+    <MenuSection heading={heading} {...useListBoxSection({ heading })}>
+      {children}
+    </MenuSection>
+  );
+}
+
+function Option({ node, state, size, mark }: { node: Node<DropdownEntry>; state: ListState<DropdownEntry>; size: MenuSize; mark: 'check' | 'checkbox' }) {
   const ref = useRef<HTMLLIElement>(null);
   const { optionProps, labelProps, isSelected, isFocusVisible, isPressed, isDisabled } = useOption({ key: node.key }, state, ref);
   return (
     <MenuRow
       {...mergeProps(optionProps)}
       ref={ref}
-      item={node.value!}
+      item={node.value as DropdownItem}
       size={size}
       mark={mark}
       selected={isSelected}

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import type { Story } from '../../../playground/story';
 import { MagnifyingGlassIcon, UserIcon } from '../../icons';
-import { Dropdown, type DropdownItem, type DropdownSize, type DropdownStatus, type DropdownType } from './Dropdown';
+import { Dropdown, type DropdownEntry, type DropdownItem, type DropdownSize, type DropdownStatus, type DropdownType } from './Dropdown';
 
 const sizes: DropdownSize[] = ['sm', 'md', 'lg'];
 const statuses: DropdownStatus[] = ['default', 'danger', 'success', 'warning'];
@@ -30,6 +30,28 @@ const countries: DropdownItem[] = [
   'Japan', 'Kenya', 'Mexico', 'Nigeria', 'Norway', 'Peru', 'Portugal', 'Spain', 'Sweden',
 ].map((name) => ({ id: name.toLowerCase(), label: name }));
 
+const people: DropdownEntry[] = [
+  {
+    id: 'design',
+    heading: 'Design',
+    items: [
+      { id: 'ada', label: 'Ada Lovelace' },
+      { id: 'dele', label: 'Dele Adeyemi' },
+      { id: 'grace', label: 'Grace Hopper' },
+    ],
+  },
+  {
+    id: 'engineering',
+    heading: 'Engineering',
+    items: [
+      { id: 'alan', label: 'Alan Turing' },
+      { id: 'denise', label: 'Denise Okafor' },
+      { id: 'linus', label: 'Linus Berg', disabled: true },
+      { id: 'mary', label: 'Mary Jackson' },
+    ],
+  },
+];
+
 // Option names match the icon exports, so the docs code snippet reads like real usage.
 const icons = { none: undefined, UserIcon: <UserIcon />, MagnifyingGlassIcon: <MagnifyingGlassIcon /> } as const;
 
@@ -56,12 +78,32 @@ function Controlled() {
   );
 }
 
+/** Options under headings, and a multi-select with a search row; both echo their value for the specs. */
+function Grouped() {
+  const [assignee, setAssignee] = useState<string | null>('dele');
+  const [team, setTeam] = useState<string[]>(['ada', 'alan']);
+  return (
+    <div style={column}>
+      <Dropdown label="Assign to" items={people} value={assignee} onValueChange={setAssignee} data-testid="grouped" />
+      <output className="pg-label" data-testid="grouped-value">
+        {assignee ?? 'none'}
+      </output>
+      <Dropdown type="multi-select" searchable label="Team" items={people} value={team} onValueChange={setTeam} data-testid="searchable" />
+      <output className="pg-label" data-testid="searchable-value">
+        {team.join(', ') || 'none'}
+      </output>
+    </div>
+  );
+}
+
 export default {
   title: 'Dropdown',
   description:
     'A field that opens a list of options to choose from. Use it when there are too many options for radios or a segmented bar.',
   usage: [
     '`type`: `basic` picks one option, `filterable` lets people type to narrow a long list, `multi-select` picks several and shows them as chips.',
+    'Add `searchable` to a multi-select with a long list: a search row sits at the top of its menu.',
+    'Group options under a heading with `{ id, heading, items }` in `items`.',
     'Give it a `label`, and put help or an error in `helperText` with `status`.',
     'Keep options short and in a predictable order, such as alphabetical.',
   ],
@@ -103,6 +145,7 @@ export default {
       status: 'default',
       menuSize: 'md',
       border: true, disabled: false,
+      searchable: false,
       icon: 'none',
       leading: '',
     },
@@ -122,22 +165,27 @@ export default {
       defaultInputValue: false,
       clearLabel: false,
       name: false,
+      searchable: { kind: 'boolean' },
+      searchPlaceholder: false,
+      noResultsText: false,
     },
-    render: ({ icon, leading, placeholder, type, ...args }) => (
+    render: ({ icon, leading, placeholder, type, searchable, ...args }) => (
       <div style={stage}>
         <Dropdown
           {...(args as object)}
           key={String(type)}
           type={type as 'basic'}
-          items={type === 'filterable' ? countries : fruits}
+          {...(type === 'multi-select' ? { searchable } : {})}
+          items={type === 'filterable' || searchable ? countries : fruits}
           icon={icons[icon as keyof typeof icons]}
           leading={leading || undefined}
           placeholder={placeholder || undefined}
         />
       </div>
     ),
-    code: ({ icon, leading, placeholder, ...args }) => ({
+    code: ({ icon, leading, placeholder, searchable, ...args }) => ({
       ...args,
+      searchable: args.type === 'multi-select' && searchable ? true : undefined,
       icon: icon === 'none' ? undefined : `<${icon} />`,
       leading: leading || undefined,
       placeholder: placeholder || undefined,
@@ -225,6 +273,10 @@ export default {
             <Dropdown border={false} status="danger" label="No border, danger" items={fruits} helperText="Pick a fruit" />
             <Dropdown border={false} label="No border, disabled" items={fruits} disabled />
         </div>
+      </div>
+      <div className="pg-stack">
+        <span className="pg-label">Options under headings, and <code>searchable</code> on a multi-select</span>
+        <Grouped />
       </div>
     </>
   ),
