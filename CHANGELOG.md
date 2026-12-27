@@ -2,6 +2,12 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **New: `label`, `helperText` and `status` on CheckboxGroup and RadioGroup.** A visible label names the group for screen readers, helper text sits under the options, and `status="danger"` turns the helper text and the unchecked borders red. `aria-label` and `aria-labelledby` keep working. The options now sit in a `div` inside the `<fieldset>`: if your own CSS lays out `.bland-checkbox-group` or `.bland-radio-group` (its gap or direction), move it to `.bland-selection-group__options`.
+- **New: `card` on CheckboxGroup and RadioGroup.** The options sit in one bordered container, a roomier divided row each, with an optional `description` on each Checkbox or Radio. Selected rows are tinted; `highlight={false}` turns that off. Nothing to change in a project.
+- **New token: `--control-surface-selected`**, the tint of a selected row. Nothing to change in a project.
+
 ## 0.8.0 (2026-12-22)
 
 - **Bold body text is heavier.** `--type-body-lg-bold`, `--type-body-md-bold`, `--type-body-sm-bold` and `--type-body-lg-bold-underline` are now weight 600 (was 500), so bold text stands apart from regular text. Every component that uses them follows: Button labels, tabs, selected Sidebar rows, table headers, Chips, Badges, the Accordion's open title and more. What to change: nothing in code. If you set your own body font in `brand.css`, load its 600 weight (you no longer need 500 for it). `bland-ui/fonts.css` already loads Inter 600.

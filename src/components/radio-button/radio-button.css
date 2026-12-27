@@ -140,23 +140,11 @@
   cursor: not-allowed;
 }
 
-/* ---- Group: vertical rows touch (the hit areas), horizontal items 16 apart ---- */
+/* ---- An error on the group reddens the unchecked borders; in a card the container's border does it instead ----
+   The label, helper text, layout and card style are in selection-group.css. */
 
-.bland-radio-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-none);
-  min-width: var(--space-none);
-  margin: var(--space-none);
-  padding: var(--space-none);
-  border: none;
-}
-
-.bland-radio-group[data-orientation="horizontal"] {
-  flex-direction: row;
-  flex-wrap: wrap;
-  column-gap: var(--space-lg);
+.bland-radio-group[data-status="danger"]:not([data-card]) .bland-radio__input:not(:checked, :disabled) {
+  --_border: var(--border-danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

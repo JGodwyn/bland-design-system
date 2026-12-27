@@ -132,3 +132,36 @@ test('a group is a named fieldset; vertical rows touch, horizontal items sit 16 
 test('a group passes its size to its checkboxes', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Vertical md' }).locator('.bland-checkbox').first()).toHaveAttribute('data-size', 'md');
 });
+
+test('a visible label names the group, and the helper text describes it', async ({ page }) => {
+  await expect(page.getByRole('group', { name: 'Status', exact: true })).toHaveAccessibleDescription('You can change this later');
+});
+
+test('an error marks the group and reddens the unchecked borders', async ({ page }) => {
+  const group = page.getByRole('group', { name: 'Status with an error' });
+  await expect(group).toHaveAccessibleDescription('Pick a status to continue');
+  await expect(group.getByRole('checkbox', { name: 'Prospect' })).toHaveAttribute('aria-invalid', 'true');
+  const shadow = await group.getByRole('checkbox', { name: 'Prospect' }).evaluate((e) => getComputedStyle(e).boxShadow);
+  expect(shadow).toContain(await tokenColor(page, '--border-danger'));
+});
+
+test('a card row is one hit area, named by its title and described by its description', async ({ page }) => {
+  const group = page.getByRole('group', { name: 'Card md' });
+  const past = group.getByRole('checkbox', { name: 'Past', exact: true });
+  await expect(past).toHaveAccessibleDescription('The work is done, for now');
+  const row = past.locator('xpath=ancestor::label[1]');
+  const box = (await row.boundingBox())!;
+  await row.click({ position: { x: box.width - 4, y: box.height - 4 } }); // the row's far corner
+  await expect(past).toBeChecked();
+});
+
+test('a card tints its selected rows, unless highlight is off or the row is disabled', async ({ page }) => {
+  const row = (name: string) =>
+    page.getByRole('group', { name }).getByRole('checkbox', { name: 'Prospect' }).locator('xpath=ancestor::label[1]');
+  const clear = 'rgba(0, 0, 0, 0)';
+  const tint = await tokenColor(page, '--control-surface-selected');
+  expect(tint).not.toBe(clear);
+  expect(await bg(row('Card sm'))).toBe(tint);
+  expect(await bg(row('No highlight'))).toBe(clear);
+  expect(await bg(row('Disabled card'))).toBe(clear);
+});

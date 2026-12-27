@@ -1,10 +1,11 @@
 import { useId, type FieldsetHTMLAttributes, type ReactNode } from 'react';
 import { RadioGroupContext, type RadioSize } from './Radio';
+import { SelectionGroup, type SelectionGroupName, type SelectionGroupProps } from '../selection-group/SelectionGroup';
 import './radio-button.css';
 
 export type RadioGroupOrientation = 'vertical' | 'horizontal';
 
-interface RadioGroupBaseProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'defaultValue' | 'onChange'> {
+interface RadioGroupBaseProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'defaultValue' | 'onChange'>, SelectionGroupProps {
   /** The Radio elements. */
   children: ReactNode;
   /** The name every radio inside shares, so the browser keeps one selected. Generated when left out. */
@@ -17,14 +18,14 @@ interface RadioGroupBaseProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetEl
   onValueChange?: (value: string) => void;
   /** Passed to every Radio inside that sets none. Default sm. */
   size?: RadioSize;
-  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. */
+  /** Vertical rows touch (no gap); horizontal items sit space-lg (16) apart and wrap. A `card` is always vertical. */
   orientation?: RadioGroupOrientation;
   /** Disables every radio inside (the native fieldset `disabled`). */
   disabled?: boolean;
 }
 
-/** A group needs a name screen readers announce: `aria-label`, or `aria-labelledby` pointing at a visible heading. */
-export type RadioGroupProps = RadioGroupBaseProps & ({ 'aria-label': string } | { 'aria-labelledby': string });
+/** A group needs a name: a visible `label`, or `aria-label`, or `aria-labelledby` pointing at a heading. */
+export type RadioGroupProps = RadioGroupBaseProps & SelectionGroupName;
 
 /**
  * Lists Radio Button instances vertically or horizontally, as a `<fieldset role="radiogroup">`. Native radios
@@ -43,16 +44,17 @@ export function RadioGroup({
 }: RadioGroupProps) {
   const ownName = useId();
   return (
-    <fieldset
+    <SelectionGroup
       {...rest}
       role="radiogroup"
+      aria-invalid={rest['aria-invalid'] ?? (rest.status === 'danger' || undefined)}
       className={`bland-radio-group${className ? ` ${className}` : ''}`}
-      data-size={size}
-      data-orientation={orientation}
+      size={size}
+      orientation={orientation}
     >
       <RadioGroupContext.Provider value={{ name: name ?? ownName, size, value, defaultValue, onValueChange }}>
         {children}
       </RadioGroupContext.Provider>
-    </fieldset>
+    </SelectionGroup>
   );
 }

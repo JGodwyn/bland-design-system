@@ -1254,3 +1254,8 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 
 **`--update-snapshots` leaves a stale screenshot alone (2026-12-22).** After the inset Slider's redesign the baseline still showed the old fill and even an old label: on a long story the change was inside `maxDiffPixelRatio` (0.002), so the test passed and the update skipped it. Rule: after an intended change run `npx playwright test tests/visual.spec.ts -g "<name> looks" --project=chromium --update-snapshots=all`, then look at the PNG.
 - Symptom: a Figma script failed with "Component set has existing errors". Cause: `componentPropertyDefinitions` throws while some variants in a set lack a property others have (halfway through adding one). Rule: read the property keys before renaming variants, or rename them all in the same script.
+
+### `:indeterminate` matches radios when none in the group is checked (2026-12-27)
+- **Symptom:** the danger border showed on unchecked checkboxes but not on radios with nothing selected.
+- **Cause:** a radio is `:indeterminate` while no radio of its name is checked, so `:not(:checked, :indeterminate)` skipped them all.
+- **Rule:** use `:indeterminate` in checkbox CSS only, never copy it to Radio.

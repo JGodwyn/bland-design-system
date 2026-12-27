@@ -3194,3 +3194,10 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - A Link without a `size` draws its icon at 1em of the text and always at 1: the slot can't read an em size without loosening the lint.
 - `tests/icon-stroke.spec.ts` checks every icon in every story.
 - Figma matches (same day): every icon at 16 and under in every component is bound to `stroke-sm`. An icon swapped in by hand keeps its own 1.5, so set its stroke there; code does it by itself.
+
+### Checkbox and Radio groups: label, helper text, error and card (2026-12-27)
+- Approved by Godwin in Figma first (frame `7879:5746`, Checkbox page), as options on the existing groups, not new components. Shared code is `src/components/selection-group/` (internal, not exported); both groups render it.
+- **Label, helper text, gap and disabled colors are Text Input's.** The label names the fieldset through `aria-labelledby`, the helper describes it. `status` is `default` or `danger` only: `danger` sets `aria-invalid` on the radiogroup, or on each checkbox (a plain group can't take it).
+- **Error border:** the unchecked boxes on a plain group, the container alone on a card.
+- **`card`** is a boolean on the group; rows are the existing labels, so the whole row is the hit area. `highlight` defaults to true. A row's title names its input and its `description` describes it, so the name stays short. `description` shows only in a card: a plain one was never designed.
+- **`Control/surface-selected`** (Brand50 / Brand900) is the tint. Brand1000 was 1.03:1 against its neighbours in dark; Brand900 is 1.31:1 and matches selected table cells. The checked control is 2.7:1 on it, its white dot or tick stays clear. A selected row keeps its tint on hover; a disabled one has none.

@@ -27,7 +27,9 @@ export default {
   description:
     'Lets people pick exactly one option from a set they can see all at once.',
   usage: [
-    'Put radios in a RadioGroup, and name it with `aria-label` or `aria-labelledby`.',
+    'Put radios in a RadioGroup, and give it a `label`. Without a visible one, use `aria-label` or `aria-labelledby`.',
+    'For an error, set `status="danger"` on the group and say how to fix it in `helperText`.',
+    'Use `card` when options need a `description` or more room.',
     'Pick a default with `defaultValue` when one option suits most people.',
   ],
   whenToUse: [
@@ -143,6 +145,99 @@ export default {
         <div style={{ maxWidth: 240 }}>
           <RadioGroup size="md" aria-label="Long label">
             <Radio value="long">Deliver to the address on file, and email me when it ships</Radio>
+          </RadioGroup>
+        </div>
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label">RadioGroup with a <code>label</code> and <code>helperText</code>, then <code>status="danger"</code></span>
+        <div className="pg-row" style={{ alignItems: 'flex-start' }}>
+          <RadioGroup defaultValue="prospect" label="Status" helperText="You can change this later">
+            <Radio value="prospect">
+              Prospect
+            </Radio>
+            <Radio value="active">
+              Active
+            </Radio>
+            <Radio value="past">
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup label="Status with an error" helperText="Pick a status to continue" status="danger">
+            <Radio value="a">Prospect</Radio>
+            <Radio value="b">Active</Radio>
+          </RadioGroup>
+        </div>
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label"><code>card</code>: a divided row for each option, <code>sm</code> and <code>md</code>, <code>highlight={'{false}'}</code>, titles only, an error, disabled</span>
+        <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', alignItems: 'start', width: '100%' }}>
+          <RadioGroup defaultValue="prospect" card label="Card sm">
+            <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Radio>
+            <Radio value="active" description="You’re working together now">
+              Active
+            </Radio>
+            <Radio value="past" description="The work is done, for now" disabled>
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup defaultValue="prospect" card size="md" label="Card md">
+            <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Radio>
+            <Radio value="active" description="You’re working together now">
+              Active
+            </Radio>
+            <Radio value="past" description="The work is done, for now">
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup defaultValue="prospect" card highlight={false} label="No highlight">
+            <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Radio>
+            <Radio value="active" description="You’re working together now">
+              Active
+            </Radio>
+            <Radio value="past" description="The work is done, for now">
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup defaultValue="prospect" card label="Titles only" helperText="You can change this later">
+            <Radio value="prospect">
+              Prospect
+            </Radio>
+            <Radio value="active">
+              Active
+            </Radio>
+            <Radio value="past">
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup card label="Card with an error" status="danger" helperText="Pick a status to continue">
+            <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Radio>
+            <Radio value="active" description="You’re working together now">
+              Active
+            </Radio>
+            <Radio value="past" description="The work is done, for now">
+              Past
+            </Radio>
+          </RadioGroup>
+          <RadioGroup defaultValue="prospect" card disabled label="Disabled card" helperText="Ask an admin to change this">
+            <Radio value="prospect" description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Radio>
+            <Radio value="active" description="You’re working together now">
+              Active
+            </Radio>
+            <Radio value="past" description="The work is done, for now">
+              Past
+            </Radio>
           </RadioGroup>
         </div>
       </div>

@@ -3278,3 +3278,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Checked line by line against the old file: only the two sentences that pointed at sections "below" changed. Pointers updated in README, `docs/README.md`, `docs/components.md`, `docs/agent-skill.md` and `site/vite.config.ts` (a comment).
 - `HANDOFF.md` at the root: project instructions to paste, cloud environment, what stays on the Mac, a first thread. The cloud setup is untested.
 - `npm run typecheck` and `npm run test:lint` pass; Playwright not run (no component, style or page changed).
+
+## Checkbox and radio groups: label, helper text, error and card (2026-12-27, cloud thread)
+- Drew the proposal in Figma through Figma Bridge (frame `7879:5746`), light and dark. Godwin approved it with a stronger dark tint. Added `Control/surface-selected`; its Dark value has to be set by hand (free plan).
+- Built both parts in code: `selection-group/` shared by CheckboxGroup and RadioGroup, stories, specs. Compared with a preview of the token's values.
+- Still open: Godwin sets the Dark value, then the token sync, switching the dark preview rows to the token, the Colors doc page, the Figma component sets, and the checkbox and radio screenshots (re-baselined on the Mac).

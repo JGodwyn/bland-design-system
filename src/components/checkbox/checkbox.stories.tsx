@@ -37,7 +37,9 @@ export default {
   description:
     'Lets people pick any number of options from a set, or turn a single option on or off in a form.',
   usage: [
-    'Use CheckboxGroup for a list of options, and name the group with `aria-label` or `aria-labelledby`.',
+    'Use CheckboxGroup for a list of options, and give it a `label`. Without a visible one, use `aria-label` or `aria-labelledby`.',
+    'For an error, set `status="danger"` on the group and say how to fix it in `helperText`.',
+    'Use `card` when options need a `description` or more room.',
     'Set `checked="mixed"` on a parent whose children are only partly checked.',
     'Write labels that say what checking the box means.',
   ],
@@ -158,6 +160,99 @@ export default {
         <span className="pg-label">A long label wraps beside the box</span>
         <div style={{ maxWidth: 240 }}>
           <Checkbox size="md">Send me the weekly digest with every new design system update</Checkbox>
+        </div>
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label">CheckboxGroup with a <code>label</code> and <code>helperText</code>, then <code>status="danger"</code></span>
+        <div className="pg-row" style={{ alignItems: 'flex-start' }}>
+          <CheckboxGroup label="Status" helperText="You can change this later">
+            <Checkbox defaultChecked>
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked>
+              Active
+            </Checkbox>
+            <Checkbox>
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup label="Status with an error" helperText="Pick a status to continue" status="danger">
+            <Checkbox>Prospect</Checkbox>
+            <Checkbox>Active</Checkbox>
+          </CheckboxGroup>
+        </div>
+      </div>
+
+      <div className="pg-stack">
+        <span className="pg-label"><code>card</code>: a divided row for each option, <code>sm</code> and <code>md</code>, <code>highlight={'{false}'}</code>, titles only, an error, disabled</span>
+        <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', alignItems: 'start', width: '100%' }}>
+          <CheckboxGroup card label="Card sm">
+            <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked description="You’re working together now">
+              Active
+            </Checkbox>
+            <Checkbox description="The work is done, for now" disabled>
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup card size="md" label="Card md">
+            <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked description="You’re working together now">
+              Active
+            </Checkbox>
+            <Checkbox description="The work is done, for now">
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup card highlight={false} label="No highlight">
+            <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked description="You’re working together now">
+              Active
+            </Checkbox>
+            <Checkbox description="The work is done, for now">
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup card label="Titles only" helperText="You can change this later">
+            <Checkbox defaultChecked>
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked>
+              Active
+            </Checkbox>
+            <Checkbox>
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup card label="Card with an error" status="danger" helperText="Pick a status to continue">
+            <Checkbox description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Checkbox>
+            <Checkbox description="You’re working together now">
+              Active
+            </Checkbox>
+            <Checkbox description="The work is done, for now">
+              Past
+            </Checkbox>
+          </CheckboxGroup>
+          <CheckboxGroup card disabled label="Disabled card" helperText="Ask an admin to change this">
+            <Checkbox defaultChecked description="You’re talking, but nothing’s agreed yet">
+              Prospect
+            </Checkbox>
+            <Checkbox defaultChecked description="You’re working together now">
+              Active
+            </Checkbox>
+            <Checkbox description="The work is done, for now">
+              Past
+            </Checkbox>
+          </CheckboxGroup>
         </div>
       </div>
     </>

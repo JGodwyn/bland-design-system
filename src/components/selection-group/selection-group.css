@@ -1,0 +1,149 @@
+/*
+ * What Checkbox Group and Radio Button Group share: label, helper text, error, and the card style
+ * (Figma: Checkbox page, frame "Proposal: selection cards and group labels", approved 2026-12-27).
+ *
+ *   <fieldset class="bland-selection-group bland-checkbox-group" data-status="default" [data-card] [data-highlight]>
+ *     <span class="bland-selection-group__label">Label</span>
+ *     <div class="bland-selection-group__options [bland-smooth]">
+ *       <label class="bland-checkbox [bland-selection-card]">…</label>
+ *     </div>
+ *     <span class="bland-selection-group__helper">Helper text</span>
+ *   </fieldset>
+ *
+ * Label, helper text and gaps are Text Input's. In a card the border is drawn over the rows (::after), so a row's
+ * fill never covers it.
+ */
+
+.bland-selection-group {
+  --_label: var(--text-bold);
+  --_helper: var(--text-subtle);
+  --_edge: var(--border-input);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: var(--space-none);
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+}
+
+.bland-selection-group__label {
+  color: var(--_label);
+  font: var(--type-body-lg);
+  letter-spacing: var(--type-body-lg-letter-spacing);
+  overflow-wrap: break-word;
+}
+
+.bland-selection-group__helper {
+  color: var(--_helper);
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+  overflow-wrap: break-word;
+}
+
+/* ---- Options: vertical rows touch (the hit areas), horizontal items 16 apart ---- */
+
+.bland-selection-group__options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-none);
+  min-width: var(--space-none);
+}
+
+.bland-selection-group[data-orientation="horizontal"] > .bland-selection-group__options {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+}
+
+/* ---- Error and disabled ---- */
+
+.bland-selection-group[data-status="danger"] {
+  --_helper: var(--text-danger);
+  --_edge: var(--border-danger);
+}
+
+.bland-selection-group:disabled {
+  --_label: var(--text-subtle);
+  --_helper: var(--text-minimal);
+  --_edge: var(--border-subtle);
+}
+
+/* ---- Card: one container, a row per option ---- */
+
+.bland-selection-group[data-card] > .bland-selection-group__options {
+  --bland-radius: var(--rad-md); /* drawn by .bland-smooth */
+
+  position: relative;
+  align-items: stretch;
+  overflow: hidden;
+  background-color: var(--surface-raised);
+}
+
+.bland-selection-group[data-card] > .bland-selection-group__options::after {
+  position: absolute;
+  inset: var(--space-none);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: inset var(--space-none) var(--space-none) var(--space-none) var(--stroke-sm) var(--_edge);
+  content: "";
+  pointer-events: none;
+}
+
+.bland-selection-group .bland-selection-card[data-size] {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  transition: background-color var(--duration-xs) var(--easing-ease);
+}
+
+.bland-selection-group .bland-selection-card[data-size="md"] {
+  padding: var(--space-lg);
+}
+
+.bland-selection-card + .bland-selection-card {
+  border-top: var(--stroke-sm) solid var(--border-subtle);
+}
+
+/* The same offset as a plain label, so the title's first line centres on the control. */
+.bland-selection-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: var(--space-none);
+  padding-block: var(--space-2xs);
+  overflow-wrap: break-word;
+}
+
+.bland-selection-card[data-size="md"] .bland-selection-card__text {
+  padding-block: var(--space-xs);
+}
+
+.bland-selection-card__description {
+  color: var(--text-subtle);
+  font: var(--type-body-sm);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+
+.bland-selection-card[data-size="md"] .bland-selection-card__description {
+  font: var(--type-body-md);
+  letter-spacing: var(--type-body-md-letter-spacing);
+}
+
+.bland-selection-card:has(input:disabled) .bland-selection-card__description {
+  color: var(--text-minimal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bland-selection-card:hover:not(:has(input:disabled)) {
+    background-color: var(--surface-raised-hover);
+  }
+}
+
+/* The selected tint wins over hover; a disabled row never takes it. */
+.bland-selection-group[data-highlight] .bland-selection-card:has(input:checked:not(:disabled, :indeterminate)) {
+  background-color: var(--control-surface-selected);
+}
