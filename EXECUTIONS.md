@@ -3325,3 +3325,7 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - 60+ tries in the cloud (Linux WebKit, dev and built site, slow fonts, load) never showed it. Measured on the Mac in a temporary clone: 31 failures, all the same 274.67px, still there after 2s and visible in the screenshot.
 - Cause in `useSelectionIndicator` (`LEARNINGS.md`, "A skipped first resize report"), shared by Segmented bar and Section tab. Fixed there; a new Segmented bar spec resizes the bar between the placement and the first report, so it fails every time without the fix.
 - Docs panel switched: ChoiceRow and its CSS are gone, InlinePicker replaces them. SwapRow's icon no longer leaves the row on `keyboardActivation`.
+
+## Dropdown playground: searchable did nothing on basic (cloud thread, 2026-12-27)
+
+- Godwin turned `searchable` on with `type` at `basic` and saw no search row: it is multi-select only, and the playground offered the switch anyway. A story can now say `demo.needs`; the switch stays off and disabled, with "Works only when type is multi-select." under it, until the type is picked. Other props that need a partner can use the same field.

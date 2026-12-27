@@ -1,6 +1,6 @@
 // A component's docs page (Figma 7739:189444, 2026-12-15): props in a panel floating over the live preview, the demo's
 // code, one small Variants box with pickers, Usage with when to use and when not to, and the props tables.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { IconButton } from '../../src/components/button/IconButton';
 import { CodeSnippet } from '../../src/components/code-snippet/CodeSnippet';
 import { CodeText } from '../../src/components/code-snippet/CodeText';
@@ -87,7 +87,18 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
       return <TextInput key={name} id={`ctl-${name}`} size="sm" label={name} value={String(value ?? '')} onChange={(e) => set(name, e.target.value)} />;
     }
     if (control.kind === 'boolean') {
-      return <ToggleRow key={name} name={name} checked={Boolean(value)} onChange={(v) => set(name, v)} />;
+      const needs = demo.needs?.[name];
+      const off = needs !== undefined && args[needs.prop] !== needs.value;
+      return (
+        <Fragment key={name}>
+          <ToggleRow name={name} checked={Boolean(value) && !off} disabled={off} describedBy={off ? `ctl-${name}-note` : undefined} onChange={(v) => set(name, v)} />
+          {off && (
+            <p id={`ctl-${name}-note`} className="docs-control-note">
+              Works only when <code>{needs.prop}</code> is <code>{needs.value}</code>.
+            </p>
+          )}
+        </Fragment>
+      );
     }
     if (control.options.length === 2) {
       return <SwapRow key={name} name={name} options={control.options} value={value} onChange={(v) => set(name, v)} />;
@@ -151,11 +162,11 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
 }
 
 /** An on/off prop: the whole row switches it. */
-function ToggleRow({ name, checked, onChange }: { name: string; checked: boolean; onChange: (checked: boolean) => void }) {
+function ToggleRow({ name, checked, disabled = false, describedBy, onChange }: { name: string; checked: boolean; disabled?: boolean; describedBy?: string; onChange: (checked: boolean) => void }) {
   return (
-    <div className="docs-row docs-row-toggle bland-smooth">
+    <div className="docs-row docs-row-toggle bland-smooth" data-disabled={disabled || undefined}>
       <label htmlFor={`ctl-${name}`}>{wrapping(name)}</label>
-      <Toggle id={`ctl-${name}`} size="sm" checked={checked} onCheckedChange={onChange} />
+      <Toggle id={`ctl-${name}`} size="sm" checked={checked} disabled={disabled} aria-describedby={describedBy} onCheckedChange={onChange} />
     </div>
   );
 }

@@ -45,6 +45,11 @@ export interface Story {
      * (`isNonVisual` in docs/demo.tsx). The panel lists them last.
      */
     nonVisual?: string[];
+    /**
+     * Switches that only work beside a certain value of another prop: `{ searchable: { prop: 'type', value: 'multi-select' } }`.
+     * Until it is picked, the switch is off and disabled, and a line under it says what it needs.
+     */
+    needs?: Record<string, { prop: string; value: string }>;
     render: (args: Record<string, any>) => ReactNode;
     /** Minimum height of the demo view in px, for a demo that grows (File Upload's list). Defaults to 384. */
     height?: number;
