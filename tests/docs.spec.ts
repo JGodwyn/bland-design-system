@@ -448,7 +448,7 @@ test('focused is offered only for components that take keyboard focus', async ({
 test('the panel changes the demo, one option list opens at a time, Reset undoes it', async ({ page }) => {
   await page.goto('/#/components/notification');
   const demo = page.locator('.docs-demo-stage .bland-notification');
-  const status = page.locator('#ctl-status');
+  const status = page.locator('#ctl-status .bland-inline-picker__head');
   await status.click();
   await expect(status).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#ctl-position').click();
@@ -506,6 +506,14 @@ test('the Variants box shows at most two previews, and its pickers change both',
   await page.getByRole('button', { name: 'colored true' }).click();
   await page.getByRole('menuitemradio', { name: 'false' }).click();
   for (const n of await shown.all()) await expect(n).toHaveAttribute('data-colored', 'false');
+});
+
+test('a long prop name wraps and keeps its icon inside the row', async ({ page }) => {
+  await page.goto('/#/components/section-tab');
+  const row = page.locator('#ctl-keyboardActivation');
+  await row.scrollIntoViewIfNeeded();
+  const end = async (l: typeof row) => l.evaluate((e) => e.getBoundingClientRect().right);
+  expect(await end(row.locator('.docs-row-swap'))).toBeLessThanOrEqual((await end(row)) - 8);
 });
 
 test('a prop with two options swaps on a press, with nothing to open', async ({ page }) => {

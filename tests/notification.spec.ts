@@ -99,7 +99,7 @@ test('the playground shows the notification on the screen, as the controls set i
   await page.goto('/#/components/notification');
   await page.locator('#ctl-title').fill('Shown for real');
   await page.locator('#ctl-position').click();
-  await page.locator('.docs-row[data-open]').getByRole('button', { name: 'top-start', exact: true }).click();
+  await page.locator('#ctl-position').getByRole('button', { name: 'top-start', exact: true }).click();
   await page.getByRole('button', { name: 'Show on screen' }).click();
   const item = page.locator('.docs-demo-render .bland-toaster__item');
   await expect(item.getByText('Shown for real')).toBeVisible();
