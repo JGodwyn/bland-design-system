@@ -146,9 +146,9 @@
   gap: var(--space-sm);
   padding: var(--space-lg);
 }
-/* Belongs to the control above it: space-xs from that one, space-lg from the next (the list's gap is space-sm). */
+/* Belongs to the control above it: space-2xs from that one, and the list's own gap (space-sm) before the next. */
 .docs-control-note {
-  margin-block: calc(-1 * var(--space-xs)) var(--space-sm);
+  margin-block: calc(var(--space-2xs) - var(--space-sm)) 0;
   font: var(--type-body-sm);
   color: var(--text-subtle);
 }
