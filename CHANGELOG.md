@@ -2,6 +2,11 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
+## Unreleased
+
+- **New: NumberInput.** A field for a quantity or a price, with minus and plus buttons. `controls` puts them together at the `end` (default), one on each side (`sides`), or leaves them out (`none`). `min`, `max` and `step` set the limits, `formatOptions` the decimals, `leading` and `trailing` hold a currency. The value is a number, or `null` when empty. A number typed past a limit is corrected when people leave the field; `clamp={false}` keeps it so you can show an error. Nothing to change in a project.
+- **Deprecated: `NumericInputField`, now `PinInput`.** The one-time code field has a new name, so it isn't mistaken for a field for any number. What to change: import `PinInput` instead, with the same props, and rename the types (`PinInputProps`, `PinInputSize`, `PinInputStatus`). The old names keep working, with a warning in development, until 0.10.0. The CSS classes are renamed too: if your own CSS uses `.bland-numeric-input-field`, change it to `.bland-pin-input` now.
+
 ## 0.8.0 (2026-12-22)
 
 - **Bold body text is heavier.** `--type-body-lg-bold`, `--type-body-md-bold`, `--type-body-sm-bold` and `--type-body-lg-bold-underline` are now weight 600 (was 500), so bold text stands apart from regular text. Every component that uses them follows: Button labels, tabs, selected Sidebar rows, table headers, Chips, Badges, the Accordion's open title and more. What to change: nothing in code. If you set your own body font in `brand.css`, load its 600 weight (you no longer need 500 for it). `bland-ui/fonts.css` already loads Inter 600.

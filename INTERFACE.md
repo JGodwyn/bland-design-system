@@ -3194,3 +3194,14 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - A Link without a `size` draws its icon at 1em of the text and always at 1: the slot can't read an em size without loosening the lint.
 - `tests/icon-stroke.spec.ts` checks every icon in every story.
 - Figma matches (same day): every icon at 16 and under in every component is bound to `stroke-sm`. An icon swapped in by hand keeps its own 1.5, so set its stroke there; code does it by itself.
+
+### Number Input, and Pin Input's name (Godwin 2026-12-27)
+
+- **Three layouts, all approved in Figma:** `controls` `end` (default, so the number lines up with the other fields in a form), `sides` (short quantities, number centred), `none` (prices; the arrow keys still step).
+- **One divider between two actions, none before the first** (Godwin's edit on the draft): with minus and plus together at the end, only the line between them stays. Add-ons keep theirs. With `trailing` and `end`, the buttons follow the add-on with no line between.
+- **Buttons are `input/*` squares inside the field**, reusing Text Input's markup through two internal slots on `InputField` (`startCell`, `endCell`). No new tokens. The field clips (`overflow: clip`) so the hover fill follows its corners. No press scale, as in a Button Group: the pressed cell keeps the hover fill.
+- **React Aria `useNumberField`** for locale formatting, allowed characters, arrow keys, Home and End, and hold to repeat. The buttons are not Tab stops, since the arrow keys do the same. The wheel never changes the value (my call): scrolling a page must not edit a price.
+- **Value:** a number or `null`, never NaN or a string. Typing reports on leaving the field or Enter; the buttons and arrow keys report at once. `name` submits the plain number through a hidden input.
+- **`clamp`** (my call): true corrects a typed number to `min`, `max` and `step` on leaving. False keeps it, for the approved danger state ("Enter 10 or fewer").
+- **Digits are tabular**, so the number doesn't shift as it steps. With `sides`, the start padding matches a status icon, so the number stays centred; Figma's drawing sits about 14 left of centre there.
+- **`NumericInputField` is `PinInput`** (Godwin): beside NumberInput the old name read as a field for any number. Same props; the old export warns in development and goes in 0.10.0. Classes are `bland-pin-input`, with no alias for the old class. Where older entries here say Numeric Input Field, read Pin Input.

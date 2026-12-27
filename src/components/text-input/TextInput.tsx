@@ -56,7 +56,8 @@ function assign<T>(ref: Ref<T> | undefined, el: T | null) {
 
 /**
  * The field Text Input and Search Input share. `endAction` is an interactive control at the end of the field
- * (Search's clear button); it is not part of Text Input's public props.
+ * (Search's clear button), `startCell` and `endCell` full-height ones at the field's edges, outside the add-ons
+ * (Number Input's steppers); none of them is part of Text Input's public props.
  */
 export function InputField({
   size = 'sm',
@@ -70,6 +71,8 @@ export function InputField({
   leading,
   trailing,
   endAction,
+  startCell,
+  endCell,
   className,
   id,
   type = 'text',
@@ -81,7 +84,7 @@ export function InputField({
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
   ...rest
-}: TextInputProps & { endAction?: ReactNode }) {
+}: TextInputProps & { endAction?: ReactNode; startCell?: ReactNode; endCell?: ReactNode }) {
   const autoId = useId();
   const inputId = id ?? `${autoId}input`;
   const helperId = `${autoId}helper`;
@@ -125,6 +128,7 @@ export function InputField({
         </label>
       )}
       <div ref={fieldRef} className="bland-text-input__field bland-focus-ring bland-smooth" onMouseDown={focusInput}>
+        {startCell}
         {leading != null && leading !== false && (
           <span className="bland-text-input__addon" data-side="start">
             <span className="bland-text-input__addon-content">{leading}</span>
@@ -159,6 +163,7 @@ export function InputField({
             <span className="bland-text-input__addon-content">{trailing}</span>
           </span>
         )}
+        {endCell}
       </div>
       {helperText != null && helperText !== false && (
         <span className="bland-text-input__helper" id={helperId}>

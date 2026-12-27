@@ -1,18 +1,18 @@
 /*
- * Numeric Input Field (Figma: Text-input page, sets "Numeric Input Field" and "_Numeric Input Field Base").
+ * Pin Input (Figma: Text-input page, sets "Pin Input" and "_Pin Input Base").
  *
- *   <div class="bland-numeric-input-field" role="group" data-size="sm" data-status="default">
- *     <span class="bland-numeric-input-field__label">Label</span>
- *     <div class="bland-numeric-input-field__boxes">
- *       <input class="bland-numeric-input-field__box bland-focus-ring bland-smooth"> × 4 or 6     Figma base / inner
+ *   <div class="bland-pin-input" role="group" data-size="sm" data-status="default">
+ *     <span class="bland-pin-input__label">Label</span>
+ *     <div class="bland-pin-input__boxes">
+ *       <input class="bland-pin-input__box bland-focus-ring bland-smooth"> × 4 or 6     Figma base / inner
  *     </div>
- *     <span class="bland-numeric-input-field__helper">Helper text</span>
+ *     <span class="bland-pin-input__helper">Helper text</span>
  *   </div>
  *
  * Each box is a native input drawn as Figma's square digit box, so the focus ring is the box's own.
  */
 
-.bland-numeric-input-field {
+.bland-pin-input {
   --_border: var(--border-input);
   --_helper: var(--text-subtle);
   --_box: var(--digit-sm);
@@ -29,17 +29,17 @@
   letter-spacing: var(--type-body-lg-letter-spacing);
 }
 
-.bland-numeric-input-field__label {
+.bland-pin-input__label {
   color: var(--_label);
   overflow-wrap: break-word;
 }
 
-.bland-numeric-input-field__boxes {
+.bland-pin-input__boxes {
   display: flex;
   gap: var(--space-xs);
 }
 
-.bland-numeric-input-field__box {
+.bland-pin-input__box {
   --bland-radius: var(--_radius); /* drawn by .bland-smooth */
 
   flex: none;
@@ -58,12 +58,12 @@
   transition: background-color var(--duration-xs) var(--easing-ease);
 }
 
-.bland-numeric-input-field__box::placeholder {
+.bland-pin-input__box::placeholder {
   color: var(--text-subtle);
   opacity: 1;
 }
 
-.bland-numeric-input-field__helper {
+.bland-pin-input__helper {
   color: var(--_helper);
   font: var(--type-body-md);
   overflow-wrap: break-word;
@@ -71,20 +71,20 @@
 
 /* ---- Sizes: digits in the code font, about half the box (Figma 2026-11-23) ---- */
 
-.bland-numeric-input-field[data-size="xs"] {
+.bland-pin-input[data-size="xs"] {
   --_box: var(--digit-xs);
   --_digit: var(--type-code-body-lg);
   --_digit-letter-spacing: var(--type-code-body-lg-letter-spacing);
 }
 
-.bland-numeric-input-field[data-size="md"] {
+.bland-pin-input[data-size="md"] {
   --_box: var(--digit-md);
   --_radius: var(--rad-lg);
   --_digit: var(--type-code-heading-sm);
   --_digit-letter-spacing: var(--type-code-heading-sm-letter-spacing);
 }
 
-.bland-numeric-input-field[data-size="lg"] {
+.bland-pin-input[data-size="lg"] {
   --_box: var(--digit-lg);
   --_radius: var(--rad-lg);
   --_digit: var(--type-code-heading-md);
@@ -93,17 +93,17 @@
 
 /* ---- Status ---- */
 
-.bland-numeric-input-field[data-status="danger"] {
+.bland-pin-input[data-status="danger"] {
   --_border: var(--border-danger);
   --_helper: var(--text-danger);
 }
 
-.bland-numeric-input-field[data-status="success"] {
+.bland-pin-input[data-status="success"] {
   --_border: var(--border-success);
   --_helper: var(--text-success);
 }
 
-.bland-numeric-input-field[data-status="warning"] {
+.bland-pin-input[data-status="warning"] {
   --_border: var(--border-warning);
   --_helper: var(--text-warning);
 }
@@ -111,28 +111,28 @@
 /* ---- States: hover, disabled. Focus is .bland-focus-ring on each box. ---- */
 
 @media (hover: hover) and (pointer: fine) {
-  .bland-numeric-input-field__box:hover:not(:disabled) {
+  .bland-pin-input__box:hover:not(:disabled) {
     background-color: var(--text-input-surface-hover);
   }
 }
 
 /* Disabled matches Text Input: the status no longer shows, the label dims. */
-.bland-numeric-input-field:has(.bland-numeric-input-field__box:disabled) {
+.bland-pin-input:has(.bland-pin-input__box:disabled) {
   --_border: var(--border-subtle);
   --_helper: var(--text-minimal);
   --_label: var(--text-subtle);
 }
 
 /* border={false} (Godwin 2026-12-12): no resting or disabled border, the fill alone marks each box; a status keeps its colored border. */
-.bland-numeric-input-field[data-border="none"]:is([data-status="default"], :has(.bland-numeric-input-field__box:disabled)) {
+.bland-pin-input[data-border="none"]:is([data-status="default"], :has(.bland-pin-input__box:disabled)) {
   --_border: transparent;
 }
 
-.bland-numeric-input-field__box:disabled {
+.bland-pin-input__box:disabled {
   color: var(--text-minimal);
   cursor: not-allowed;
 }
 
-.bland-numeric-input-field__box:disabled::placeholder {
+.bland-pin-input__box:disabled::placeholder {
   color: var(--text-minimal);
 }

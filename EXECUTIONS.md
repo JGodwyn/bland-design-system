@@ -3278,3 +3278,11 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Checked line by line against the old file: only the two sentences that pointed at sections "below" changed. Pointers updated in README, `docs/README.md`, `docs/components.md`, `docs/agent-skill.md` and `site/vite.config.ts` (a comment).
 - `HANDOFF.md` at the root: project instructions to paste, cloud environment, what stays on the Mac, a first thread. The cloud setup is untested.
 - `npm run typecheck` and `npm run test:lint` pass; Playwright not run (no component, style or page changed).
+
+## Number Input and the Pin Input rename (2026-12-27, cloud thread)
+
+- Godwin asked for a field for quantities and prices, shown in Figma first. Drew "Draft: Number Input" (7879:6799, Text-input page) through Figma Bridge in light and dark, from Text Input's structure and existing tokens.
+- Godwin removed the divider before minus in light and accepted all three layouts and the PinInput name. Read the light board (12 fields changed, nothing else) and removed the same 12 dividers in dark.
+- Code: `number-input/` on `InputField` and React Aria's `useNumberField`; story, spec, border spec. `numeric-input-field/` renamed to `pin-input/`, with the deprecated `NumericInputField` beside it; its screenshots only changed name and still match.
+- Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
+- Not done from the cloud: the Number Input screenshot baselines (made on the Mac) and WebKit.
