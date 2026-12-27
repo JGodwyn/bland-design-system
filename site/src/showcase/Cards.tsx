@@ -24,7 +24,7 @@ import {
   useToaster,
   FileUpload,
   Indicator,
-  NumericInputField,
+  PinInput,
   Pagination,
   Pill,
   Radio,
@@ -241,7 +241,7 @@ export function moreCards(): { id: string; top?: boolean; node: ReactNode }[] {
         </RadioGroup>
       ),
     },
-    { id: 'code', node: <NumericInputField label="Verification code" length={4} /> },
+    { id: 'code', node: <PinInput label="Verification code" length={4} /> },
     {
       id: 'accordion',
       node: (

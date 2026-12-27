@@ -1,0 +1,71 @@
+/*
+ * Number Input (Figma: Text-input page, "Number Input"): Text Input's field with stepper buttons at its edges.
+ *
+ *   <div class="bland-text-input bland-number-input">            label, field and helper text: text-input.css
+ *     <div class="bland-text-input__field">
+ *       <span class="bland-number-input__buttons">minus, divider</span>                    controls="sides"
+ *       <span class="bland-text-input__main">…<input data-controls="sides"></span>
+ *       <span class="bland-number-input__buttons">[minus,] divider, plus</span>
+ *     </div>
+ *   </div>
+ *
+ * The buttons are squares as tall as the field. They are not Tab stops: the arrow keys do the same from the input.
+ */
+
+/* The buttons' hover fill follows the field's corners. */
+.bland-number-input .bland-text-input__field {
+  overflow: clip;
+}
+
+.bland-number-input .bland-text-input__input {
+  font-variant-numeric: tabular-nums;
+}
+
+.bland-number-input .bland-text-input__input[data-controls="sides"] {
+  text-align: center;
+}
+
+/* A status icon after the number takes room on one side only: match it at the start, so the number stays centred. */
+.bland-number-input .bland-text-input__main:has([data-controls="sides"]):has(.bland-text-input__status) {
+  padding-inline-start: calc(var(--space-md) + var(--icon-md) + var(--space-sm));
+}
+
+.bland-number-input__buttons {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.bland-number-input__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--_height);
+  height: var(--_height);
+  margin: var(--space-none);
+  padding: var(--space-none);
+  border: none;
+  background-color: transparent;
+  color: var(--icon-bold);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-xs) var(--easing-ease);
+}
+
+.bland-number-input__button:active:not(:disabled) {
+  background-color: var(--surface-alpha-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bland-number-input__button:hover:not(:disabled) {
+    background-color: var(--surface-alpha-hover);
+  }
+}
+
+/* At min or max, and in a disabled or read-only field. */
+.bland-number-input__button:disabled {
+  color: var(--icon-minimal);
+  cursor: not-allowed;
+}

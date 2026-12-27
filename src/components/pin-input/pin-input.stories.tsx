@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { Story } from '../../../playground/story';
-import { NumericInputField, type NumericInputFieldSize, type NumericInputFieldStatus } from './NumericInputField';
+import { PinInput, type PinInputSize, type PinInputStatus } from './PinInput';
 
-const sizes: NumericInputFieldSize[] = ['xs', 'sm', 'md', 'lg'];
-const statuses: NumericInputFieldStatus[] = ['default', 'danger', 'success', 'warning'];
-const helper: Record<NumericInputFieldStatus, string> = {
+const sizes: PinInputSize[] = ['xs', 'sm', 'md', 'lg'];
+const statuses: PinInputStatus[] = ['default', 'danger', 'success', 'warning'];
+const helper: Record<PinInputStatus, string> = {
   default: 'We sent a code to your phone',
   danger: 'That code is not right',
   success: 'Code accepted',
@@ -12,20 +12,20 @@ const helper: Record<NumericInputFieldStatus, string> = {
 };
 
 /** Short enough to fit under four xs boxes: longer text makes the field wider than its boxes, which then sit off-centre in the docs' previews. */
-const shortHelper: Record<NumericInputFieldStatus, string> = {
+const shortHelper: Record<PinInputStatus, string> = {
   default: 'Sent to your phone',
   danger: 'That code is wrong',
   success: 'Code accepted',
   warning: 'Expires in 1 minute',
 };
 
-/** A controlled field that echoes its code and completions, so tests/numeric-input-field.spec.ts can check them. */
+/** A controlled field that echoes its code and completions, so tests/pin-input.spec.ts can check them. */
 function Controlled() {
   const [code, setCode] = useState('');
   const [done, setDone] = useState('');
   return (
     <div className="pg-stack">
-      <NumericInputField label="Controlled" value={code} onValueChange={setCode} onComplete={setDone} data-testid="controlled" />
+      <PinInput label="Controlled" value={code} onValueChange={setCode} onComplete={setDone} data-testid="controlled" />
       <output className="pg-label" data-testid="controlled-value">
         {code || '(empty)'} · complete: {done || 'no'}
       </output>
@@ -34,7 +34,7 @@ function Controlled() {
 }
 
 export default {
-  title: 'Numeric Input Field',
+  title: 'Pin Input',
   description:
     'A row of boxes for a one-time code or PIN, one digit per box.',
   usage: [
@@ -48,21 +48,21 @@ export default {
     'They choose or confirm a PIN.',
   ],
   whenNotToUse: [
-    'For an amount, a phone number or any other number, use TextInput.',
+    'For an amount, use NumberInput. For a phone number, use TextInput.',
     'For a value on a scale, use Slider.',
   ],
   variants: {
     props: { size: ['sm', 'md', 'lg', 'xs'], status: ['default', 'danger', 'success', 'warning'], length: ['4', '6'] },
     render: ({ size, status, length }) => (
       <>
-        <NumericInputField key={`code-${length}`} label="Verification code" size={size} status={status} length={length === '6' ? 6 : 4} helperText={shortHelper[status as NumericInputFieldStatus]} />
-        <NumericInputField key={`pin-${length}`} label="Your PIN" size={size} status={status} length={length === '6' ? 6 : 4} defaultValue={length === '6' ? '249013' : '2490'} />
+        <PinInput key={`code-${length}`} label="Verification code" size={size} status={status} length={length === '6' ? 6 : 4} helperText={shortHelper[status as PinInputStatus]} />
+        <PinInput key={`pin-${length}`} label="Your PIN" size={size} status={status} length={length === '6' ? 6 : 4} defaultValue={length === '6' ? '249013' : '2490'} />
       </>
     ),
   },
-  components: ['NumericInputField'],
+  components: ['PinInput'],
   demo: {
-    component: 'NumericInputField',
+    component: 'PinInput',
     args: { label: 'Verification code', helperText: shortHelper.default, size: 'sm', status: 'default', length: 4, border: true, disabled: false, defaultValue: '' },
     controls: {
       border: { kind: 'boolean' },
@@ -76,7 +76,7 @@ export default {
     },
     // The key remounts the field when the starting code or the length changes in the controls.
     render: ({ length, ...args }) => (
-      <NumericInputField key={`${args.defaultValue}-${length}`} {...(args as object)} length={Number(length) === 6 ? 6 : 4} />
+      <PinInput key={`${args.defaultValue}-${length}`} {...(args as object)} length={Number(length) === 6 ? 6 : 4} />
     ),
   },
   render: () => (
@@ -84,47 +84,47 @@ export default {
       {sizes.map((size) => (
         <div key={size} className="pg-stack">
           <span className="pg-label"><code>size="{size}"</code>: empty with a <code>placeholder</code>, partly filled, filled, <code>disabled</code></span>
-          <NumericInputField size={size} label="Code" placeholder="0" />
-          <NumericInputField size={size} aria-label={`Partly filled ${size}`} defaultValue="27" />
-          <NumericInputField size={size} aria-label={`Filled ${size}`} defaultValue="2741" />
-          <NumericInputField size={size} aria-label={`Disabled ${size}`} defaultValue="27" placeholder="0" disabled />
+          <PinInput size={size} label="Code" placeholder="0" />
+          <PinInput size={size} aria-label={`Partly filled ${size}`} defaultValue="27" />
+          <PinInput size={size} aria-label={`Filled ${size}`} defaultValue="2741" />
+          <PinInput size={size} aria-label={`Disabled ${size}`} defaultValue="27" placeholder="0" disabled />
         </div>
       ))}
 
       <div className="pg-stack">
         <span className="pg-label"><code>length={6}</code> (<code>xs</code> and <code>sm</code> fit a phone screen)</span>
-        <NumericInputField length={6} label="Six digits" defaultValue="274" />
+        <PinInput length={6} label="Six digits" defaultValue="274" />
       </div>
 
       <div className="pg-stack">
         <span className="pg-label"><code>status</code>: <code>default</code>, <code>danger</code>, <code>success</code>, <code>warning</code>; then <code>disabled</code></span>
         {statuses.map((status) => (
-          <NumericInputField key={status} status={status} label={status} defaultValue="2741" helperText={helper[status]} />
+          <PinInput key={status} status={status} label={status} defaultValue="2741" helperText={helper[status]} />
         ))}
-        <NumericInputField status="danger" label="danger disabled" defaultValue="2741" helperText={helper.danger} disabled />
+        <PinInput status="danger" label="danger disabled" defaultValue="2741" helperText={helper.danger} disabled />
       </div>
 
       <div className="pg-stack">
         <span className="pg-label">Keyboard focus: the ring goes around the focused box (turned on for every box here)</span>
         <div className="pg-focus">
-          <NumericInputField aria-label="Focused" defaultValue="2" />
+          <PinInput aria-label="Focused" defaultValue="2" />
         </div>
       </div>
 
       <div className="pg-stack">
         <span className="pg-label">Try it</span>
         <div className="pg-row" style={{ alignItems: 'flex-start' }}>
-          <NumericInputField label="Uncontrolled" helperText="Check your messages" data-testid="uncontrolled" name="otp" />
+          <PinInput label="Uncontrolled" helperText="Check your messages" data-testid="uncontrolled" name="otp" />
           <Controlled />
         </div>
       </div>
       <div className="pg-stack">
         <span className="pg-label"><code>border={'{false}'}</code>: rest, partly filled, <code>status="danger"</code> (the colored border stays), <code>disabled</code></span>
         <div style={{ display: 'grid', gap: 16, width: '100%', maxWidth: 288 }}>
-            <NumericInputField border={false} label="No border" placeholder="0" />
-            <NumericInputField border={false} aria-label="No border, partly filled" defaultValue="27" />
-            <NumericInputField border={false} status="danger" label="No border, danger" defaultValue="2741" helperText="That code is wrong" />
-            <NumericInputField border={false} aria-label="No border, disabled" defaultValue="27" disabled />
+            <PinInput border={false} label="No border" placeholder="0" />
+            <PinInput border={false} aria-label="No border, partly filled" defaultValue="27" />
+            <PinInput border={false} status="danger" label="No border, danger" defaultValue="2741" helperText="That code is wrong" />
+            <PinInput border={false} aria-label="No border, disabled" defaultValue="27" disabled />
         </div>
       </div>
     </>

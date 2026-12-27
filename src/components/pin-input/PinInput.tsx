@@ -11,16 +11,16 @@ import {
   type Ref,
 } from 'react';
 import type { TextInputStatus } from '../text-input/TextInput';
-import './numeric-input-field.css';
+import './pin-input.css';
 
-export type NumericInputFieldSize = 'xs' | 'sm' | 'md' | 'lg';
-export type NumericInputFieldStatus = TextInputStatus;
+export type PinInputSize = 'xs' | 'sm' | 'md' | 'lg';
+export type PinInputStatus = TextInputStatus;
 
-export interface NumericInputFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+export interface PinInputProps extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** Square boxes of xs 32 (below the touch target, for dense layouts), sm 40 (default), md 56, lg 72. On mobile, use xs or sm for 6 digits. */
-  size?: NumericInputFieldSize;
+  size?: PinInputSize;
   /** Every box's border and the helper text color. danger also sets `aria-invalid`. */
-  status?: NumericInputFieldStatus;
+  status?: PinInputStatus;
   /** Every box's resting border. Turn it off (`border={false}`) for a field in a toolbar, a header or a table cell, where the fill alone marks the boxes; keep a visible label. A status still draws its colored border. Defaults to true. */
   border?: boolean;
   /** Number of boxes: 4 or 6. */
@@ -64,9 +64,9 @@ const toBoxes = (value: string, length: number) => Array.from({ length }, (_, i)
  * Row of square digit boxes for one-time codes and PINs. One native input per box: typing fills a box and moves
  * on, Backspace moves back, the arrow keys move between boxes, and pasting (or a one-time code from the
  * keyboard's autofill) fills every box. `className` and other props go on the wrapper.
- * Figma: Text-input page, sets "Numeric Input Field" and "_Numeric Input Field Base".
+ * Figma: Text-input page, sets "Pin Input" and "_Pin Input Base" (called Numeric Input Field until 0.9.0).
  */
-export function NumericInputField({
+export function PinInput({
   size = 'sm',
   status = 'default',
   border = true,
@@ -85,7 +85,7 @@ export function NumericInputField({
   ref,
   'aria-describedby': describedBy,
   ...rest
-}: NumericInputFieldProps) {
+}: PinInputProps) {
   const autoId = useId();
   const labelId = `${autoId}label`;
   const helperId = `${autoId}helper`;
@@ -163,17 +163,17 @@ export function NumericInputField({
       role="group"
       aria-labelledby={hasLabel ? labelId : rest['aria-labelledby']}
       aria-describedby={descriptions}
-      className={`bland-numeric-input-field${className ? ` ${className}` : ''}`}
+      className={`bland-pin-input${className ? ` ${className}` : ''}`}
       data-size={size}
       data-status={status}
       data-border={border ? undefined : 'none'}
     >
       {hasLabel && (
-        <span className="bland-numeric-input-field__label" id={labelId}>
+        <span className="bland-pin-input__label" id={labelId}>
           {label}
         </span>
       )}
-      <div className="bland-numeric-input-field__boxes">
+      <div className="bland-pin-input__boxes">
         {boxes.map((digit, i) => (
           <input
             key={i}
@@ -183,7 +183,7 @@ export function NumericInputField({
               if (typeof ref === 'function') ref(el);
               else if (ref) ref.current = el;
             }}
-            className="bland-numeric-input-field__box bland-focus-ring bland-smooth"
+            className="bland-pin-input__box bland-focus-ring bland-smooth"
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -204,7 +204,7 @@ export function NumericInputField({
       </div>
       {name && <input type="hidden" name={name} value={boxes.join('')} disabled={disabled} />}
       {hasHelper && (
-        <span className="bland-numeric-input-field__helper" id={helperId}>
+        <span className="bland-pin-input__helper" id={helperId}>
           {helperText}
         </span>
       )}
