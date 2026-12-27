@@ -193,14 +193,8 @@ export function useSelectionIndicator(listRef: RefObject<HTMLElement | null>, se
     const list = listRef.current;
     const indicator = ref.current;
     if (!list || !indicator) return;
-    const place = (animate: boolean) => {
-      const el = list.querySelector<HTMLElement>('[data-selected]');
-      indicator.hidden = !el;
-      if (!el) return;
-      indicator.toggleAttribute('data-moving', animate);
-      // Dropping the transition should cancel a slide already running (CSS Transitions); WebKit lets it finish,
-      // so a key right after a click would glide on to the old tab and snap back.
-      if (!animate) for (const a of indicator.getAnimations()) a.cancel();
+    // Where the selected tab is inside the list: x, y, width, height.
+    const measure = (el: HTMLElement): [number, number, number, number] => {
       // Rects keep fractions (offsetLeft rounds); divide by how much larger the list draws than its own layout
       // width, since the indicator's own lengths are drawn at that size again. That covers CSS zoom (the docs'
       // zoom control) and any scale transform on an ancestor (a tab row inside a card that is scaled, 2026-11-08:
@@ -218,25 +212,36 @@ export function useSelectionIndicator(listRef: RefObject<HTMLElement | null>, se
       const turned =
         Math.abs(box.width / zoom - el.offsetWidth) > 1 || Math.abs(box.height / zoom - el.offsetHeight) > 1;
       if (turned && el.offsetParent === list) {
-        indicator.style.setProperty('--_ind-x', `${el.offsetLeft}px`);
-        indicator.style.setProperty('--_ind-y', `${el.offsetTop}px`);
-        indicator.style.setProperty('--_ind-w', `${el.offsetWidth}px`);
-        indicator.style.setProperty('--_ind-h', `${el.offsetHeight}px`);
-        return;
+        return [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
       }
-      indicator.style.setProperty('--_ind-x', `${(box.left - origin.left) / zoom - list.clientLeft}px`);
-      indicator.style.setProperty('--_ind-y', `${(box.top - origin.top) / zoom - list.clientTop}px`);
-      indicator.style.setProperty('--_ind-w', `${box.width / zoom}px`);
-      indicator.style.setProperty('--_ind-h', `${box.height / zoom}px`);
+      return [
+        (box.left - origin.left) / zoom - list.clientLeft,
+        (box.top - origin.top) / zoom - list.clientTop,
+        box.width / zoom,
+        box.height / zoom,
+      ];
+    };
+    let at: number[] | undefined;
+    const place = (animate: boolean, resized = false) => {
+      const el = list.querySelector<HTMLElement>('[data-selected]');
+      indicator.hidden = !el;
+      if (!el) return;
+      const to = measure(el);
+      // A resize report that leaves the tab where the indicator already goes must not cut a slide short. The
+      // tolerance covers rounding while an ancestor's scale is moving.
+      if (resized && at?.every((v, i) => Math.abs(v - to[i]!) < 0.1)) return;
+      at = to;
+      indicator.toggleAttribute('data-moving', animate);
+      // Dropping the transition should cancel a slide already running (CSS Transitions); WebKit lets it finish,
+      // so a key right after a click would glide on to the old tab and snap back.
+      if (!animate) for (const a of indicator.getAnimations()) a.cancel();
+      ['x', 'y', 'w', 'h'].forEach((k, i) => indicator.style.setProperty(`--_ind-${k}`, `${to[i]}px`));
     };
     place(placed.current && byPointer.current);
     placed.current = true;
-    // A ResizeObserver reports once as it starts; skip that, or it would cut the slide short.
-    let started = false;
-    const ro = new ResizeObserver(() => {
-      if (started) place(false);
-      started = true;
-    });
+    // A ResizeObserver reports once as it starts. That report is checked like any other: the row may have resized
+    // since it was placed (styles that arrived late left the indicator off its tab for good, 2026-12-27).
+    const ro = new ResizeObserver(() => place(false, true));
     // The list, and each tab: a tab grows when its font loads or its label changes, inside a list of the same width.
     ro.observe(list);
     // Never the indicator itself: its own sliding width would stop the slide.

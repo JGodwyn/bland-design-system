@@ -358,8 +358,9 @@ still null. → Call measuring hooks in the component that owns the ref.
 **A ResizeObserver on an animating element stops the animation.** The
 sliding indicator re-placed itself (without a transition) on every resize
 it observed, its own width included, so the slide jumped to its end. →
-Observe the list and the tabs, never the indicator, and skip the
-observer's first report.
+Observe the list and the tabs, never the indicator, and ignore a report
+that leaves the tab where the indicator already goes (not simply the
+first one: see "A skipped first resize report", 2026-12-27).
 
 **`offsetLeft` and `offsetWidth` round to whole pixels.** The indicator
 sat a fraction of a pixel off the selected tab. → Measure with
@@ -1301,3 +1302,9 @@ shell never produces. Also: don't point two Playwright runs at one log file.
 - **Symptom:** on phones the Checkbox and Radio list previews ran past the right edge of the playground.
 - **Cause:** the box around a demo grows to fit its content, so 100% of it is the content's own width. Variants boxes do limit it, which hid the problem when only Variants was measured.
 - **Rule:** in a story's `demo.render`, cap the width with `100cqi`, and measure the playground as well as Variants at 360 and 390 wide.
+
+### A skipped first resize report (2026-12-27)
+
+- **Symptom:** `feature-row.spec.ts` "a tab row's selection sits on its tab in a card that was small when it was drawn" failed now and then in WebKit on the Mac (about 1 run in 6), the thumb always 274.67px off and visibly so. It was logged as a timing flake since 0.5.0; it was a real bug.
+- **Cause:** on the dev server the bar was drawn before the page's own styles arrived (1024 wide, then 200). `useSelectionIndicator` skipped the ResizeObserver's first report without looking, and that report was the only one that carried the change.
+- **Rule:** never drop an observer's first report blindly; compare it with what was last measured. An offset that is the same number in every failure is a bug, not load.

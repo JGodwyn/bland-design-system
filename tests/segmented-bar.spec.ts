@@ -67,3 +67,23 @@ test('the selected segment slides to a pressed one', async ({ page }) => {
   await expect(thumb).toHaveAttribute('data-moving', '');
   await expect.poll(async () => (await thumb.boundingBox())!.x).toBe((await group.locator('.bland-segmented-bar__item').first().boundingBox())!.x);
 });
+
+test('the selection follows its segment when the bar resizes right after it was placed', async ({ page }) => {
+  // The landing page in Safari's engine (2026-12-27): the page's styles arrived between the bar's first render and
+  // the browser's first resize report, and the thumb stayed where the segment had been.
+  const off = await page.getByRole('radiogroup', { name: 'Range' }).evaluate(async (track) => {
+    const bar = track.parentElement!;
+    track.querySelector<HTMLInputElement>('input[value="month"]')!.click();
+    // React renders and places the thumb in a microtask; shrink the bar after it, before the next frame reports.
+    for (let i = 0; i < 10 && !track.querySelector('label:last-child[data-selected]'); i++) await Promise.resolve();
+    const placed = Boolean(track.querySelector('label:last-child[data-selected]'));
+    bar.style.width = `${bar.offsetWidth / 2}px`;
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    const tab = track.querySelector('[data-selected]')!.getBoundingClientRect();
+    const thumb = track.querySelector('.bland-segmented-bar__thumb')!.getBoundingClientRect();
+    return { placed, x: Math.abs(thumb.left - tab.left), w: Math.abs(thumb.width - tab.width) };
+  });
+  expect(off.placed).toBe(true);
+  expect(off.x).toBeLessThan(1);
+  expect(off.w).toBeLessThan(1);
+});
