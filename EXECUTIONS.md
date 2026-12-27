@@ -3329,3 +3329,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 ## Dropdown playground: searchable did nothing on basic (cloud thread, 2026-12-27)
 
 - Godwin turned `searchable` on with `type` at `basic` and saw no search row: it is multi-select only, and the playground offered the switch anyway. A story can now say `demo.needs`; the switch stays off and disabled, with "Works only when type is multi-select." under it, until the type is picked. Other props that need a partner can use the same field.
+
+## Number Input: trailing after the buttons (2026-12-27, cloud thread)
+
+- Godwin asked for the trailing content at the very end, after plus. `InputField` got an `innerEndCell` before the trailing add-on; `controls="end"` uses it.
+- Small change, so straight to main with only Number Input's own checks, as Godwin asked.

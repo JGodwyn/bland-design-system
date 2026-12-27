@@ -3220,6 +3220,7 @@ Godwin: "when icons drop to around 16 in size, it's always a good idea to drop t
 - **Value:** a number or `null`, never NaN or a string. Typing reports on leaving the field or Enter; the buttons and arrow keys report at once. `name` submits the plain number through a hidden input.
 - **`clamp`** (my call): true corrects a typed number to `min`, `max` and `step` on leaving. False keeps it, for the approved danger state ("Enter 10 or fewer").
 - **Digits are tabular**, so the number doesn't shift as it steps. With `sides`, the start padding matches a status icon, so the number stays centred; Figma's drawing sits about 14 left of centre there.
+- **`trailing` comes last** (Godwin 2026-12-27): with `controls="end"` it sits after plus, behind its own divider. With `sides` it stays beside the number and plus keeps the edge (my call), so the number has a button on each side.
 - **`NumericInputField` is `PinInput`** (Godwin): beside NumberInput the old name read as a field for any number. Same props; the old export warns in development and goes in 0.10.0. Classes are `bland-pin-input`, with no alias for the old class. Where older entries here say Numeric Input Field, read Pin Input.
 
 ### Inline Picker (Godwin 2026-12-27)
