@@ -10,6 +10,7 @@ Props for every component are in `components.md`, generated from the package. Th
 | Related actions side by side, or a split button (an action plus a caret Menu) | `ButtonGroup` |
 | A text link | `Link` |
 | A field | `TextInput`, `TextArea`, `SearchInput`, `NumberInput` (quantities, prices), `PinInput` (one-time codes), `Dropdown` (basic, filterable, multi-select, with `searchable` for a long one), `DatePicker`, `DateRangePicker`, `TimePicker`, `Slider`, `FileUpload` |
+| One value in a settings or properties panel, changed in place | `InlinePicker`, in an `InlinePickerGroup` |
 | On/off that applies at once | `Toggle`; in a form people submit, `Checkbox` |
 | Options that need a line of explanation each | `RadioGroup` or `CheckboxGroup` with `type="card"` (or `type="list"` on a gray page), and `description` on each option |
 | One of a few | `RadioGroup`, `SegmentedBar`, or `PillTabs` / `Pill` for filters |
@@ -53,6 +54,7 @@ Props for every component are in `components.md`, generated from the package. Th
 - **Forms**: every field takes `label` and `helperText`, and `status` (danger sets `aria-invalid`). Without a visible label, give an `aria-label`. Link an Alert to its field with `aria-describedby`.
 - **Dropdown and Menu**: group long lists in Dropdown and Menu under headings with `{ id, heading, items }` entries in `items`; every id, a group's included, is unique. Add `searchable` to a multi-select Dropdown with more than about ten options; translate `searchPlaceholder`, `noResultsText` and `clearLabel` in a product that isn't in English.
 - **Fields without a border**: `border={false}` on TextInput, SearchInput, TextArea, NumberInput, PinInput, Dropdown, DatePicker, DateRangePicker, TimePicker or ChatMessageBar drops the resting border, so the fill alone marks the field. Use it for one placement (a search in a header or toolbar, a field in a table cell or on its own panel), not for a whole form; keep a visible label. A `status` still draws its colored border.
+- **InlinePicker**: pass `options` (strings, or `{ id, label }`), or your own content as `children` with `value` set to the text the row shows; a function child gets `close`. `marker={false}` hides the arrows, an icon replaces them (not a check: every option would look selected). `searchable` for long lists. `InlinePickerGroup` keeps one row open and sets the `size` of all. In a form people submit, use Dropdown: InlinePicker has no form field.
 - **Toggle**: `size="sm"` is under the touch target: dense layouts only, with a label beside it. `shape` is `square` (default) or `round`: use one shape across a product.
 - **Skeleton**: one `SkeletonGroup` per loading region carries `aria-busy` and the single "Loading" announcement; skeletons inside it are silent. `type` is the text style the real text uses, `shape="circle"` with the Avatar's `size`, `shape="rect"` with the image's height. Set `loading={false}` on the group and render the content when it arrives. Never put `aria-busy` or a Loading text on each skeleton.
 - **Spinner**: give `label` saying what is loading (`showLabel` to show it). `decorative` inside a loading Button or an `aria-busy` region.

@@ -3306,6 +3306,14 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Figma: built the Number Input set (7880:18586, right of the draft), renamed Numeric Input Field to Pin Input (168:5383) and its base (167:6138), ids kept. Five variable descriptions still say the old name (`Border/border-input`, `digit/xs` to `lg`): for the next token sync.
 - Chromium and WebKit pass for the field specs and axe. WebKit was installed after Godwin allowed `cdn.playwright.dev`. Not done from the cloud: the Number Input screenshot baselines (made on the Mac).
 
+## Inline Picker (2026-12-27, cloud thread)
+
+- Proposal in Figma first (through Figma Bridge on the Mac), approved by Godwin with three changes: its own page, 8 between label and value with the value and caret in one container, and a roomier variant.
+- Built `src/components/inline-picker/` from ChoiceRow in `playground/docs/ComponentPage.tsx`; ArrowBendDownRight added to `src/icons` (the docs site's copy, scaled from its 24 grid to 32).
+- The Figma page reuses an empty divider page (the free plan refuses a new one).
+- The docs panel still uses its own ChoiceRow: the switch is a follow-up PR, once the reorder of the panel's controls is merged.
+- Mac run: WebKit lost focus to the page after a mouse click on an option or on the content's Save, because `fold()` only moved focus back when it was inside the row (Safari doesn't focus a clicked button). It now also does so when nothing has focus. The search row and "No results" were brought to Figma's 24 slots and heights.
+- Token sync on the Mac, after #5 merged: `inline-picker/width` created in Figma, bound on the 12 variants and synced (nothing else differed); the story frame reads it instead of `--menu-width`.
 ## Docs panel: non-visual controls last (2026-12-27, cloud thread)
 - Godwin asked for the playground's controls that don't change the component's look, such as `aria-label`, to go to the bottom.
 - Changed each candidate control on its page and compared the preview before and after. Exact image comparison gave false changes (antialiasing, up to 12 of 255 a channel), so only differences above 20 count.
