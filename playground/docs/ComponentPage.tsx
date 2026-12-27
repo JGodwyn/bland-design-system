@@ -10,7 +10,7 @@ import { DropdownCaret } from '../../src/components/overlay/DropdownCaret';
 import { ScrollArea } from '../../src/components/scroll-area/ScrollArea';
 import { TextInput } from '../../src/components/text-input/TextInput';
 import { Toggle } from '../../src/components/toggle/Toggle';
-import type { Control, Story } from '../story';
+import type { Story } from '../story';
 import { buildControls, demoCode, PropsTable, ZoomStage, type Args } from './demo';
 import { componentDocs } from './data';
 import { highlight } from './highlight';
@@ -45,16 +45,13 @@ export function ComponentPage({ id, story }: { id: string; story: Story }) {
   );
 }
 
-/** The panel's order, as in Figma: what you type, then the switches, then the choices. */
-const kinds: Control['kind'][] = ['text', 'boolean', 'select'];
-
 function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
   const [args, setArgs] = useState<Args>(demo.args);
   const [focused, setFocused] = useState(false);
   // One list of options open at a time, so the panel stays short.
   const [openRow, setOpenRow] = useState<string | null>(null);
   const props = componentDocs[demo.component]?.props ?? [];
-  const controls = buildControls(demo, props).sort((a, b) => kinds.indexOf(a.control.kind) - kinds.indexOf(b.control.kind));
+  const controls = buildControls(demo, props);
   const set = (name: string, value: unknown) => setArgs((a) => ({ ...a, [name]: value }));
 
   // Focused is offered only when the demo renders something that takes keyboard focus.
@@ -65,6 +62,30 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
     setFocusable(has);
     if (!has) setFocused(false);
   }, [args]);
+
+  const row = ({ name, control }: (typeof controls)[number]) => {
+    const value = args[name];
+    if (control.kind === 'text') {
+      return <TextInput key={name} id={`ctl-${name}`} size="sm" label={name} value={String(value ?? '')} onChange={(e) => set(name, e.target.value)} />;
+    }
+    if (control.kind === 'boolean') {
+      return <ToggleRow key={name} name={name} checked={Boolean(value)} onChange={(v) => set(name, v)} />;
+    }
+    if (control.options.length === 2) {
+      return <SwapRow key={name} name={name} options={control.options} value={value} onChange={(v) => set(name, v)} />;
+    }
+    return (
+      <ChoiceRow
+        key={name}
+        name={name}
+        options={control.options}
+        value={value}
+        open={openRow === name}
+        onOpenChange={(open) => setOpenRow(open ? name : null)}
+        onChange={(v) => set(name, v)}
+      />
+    );
+  };
 
   return (
     <section className="docs-section" id="playground" data-toc="Playground" aria-label="Playground">
@@ -91,35 +112,14 @@ function Playground({ demo }: { demo: NonNullable<Story['demo']> }) {
           <form className="docs-panel" onSubmit={(e) => e.preventDefault()} aria-label="Props">
             <ScrollArea className="docs-panel-scroll" scrollbar={false}>
               <div className="docs-panel-list">
-                {controls.map(({ name, control }) => {
-                  const value = args[name];
-                  if (control.kind === 'text') {
-                    return <TextInput key={name} id={`ctl-${name}`} size="sm" label={name} value={String(value ?? '')} onChange={(e) => set(name, e.target.value)} />;
-                  }
-                  if (control.kind === 'boolean') {
-                    return <ToggleRow key={name} name={name} checked={Boolean(value)} onChange={(v) => set(name, v)} />;
-                  }
-                  if (control.options.length === 2) {
-                    return <SwapRow key={name} name={name} options={control.options} value={value} onChange={(v) => set(name, v)} />;
-                  }
-                  return (
-                    <ChoiceRow
-                      key={name}
-                      name={name}
-                      options={control.options}
-                      value={value}
-                      open={openRow === name}
-                      onOpenChange={(open) => setOpenRow(open ? name : null)}
-                      onChange={(v) => set(name, v)}
-                    />
-                  );
-                })}
+                {controls.filter((c) => !c.nonVisual).map(row)}
                 {focusable && (
                   <>
                     <ToggleRow name="focused" checked={focused} onChange={setFocused} />
                     <p className="docs-control-note">Focused previews the keyboard focus ring. It isn’t a prop: the ring shows on its own when people tab to the component.</p>
                   </>
                 )}
+                {controls.filter((c) => c.nonVisual).map(row)}
               </div>
             </ScrollArea>
           </form>

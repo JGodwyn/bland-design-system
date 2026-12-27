@@ -3314,4 +3314,9 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - The docs panel still uses its own ChoiceRow: the switch is a follow-up PR, once the reorder of the panel's controls is merged.
 - Mac run: WebKit lost focus to the page after a mouse click on an option or on the content's Save, because `fold()` only moved focus back when it was inside the row (Safari doesn't focus a clicked button). It now also does so when nothing has focus. The search row and "No results" were brought to Figma's 24 slots and heights.
 - Token sync on the Mac, after #5 merged: `inline-picker/width` created in Figma, bound on the 12 variants and synced (nothing else differed); the story frame reads it instead of `--menu-width`.
+## Docs panel: non-visual controls last (2026-12-27, cloud thread)
+- Godwin asked for the playground's controls that don't change the component's look, such as `aria-label`, to go to the bottom.
+- Changed each candidate control on its page and compared the preview before and after. Exact image comparison gave false changes (antialiasing, up to 12 of 255 a channel), so only differences above 20 count.
+- `readOnly` shows on Number Input but not at rest on Calendar, Date Picker and Time Picker, so it is set per story there.
 - After the merge (PR 5): the live docs pages showed only the plain style, so the Checkbox and Radio playgrounds now demo the group with type, flush, status, label and helper text controls, and Variants has type and flush.
+- Chromium passes in full (the accordion height test failed once under load and passed alone). WebKit is not installed in the cloud container, so it was not run; this only changes the docs site, which is tested in Chromium only.

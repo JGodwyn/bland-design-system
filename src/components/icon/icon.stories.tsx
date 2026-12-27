@@ -50,6 +50,7 @@ export default {
     component: 'Icon',
     args: { children: 'CheckIcon', size: 'lg', label: '' },
     controls: { children: { kind: 'select', options: Object.keys(glyphs) }, label: { kind: 'text' } },
+    nonVisual: ['label'],
     render: ({ children, label, size }) => (
       <Icon size={size} label={label || undefined}>
         {glyphs[children as keyof typeof glyphs]}

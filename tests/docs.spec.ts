@@ -471,6 +471,18 @@ test('the panel changes the demo, one option list opens at a time, Reset undoes 
   await expect(demo).toHaveAttribute('data-status', 'info');
 });
 
+test('the panel lists controls that change nothing visible last, after focused', async ({ page }) => {
+  // Godwin 2026-12-27. One page with a prop from the shared list, one with a prop its story names, one with all kinds.
+  const last = { modal: ['dismissable'], icon: ['label'], 'number-input': ['aria-label', 'aria-labelledby', 'aria-describedby', 'required', 'autoFocus'] };
+  for (const [id, names] of Object.entries(last)) {
+    await page.goto(`/#/components/${id}`);
+    await expect(page.locator(`[id="ctl-${names[0]}"]`)).toBeVisible();
+    const order = await page.locator('.docs-panel-list [id^="ctl-"]').evaluateAll((els) => els.map((el) => el.id.replace('ctl-', '')));
+    expect(order.slice(-names.length)).toEqual(names);
+    if (id !== 'icon') expect(order.at(-names.length - 1)).toBe('focused');
+  }
+});
+
 test('prop names in the props tables are whole, on one line', async ({ page }) => {
   for (const id of ['chip', 'calendar', 'modal', 'sidebar', 'table', 'dropdown']) {
     await page.goto(`/#/components/${id}`);
