@@ -33,8 +33,6 @@ interface ProgressBarBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
    * `helperText`: the icon is decorative.
    */
   status?: ProgressBarStatus;
-  /** @deprecated Use `valuePlacement="none"`. Goes in 0.9.0. */
-  showValue?: boolean;
   /**
    * Where the percentage sits: `end` of the tray (default), `inside` the fill (moving with
    * it), just `after` the fill, in a `bubble` above the fill's end (laid over what is above the
@@ -74,10 +72,6 @@ const statusIcons = [
   ['danger', <WarningIcon />],
 ] as const;
 
-// The library builds without Node types; bundlers replace `process.env.NODE_ENV`.
-declare const process: { env: { NODE_ENV?: string } } | undefined;
-let warnedShowValue = false;
-
 /**
  * Linear progress (or, with `meter`, an amount against a limit) in a tray: an optional label,
  * value, segments, helper text and cancel button; indeterminate without a `value`. Figma:
@@ -90,7 +84,6 @@ export function ProgressBar({
   size = 'sm',
   segments,
   status = 'default',
-  showValue,
   valuePlacement = 'end',
   meter = false,
   label,
@@ -104,10 +97,6 @@ export function ProgressBar({
   'aria-describedby': ariaDescribedby,
   ...rest
 }: ProgressBarProps) {
-  if (showValue !== undefined && !warnedShowValue && typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
-    warnedShowValue = true;
-    console.warn('bland-ui: ProgressBar `showValue` is deprecated and goes in 0.9.0. Hide the value with `valuePlacement="none"`.');
-  }
   const id = useId();
   const labelId = `${id}-label`;
   const helperId = `${id}-helper`;
@@ -119,7 +108,7 @@ export function ProgressBar({
   const describedBy = [ariaDescribedby, helperText != null ? helperId : null].filter(Boolean).join(' ') || undefined;
   const count = !indeterminate && segments != null && segments >= 2 ? Math.floor(segments) : 0;
   // sm has no room for text inside the track.
-  const wanted = showValue === false || indeterminate ? 'none' : valuePlacement;
+  const wanted = indeterminate ? 'none' : valuePlacement;
   const placement = size === 'sm' && (wanted === 'inside' || wanted === 'after') ? 'end' : wanted;
   // inside and after lay the value over the track; a segmented track has no single fill to follow.
   const overTrack = (placement === 'inside' || placement === 'after') && count === 0;

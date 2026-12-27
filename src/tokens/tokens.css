@@ -1324,14 +1324,6 @@
   --breakpoint-2xl: 1536px;
   /* Large desktop. min-width 1920. Matches the desktop 1920 x 1080 template; the page grid widens to Desktop/lg here. */
   --breakpoint-3xl: 1920px;
-
-  /* ---- Deprecated names (docs/release.md, "Deprecation") ---- */
-  /* Deprecated in 0.8.0: use --toggle-track-sm. Removed in 0.9.0. */
-  --toggle-track-xs: var(--toggle-track-sm);
-  /* Deprecated in 0.8.0: use --toggle-height-sm. Removed in 0.9.0. */
-  --toggle-height-xs: var(--toggle-height-sm);
-  /* Deprecated in 0.8.0: use --toggle-knob-sm. Removed in 0.9.0. */
-  --toggle-knob-xs: var(--toggle-knob-sm);
 }
 
 [data-theme="dark"] {

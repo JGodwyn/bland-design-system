@@ -520,6 +520,7 @@ test('a prop with two options swaps on a press, with nothing to open', async ({ 
   await page.goto('/#/components/notification');
   const demo = page.locator('.docs-demo-stage .bland-notification');
   const row = page.locator('#ctl-orientation');
+  await pickOption(page, 'actions', 'one'); // orientation waits for a notification it changes
   await expect(row).not.toHaveAttribute('aria-expanded');
   await expect(demo).toHaveAttribute('data-orientation', 'vertical');
   await row.click();

@@ -3355,3 +3355,10 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - Checked back with random mixes of settings: nothing disabled still changed the demo, and what stayed enabled without a visible change is all behavior that shows on use.
 - Found on the way, fixed in the docs: `scrollbar` on Scroll Area and `aria-label` on Button Group and the tab rows never reached the demo; Pin Input offered `value`, which froze the field.
 - CodeSnippet's `collapsible` comment said a long snippet stays collapsed and scrolls without it; every line shows. The comment was wrong, the behavior stays (Godwin's coordinator, 2026-12-27).
+
+## Release 0.9.0 (2026-12-27, cloud thread)
+
+- Removed what 0.8.0 deprecated: ProgressBar `showValue`, Toggle `xs`, the three `--toggle-*-xs` aliases. `NumericInputField` stays until 0.10.0. The Design System artifact's Toggle preview still used `xs`; now `sm`.
+- The change report lists two breaking lines (`showValue`, `xs`); both are in the CHANGELOG.
+- In the cloud the installed Playwright looks for a newer Chromium than the container has: point `executablePath` at `/opt/pw-browsers/chromium_headless_shell`. Full Chromium fails the package smoke test with a 404 the headless shell doesn't have.
+- Checks: type check, CSS lint, unit tests and `test:package` pass. Full Chromium run: 1243 of 1246, and the 3 left (two page reloads during axe, one Toast playground click) passed on a rerun. The Notification docs test needed an action picked first, since `orientation` now waits for one. WebKit isn't in the cloud container, so it wasn't run on the release commit; its last full run on the Mac was PR 8.
