@@ -109,6 +109,7 @@ for (const font of tokens.type.fonts) {
 // Component pages: the agent skill's generated reference, summary first, with each part on its parent's page.
 const parts: Record<string, string[]> = {
   Checkbox: ['CheckboxGroup'],
+  InlinePicker: ['InlinePickerGroup'],
   Radio: ['RadioGroup'],
   Table: ['TableHead', 'TableBody', 'TableRow', 'TableHeaderCell', 'TableCell', 'TableExpandCell', 'TableOptionCell'],
   Toast: ['Toaster'],

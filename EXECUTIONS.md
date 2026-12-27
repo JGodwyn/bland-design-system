@@ -3370,3 +3370,9 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 - The text stays at the top; the slot is placed instead (`list.css`). Story row and specs for an avatar and an icon.
 - Small change, so straight to main with only List's own checks. It is after the v0.9.0 tag, for the next version.
 - Figma's 8 `Lines=3+` variants match (through Figma Bridge on the Mac): `line-offset` deleted, the leading slot centred in a 46 high `leading-align` frame. Heights with the slot on equal those with it off; the 15 instances kept their settings. Library not published.
+
+## Release 0.9.1 (2026-12-27, cloud thread)
+
+- Godwin published 0.9.0; npm's manifest matches `releases/0.9.0.json`. 0.9.1 holds one fix, ListItem's row height with a leading slot, whose list tests passed in Chromium and WebKit in its own thread, so they weren't rerun.
+- Godwin's rule for a release: everything is done for them, the pull on the Mac and the tag included, until only `npm publish` is left.
+- Design System artifact: added the Number Input preview it lacked.

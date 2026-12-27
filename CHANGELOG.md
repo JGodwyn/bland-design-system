@@ -2,7 +2,7 @@
 
 Bland follows [semantic versioning](https://semver.org). Until 1.0, a minor version (0.2.0) may change an API or a token name; a patch (0.1.1) never does. Each entry says what a project has to change, if anything.
 
-## Unreleased
+## 0.9.1 (2026-12-27)
 
 - **Fixed: ListItem rows with an avatar or icon were 8px taller.** With `lines="3+"`, a row is now the same height with or without a `leading` slot. An avatar centers on the title and the first line of the description together, an icon on the title. Nothing to change in a project.
 
