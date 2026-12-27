@@ -8,7 +8,8 @@ export const STEPS = ['0', '50', '100', '200', '300', '400', '500', '600', '700'
 export type Step = (typeof STEPS)[number];
 export type Scale = Record<Step, string>;
 
-export const tokens = tokensFile.tokens as Token[];
+/** Only the fields used here: the landing page's build keeps these alone (site/vite.config.ts, slimTokens). */
+export const tokens = tokensFile.tokens as Pick<Token, 'css' | 'light' | 'dark' | 'cssValue'>[];
 
 /** Bland's own brand scale, from the tokens. */
 export const blandScale = Object.fromEntries(STEPS.map((s) => [s, tokens.find((t) => t.css === `--brand-${s}`)!.light])) as Scale;

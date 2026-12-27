@@ -39,6 +39,28 @@ function preloadHeroFonts(): Plugin {
 }
 
 /**
+ * The showcase restyles its parts through the brand tool (scripts/brand/core.ts), which reads tokens.json: 217 KB, most
+ * of it names and descriptions for code. The page's build keeps only the fields the tool reads; its `tokens` type
+ * lists the same ones, so using another there fails the typecheck until it is added here.
+ */
+const TOKEN_FIELDS = ['css', 'light', 'dark', 'cssValue'];
+function slimTokens(): Plugin {
+  return {
+    name: 'bland-slim-tokens',
+    apply: 'build',
+    enforce: 'pre',
+    transform: {
+      filter: { id: /\/tokens\/tokens\.json$/ },
+      handler(code) {
+        const { tokens } = JSON.parse(code) as { tokens: Record<string, unknown>[] };
+        const slim = tokens.map((token) => Object.fromEntries(TOKEN_FIELDS.filter((key) => key in token).map((key) => [key, token[key]])));
+        return { code: JSON.stringify({ tokens: slim }), map: null };
+      },
+    },
+  };
+}
+
+/**
  * The dev server has no docs: /docs/ fell through to the landing page, so Read the docs seemed to do nothing
  * (Godwin 2026-11-10). In dev it redirects /docs/… to the docs' own dev server (npm run docs, port 5180); the
  * browser keeps the #/route. The built site has the docs under /docs/ (site:build), so this is dev only.
@@ -122,7 +144,7 @@ export default defineConfig(({ command }) => ({
   // DialKit (the hero's tuning panel, site/src/hero/tuning.ts) only in the dev server; builds get its defaults.
   resolve: command === 'build' ? { alias: [{ find: /^dialkit$/, replacement: resolve(import.meta.dirname, 'src/dialkit-stub.ts') }, { find: 'dialkit/styles.css', replacement: resolve(import.meta.dirname, 'src/dialkit-stub.css') }] } : {},
   base: '/',
-  plugins: [react(), devDocsRedirect(), preloadHeroFonts(), siteAddress()],
+  plugins: [react(), devDocsRedirect(), slimTokens(), preloadHeroFonts(), siteAddress()],
   server: { port: 5182, strictPort: true },
   preview: { port: 5183, strictPort: true },
   build: {

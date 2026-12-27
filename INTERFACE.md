@@ -2659,7 +2659,7 @@ Reverses "Code has no picker" (Font tester: six presets) and "Code keeps Geist M
 - **Hero headline glow (2026-11-09):** one text shadow on each word's bold fill (Figma's purple above, blue below, at their middle blurs), not 48 blurred copies; the fill and outline are each a compositor layer, and the scroll writes `--bold` and the description's `--ink` straight to the page (React renders only when a phrase is reached). An even blur, close to Figma's top-to-bottom ramp.
 
 - Light/dark grip, smoother (Godwin 2026-11-09: "the grip snaps between positions as I hover or move"): no CSS transition on its height (one restarted at every pointer event). `ThemePicture.tsx` eases `--grip-y` toward its target every frame (time constant `GRIP_SMOOTHING_MS` 110ms, frame-rate independent), straight on the element, and eases it back to its rest (`--landing-features-grip-rest`, 0.84) when the mouse leaves. At once under reduced motion. The drag growth keeps its duration/sm transition.
-- **Landing page loading (2026-11-10):** the hero is in the first script; everything below it is one lazy chunk (`site/src/rest.tsx`) loaded straight after, so the hero shows first. Specs that use a lower section wait for it to be attached.
+- **Landing page loading (2026-11-10, second step 2026-12-27):** the hero is in the first script. Once it has painted, the feature row loads with only the code it uses, then the sections under it and the footer (`site/src/rest.tsx`), so the row never waits for the showcase's code. Specs that use a lower section wait for it to be attached. The page's build keeps only the token fields the brand tool reads (`slimTokens` in `site/vite.config.ts`).
 
 
 ### Landing page loading (2026-11-10, landing audit)
