@@ -1,13 +1,13 @@
 // The nine cards of the Components showcase (Figma 7071:32494, in Figma's order), each a real Bland component that
 // works (annotation: "All components here should be interactible."). Where a component has no press of its own
-// (the Alert, the Avatar, the chat bubble), a plain button lies over it, named for what it does, so the part stays
+// (the Banner, the Avatar, the chat bubble), a plain button lies over it, named for what it does, so the part stays
 // valid markup and the press is reachable by keyboard.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Accordion,
-  Alert,
   Avatar,
   Badge,
+  Banner,
   Button,
   Calendar,
   ChatBubble,
@@ -16,10 +16,13 @@ import {
   Chip,
   CodeText,
   Dropdown,
+  Icon,
+  InlinePicker,
   Menu,
+  NumberInput,
   ProgressBar,
+  ProgressWizard,
   SectionTabs,
-  TimePicker,
   Toaster,
   useToaster,
   FileUpload,
@@ -29,7 +32,6 @@ import {
   Pill,
   Radio,
   RadioGroup,
-  SearchInput,
   SegmentedBar,
   Slider,
   TextInput,
@@ -40,25 +42,27 @@ import {
   type BadgeType,
   type MessageStatus,
 } from '../../../src';
-import { ClockIcon, SmileyIcon, StickerIcon, WarningCircleIcon } from '../../../src/icons';
+import { CaretDownIcon, ClockIcon, SmileyIcon, StickerIcon, WarningIcon } from '../../../src/icons';
+// The docs site's own demo photo (Avatar page), so both show the same one.
+import portrait from '../../../playground/assets/avatar-portrait.jpg';
 
-/** The Alert's icons, one per press: Figma's warning first, then any SVG (its line says so). */
-const ALERT_ICONS: { icon: ReactNode; name: string }[] = [
-  { icon: <WarningCircleIcon />, name: 'warning' },
+/** The Banner's icons, one per press: the danger status's own first, then any SVG. */
+const BANNER_ICONS: { icon: ReactNode; name: string }[] = [
+  { icon: <WarningIcon />, name: 'warning' },
   { icon: <SmileyIcon />, name: 'smiley' },
   { icon: <StickerIcon />, name: 'sticker' },
   { icon: <ClockIcon />, name: 'clock' },
 ];
 
-function AlertCard() {
+function BannerCard() {
   const [at, setAt] = useState(0);
-  const next = ALERT_ICONS[(at + 1) % ALERT_ICONS.length]!;
+  const next = BANNER_ICONS[(at + 1) % BANNER_ICONS.length]!;
   return (
-    <div className="showcase__tap">
-      <Alert status="warning" icon={ALERT_ICONS[at]!.icon} role={undefined}>
+    <div className="showcase__tap showcase__fill">
+      <Banner status="danger" orientation="vertical" title="Payment failed" icon={BANNER_ICONS[at]!.icon}>
         Tap to swap icons
-      </Alert>
-      <button type="button" className="showcase__tap-target" aria-label={`Use the ${next.name} icon`} onClick={() => setAt((i) => (i + 1) % ALERT_ICONS.length)} />
+      </Banner>
+      <button type="button" className="showcase__tap-target" aria-label={`Use the ${next.name} icon`} onClick={() => setAt((i) => (i + 1) % BANNER_ICONS.length)} />
     </div>
   );
 }
@@ -75,6 +79,37 @@ function ButtonCard({ loadingMs }: { loadingMs: number }) {
     <Button size="xs" emotion="brand" type="primary" loading={loading} onClick={() => setLoading(true)}>
       Click me
     </Button>
+  );
+}
+
+const DIAL_CODES = [
+  { id: '+1', label: 'United States (+1)' },
+  { id: '+44', label: 'United Kingdom (+44)' },
+  { id: '+234', label: 'Nigeria (+234)' },
+  { id: '+91', label: 'India (+91)' },
+];
+
+/** A Text Input whose leading add-on opens a Menu. */
+function InputCard() {
+  const [code, setCode] = useState('+1');
+  return (
+    <TextInput
+      className="showcase__fill"
+      size="sm"
+      type="tel"
+      label="Phone number"
+      placeholder="555 0100"
+      leading={
+        <Menu items={DIAL_CODES} aria-label="Country code" selectionMode="single" selectedKeys={[code]} onSelectionChange={([id]) => id && setCode(id)}>
+          <button type="button" className="showcase__leading bland-focus-ring" aria-label={`Country code ${code}`}>
+            {code}
+            <Icon size="xs">
+              <CaretDownIcon />
+            </Icon>
+          </button>
+        </Menu>
+      }
+    />
   );
 }
 
@@ -96,16 +131,27 @@ function AvatarCard() {
   const [at, setAt] = useState(0);
   const now = PRESENCE[at]!;
   const next = PRESENCE[(at + 1) % PRESENCE.length]!;
-  // Figma's photo is a raster image; the landing page is vectors only, so the avatar shows initials.
+  // The docs site's default Avatar (Godwin 2026-12-28): the photo, a count on top, a status at the bottom.
   return (
     <div className="showcase__tap showcase__tap--round">
-      <Avatar size="xl" initials="JD" alt={`Jane Doe, ${now.name}`} bottomSlot={<Indicator ring size="lg" emotion={now.emotion} />} />
+      <Avatar
+        size="xl"
+        src={portrait}
+        initials="AL"
+        alt={`Ada Lovelace, ${now.name}`}
+        topSlot={
+          <Indicator ring size="lg" emotion="danger">
+            3
+          </Indicator>
+        }
+        bottomSlot={<Indicator ring size="lg" emotion={now.emotion} />}
+      />
       <button type="button" className="showcase__tap-target" aria-label={`Set status to ${next.name}`} onClick={() => setAt((i) => (i + 1) % PRESENCE.length)} />
     </div>
   );
 }
 
-const CHECKS = ['one', 'two', 'three', 'four', 'five'];
+const CHECKS = ['Design', 'Code', 'Docs'];
 
 const fileSize = (bytes: number) => (bytes > 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
 
@@ -135,6 +181,7 @@ function UploadCard({ stepMs }: { stepMs: number }) {
   return (
     <FileUpload
       className="showcase__fill"
+      layout="inline"
       title="Upload file"
       instruction="Drop files here or click to upload"
       files={files}
@@ -167,19 +214,19 @@ function ChatCard() {
 /** The nine cards, Figma's reading order; `top` cards start at the top of their card (Figma's calendar and upload). */
 export function cards({ buttonLoadingMs, uploadStepMs }: { buttonLoadingMs: number; uploadStepMs: number }): { id: string; top?: boolean; node: ReactNode }[] {
   return [
-    { id: 'alert', node: <AlertCard /> },
+    { id: 'banner', node: <BannerCard /> },
     { id: 'calendar', top: true, node: <Calendar size="sm" aria-label="Date" /> },
     { id: 'button', node: <ButtonCard loadingMs={buttonLoadingMs} /> },
-    { id: 'input', node: <TextInput className="showcase__fill" size="sm" label="Label" placeholder="User input" /> },
+    { id: 'input', node: <InputCard /> },
     { id: 'segments', node: <SegmentedBar className="showcase__fill" aria-label="Tabs" name="showcase-tabs" items={SEGMENTS} defaultValue="one" /> },
     { id: 'avatar', node: <AvatarCard /> },
     {
       id: 'checkboxes',
       node: (
-        <CheckboxGroup aria-label="Checklist">
-          {CHECKS.map((id, i) => (
-            <Checkbox key={id} defaultChecked={i === 0}>
-              You should check me
+        <CheckboxGroup className="showcase__fill" type="card" label="What you need">
+          {CHECKS.map((need, i) => (
+            <Checkbox key={need} defaultChecked={i === 0}>
+              {need}
             </Checkbox>
           ))}
         </CheckboxGroup>
@@ -191,6 +238,7 @@ export function cards({ buttonLoadingMs, uploadStepMs }: { buttonLoadingMs: numb
 }
 
 const TOPICS = ['Design', 'Code', 'Docs'];
+const STATUSES = ['Prospect', 'Active', 'Past'];
 const PLANS = [
   { id: 'free', label: 'Free' },
   { id: 'pro', label: 'Pro' },
@@ -204,7 +252,7 @@ const PLANS = [
 export function moreCards(): { id: string; top?: boolean; node: ReactNode }[] {
   return [
     { id: 'toggle', node: <Toggle defaultChecked>Notifications</Toggle> },
-    { id: 'slider', node: <Slider className="showcase__fill" aria-label="Volume" defaultValue={40} /> },
+    { id: 'slider', node: <Slider className="showcase__fill" size="md" track="inset" labels showValue grip tooltip aria-label="Volume" defaultValue={40} /> },
     {
       id: 'pills',
       node: (
@@ -217,7 +265,7 @@ export function moreCards(): { id: string; top?: boolean; node: ReactNode }[] {
         </div>
       ),
     },
-    { id: 'search', node: <SearchInput className="showcase__fill" clearable placeholder="Search" /> },
+    { id: 'inline-picker', node: <InlinePicker className="showcase__fill" label="Status" options={STATUSES} defaultValue="Active" /> },
     { id: 'pagination', node: <Pagination pageCount={4} defaultPage={2} /> },
     {
       id: 'tooltip',
@@ -232,7 +280,7 @@ export function moreCards(): { id: string; top?: boolean; node: ReactNode }[] {
     {
       id: 'radios',
       node: (
-        <RadioGroup aria-label="Plan" defaultValue="pro">
+        <RadioGroup className="showcase__fill" type="card" label="Plan" defaultValue="pro">
           {PLANS.map((plan) => (
             <Radio key={plan.id} value={plan.id}>
               {plan.label}
@@ -263,21 +311,42 @@ const SECTIONS = [
   { id: 'code', label: 'Code' },
   { id: 'props', label: 'Props' },
 ];
-const MENU_ITEMS = [
-  { id: 'edit', label: 'Edit' },
-  { id: 'duplicate', label: 'Duplicate', divider: true },
-  { id: 'delete', label: 'Delete', danger: true },
+const STEPS = [
+  { title: 'Pick a brand', description: 'Any color works' },
+  { title: 'Set the fonts', description: 'Or keep Inter' },
+  { title: 'Build', description: 'Every part follows' },
 ];
 const TAGS = ['Tokens', 'Themes', 'Fonts'];
 const BADGE_TYPES: BadgeType[] = ['secondary', 'primary', 'outline'];
 const PROGRESS = [40, 65, 90, 100, 15];
 
-function ToastButton() {
-  const { toast } = useToaster();
+function NotificationButton() {
+  const { notify } = useToaster();
   return (
-    <Button size="sm" emotion="brand" type="secondary" onClick={() => toast('Saved. Toasts look like this.', { status: 'success' })}>
-      Show a toast
+    <Button
+      size="sm"
+      emotion="brand"
+      type="secondary"
+      onClick={() => notify('Notifications look like this.', { status: 'success', orientation: 'vertical', title: 'Changes saved' })}
+    >
+      Show a notification
     </Button>
+  );
+}
+
+function WizardCard() {
+  const [current, setCurrent] = useState(1);
+  const done = current === STEPS.length;
+  return (
+    <div className="showcase__tap">
+      <ProgressWizard orientation="vertical" style="connector" steps={STEPS} current={current} aria-label="Setup" />
+      <button
+        type="button"
+        className="showcase__tap-target"
+        aria-label={done ? 'Start the steps again' : `Finish step ${current + 1}`}
+        onClick={() => setCurrent((i) => (i + 1) % (STEPS.length + 1))}
+      />
+    </div>
   );
 }
 
@@ -290,7 +359,7 @@ function ChipsCard() {
       </Button>
     );
   return (
-    <div className="showcase__row">
+    <div className="showcase__stack">
       {tags.map((tag) => (
         <Chip key={tag} size="md" onRemove={() => setTags((all) => all.filter((t) => t !== tag))}>
           {tag}
@@ -305,7 +374,7 @@ function BadgesCard() {
   const next = BADGE_TYPES[(at + 1) % BADGE_TYPES.length]!;
   return (
     <div className="showcase__tap">
-      <div className="showcase__row">
+      <div className="showcase__stack">
         {(['brand', 'success', 'warning', 'danger'] as const).map((emotion) => (
           <Badge key={emotion} emotion={emotion} type={BADGE_TYPES[at]}>
             {emotion[0]!.toUpperCase() + emotion.slice(1)}
@@ -322,7 +391,7 @@ function ProgressCard() {
   const value = PROGRESS[at]!;
   return (
     <div className="showcase__tap showcase__fill">
-      <ProgressBar label="Storage" value={value} status={value === 100 ? 'success' : 'default'} />
+      <ProgressBar size="lg" valuePlacement="inside" label="Storage" value={value} status={value === 100 ? 'success' : 'default'} />
       <button type="button" className="showcase__tap-target" aria-label="Fill the bar" onClick={() => setAt((i) => (i + 1) % PROGRESS.length)} />
     </div>
   );
@@ -334,10 +403,10 @@ export function lastCards(): { id: string; top?: boolean; node: ReactNode }[] {
     { id: 'dropdown', node: <Dropdown className="showcase__fill" label="Framework" items={FRAMEWORKS} defaultValue="react" /> },
     { id: 'tabs', node: <SectionTabs className="showcase__fill" aria-label="Sections" items={SECTIONS} /> },
     {
-      id: 'toast',
+      id: 'notification',
       node: (
         <Toaster>
-          <ToastButton />
+          <NotificationButton />
         </Toaster>
       ),
     },
@@ -347,16 +416,7 @@ export function lastCards(): { id: string; top?: boolean; node: ReactNode }[] {
     { id: 'code-text', node: <CodeText size="md" copyable>
           npm install bland-ui
         </CodeText> },
-    { id: 'time', node: <TimePicker className="showcase__fill" label="Time" defaultValue="09:41" /> },
-    {
-      id: 'menu',
-      node: (
-        <Menu items={MENU_ITEMS} aria-label="Actions">
-          <Button size="sm" emotion="brand" type="secondary">
-            Open a menu
-          </Button>
-        </Menu>
-      ),
-    },
+    { id: 'number', node: <NumberInput className="showcase__fill" label="Guests" defaultValue={2} min={0} max={10} /> },
+    { id: 'wizard', node: <WizardCard /> },
   ];
 }

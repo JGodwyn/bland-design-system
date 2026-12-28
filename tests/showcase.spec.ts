@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 const site = 'http://localhost:5182/';
 const sec = (page: Page) => page.locator('section.showcase');
 const cards = (page: Page) => sec(page).locator('.showcase__card');
-const CARD_ORDER = ['alert', 'calendar', 'button', 'input', 'segments', 'avatar', 'checkboxes', 'upload', 'chat'];
+const CARD_ORDER = ['banner', 'calendar', 'button', 'input', 'segments', 'avatar', 'checkboxes', 'upload', 'chat'];
 
 async function open(page: Page) {
   await page.goto(site);
@@ -117,12 +117,17 @@ test('the switcher cycles three sets of nine working components, which pop in; e
   expect(toolbar[1]).toContain('showcase__font');
 
   await sec(page).getByRole('button', { name: 'Components: set 1 of 3. Show set 2' }).click();
-  await expect.poll(ids).toEqual(['toggle', 'slider', 'pills', 'search', 'pagination', 'tooltip', 'radios', 'code', 'accordion']);
+  await expect.poll(ids).toEqual(['toggle', 'slider', 'pills', 'inline-picker', 'pagination', 'tooltip', 'radios', 'code', 'accordion']);
   await expect(cards(page).first()).toHaveCSS('animation-name', 'showcase-pop');
   await expect(cards(page).last()).toHaveCSS('opacity', '1');
   const toggle = sec(page).getByRole('switch', { name: 'Notifications' });
   await toggle.click();
   await expect(toggle).not.toBeChecked();
+  await sec(page).getByRole('button', { name: /^Status/ }).click();
+  await sec(page).getByRole('button', { name: 'Past' }).click();
+  await expect(sec(page).getByRole('button', { name: /^Status/ })).toHaveText(/Past/);
+  await sec(page).getByRole('slider', { name: 'Volume' }).press('ArrowRight');
+  await expect(sec(page).getByRole('slider', { name: 'Volume' })).toHaveValue('41');
   await sec(page).getByRole('radio', { name: 'Team' }).check();
   await expect(sec(page).getByRole('radio', { name: 'Team' })).toBeChecked();
   // An open Accordion grows inside its card: no card and not the panel change height.
@@ -132,18 +137,19 @@ test('the switcher cycles three sets of nine working components, which pop in; e
   expect(await panel()).toBe(panelHeight);
 
   await sec(page).getByRole('button', { name: 'Components: set 2 of 3. Show set 3' }).click();
-  await expect.poll(ids).toEqual(['dropdown', 'tabs', 'toast', 'progress', 'chips', 'badges', 'code-text', 'time', 'menu']);
+  await expect.poll(ids).toEqual(['dropdown', 'tabs', 'notification', 'progress', 'chips', 'badges', 'code-text', 'number', 'wizard']);
   await sec(page).getByRole('tab', { name: 'Code' }).click();
   await expect(sec(page).getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true');
   await sec(page).getByRole('button', { name: 'Remove Tokens' }).click();
   await expect(sec(page).getByRole('button', { name: 'Remove Tokens' })).toHaveCount(0);
   await sec(page).getByRole('button', { name: 'Fill the bar' }).click();
   await expect(sec(page).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '65');
-  await sec(page).getByRole('button', { name: 'Show a toast' }).click();
-  await expect(page.getByText('Saved. Toasts look like this.')).toBeVisible();
-  await sec(page).getByRole('button', { name: 'Open a menu' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible();
-  await page.keyboard.press('Escape');
+  await sec(page).getByRole('button', { name: 'Show a notification' }).click();
+  await expect(page.getByText('Notifications look like this.')).toBeVisible();
+  await sec(page).getByRole('button', { name: 'Increase Guests' }).click();
+  await expect(sec(page).getByRole('textbox', { name: 'Guests' })).toHaveValue('3');
+  await sec(page).getByRole('button', { name: 'Finish step 2' }).click();
+  await expect(sec(page).locator('[aria-current="step"]')).toContainText('Build');
   // A brand still reaches them.
   await sec(page).getByRole('radio', { name: 'Mint' }).check();
   await expect.poll(async () => new Set(await targets(page)).size).toBe(1);
@@ -226,7 +232,7 @@ test('the font button cycles the preset fonts through the text styles, in light 
 
 test('every component works', async ({ page }) => {
   await open(page);
-  // Alert: a press swaps its icon.
+  // Banner: a press swaps its icon.
   await sec(page).getByRole('button', { name: 'Use the smiley icon' }).click();
   await expect(sec(page).getByRole('button', { name: 'Use the sticker icon' })).toBeVisible();
   // Button: a spinner for a moment.
@@ -235,16 +241,21 @@ test('every component works', async ({ page }) => {
   await expect(button).toHaveAttribute('aria-busy', 'true');
   await expect(button).not.toHaveAttribute('aria-busy', 'true', { timeout: 4000 });
   // Text Input, Segmented bar, Checkbox.
-  await sec(page).getByLabel('Label').fill('Ship it');
-  await expect(sec(page).getByLabel('Label')).toHaveValue('Ship it');
+  await sec(page).getByLabel('Phone number').fill('555 0100');
+  await expect(sec(page).getByLabel('Phone number')).toHaveValue('555 0100');
+  // Its leading add-on opens a Menu, and the choice shows in the field.
+  await sec(page).getByRole('button', { name: 'Country code +1' }).click();
+  await page.getByRole('menuitemradio', { name: 'Nigeria (+234)' }).click();
+  await expect(sec(page).getByRole('button', { name: 'Country code +234' })).toBeVisible();
+  await expect(page.getByRole('menu')).toBeHidden();
   await sec(page).getByRole('radio', { name: 'Tab' }).nth(2).check();
   await expect(sec(page).getByRole('radio', { name: 'Tab' }).nth(2)).toBeChecked();
   await sec(page).getByRole('checkbox').nth(1).check();
   await expect(sec(page).getByRole('checkbox').nth(1)).toBeChecked();
   // Avatar: status changes.
-  await expect(sec(page).getByRole('img', { name: 'Jane Doe, Online' })).toBeVisible();
+  await expect(sec(page).getByRole('img', { name: 'Ada Lovelace, Online' })).toBeVisible();
   await sec(page).getByRole('button', { name: 'Set status to Away' }).click();
-  await expect(sec(page).getByRole('img', { name: 'Jane Doe, Away' })).toBeVisible();
+  await expect(sec(page).getByRole('img', { name: 'Ada Lovelace, Away' })).toBeVisible();
   // Chat bubble: sent, delivered, seen.
   await sec(page).getByRole('button', { name: 'Mark as delivered' }).click();
   await expect(sec(page).getByRole('button', { name: 'Mark as seen' })).toBeVisible();

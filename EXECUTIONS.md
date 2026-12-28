@@ -3413,3 +3413,8 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - A patch: the md checkbox and radio row gap and the fixes from the Figma comparison change looks only, no prop or token name. `NumericInputField` stays until 0.10.0.
 - The component threads had already run the covering specs on this code, so only typecheck, the CSS lint and the package smoke test ran here.
+
+## Landing page: newer components in the showcase (2026-12-28, cloud thread)
+
+- Godwin's list of thirteen changes, all in `site/src/showcase/Cards.tsx`; what each card shows is in INTERFACE.md. Every part fits its 256 card at 320, 768 and 1440 wide without scrolling.
+- Checked with the showcase and embed specs only (they cover the section, axe on all nine brands in light and dark included) in Chromium and WebKit, and by eye in light, dark and on a phone.

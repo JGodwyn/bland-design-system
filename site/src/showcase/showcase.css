@@ -123,15 +123,15 @@
   justify-content: flex-start;
 }
 
-/* More room than Figma's space-lg around some parts (Godwin 2026-11-09): the Alert, Text Input and Segmented bar sit
+/* More room than Figma's space-lg around some parts (Godwin 2026-11-09): the Banner, Text Input and Segmented bar sit
    space-2xl from the card's sides (and every field-wide part of the other sets, at the Text Input's width), the File upload space-xl all round, the Calendar space-xl above and below. */
-.showcase__card-body:is([data-card="input"], [data-card="segments"], [data-card="search"], [data-card="accordion"], [data-card="time"], [data-card="slider"], [data-card="dropdown"], [data-card="progress"]) {
+.showcase__card-body:is([data-card="input"], [data-card="segments"], [data-card="checkboxes"], [data-card="radios"], [data-card="inline-picker"], [data-card="accordion"], [data-card="number"], [data-card="slider"], [data-card="dropdown"], [data-card="progress"]) {
   padding-inline: var(--space-2xl);
 }
 
-/* The Alert stays on one line: the extra room only where the card is wide enough for it. */
+/* The Banner gets the extra room only where the card is wide enough for it. */
 @media (min-width: 768px) {
-  .showcase__card-body[data-card="alert"] {
+  .showcase__card-body[data-card="banner"] {
     padding-inline: var(--space-2xl);
   }
 }
@@ -150,6 +150,30 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-xs);
+}
+
+/* Badges and Chips, one under the other (Godwin 2026-12-28). */
+.showcase__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* The Text Input's leading add-on as a button that opens a Menu: the add-on's own text and color. */
+.showcase__leading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rad-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }
 
 /* Parts that fill their card in Figma (Text Input, Segmented bar, File upload); the Button hugs its label. */
