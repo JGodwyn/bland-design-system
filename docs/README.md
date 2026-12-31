@@ -16,4 +16,4 @@ Long-form notes on how Bland works in code. Rules every change must follow live 
 | [figma.md](figma.md) | Keeping the Figma file: doc pages, deleting variables, descriptions, how overflow is drawn, Plugin API techniques |
 | [archive/](archive/) | Retired handoff documents, kept for history. The repo wins wherever they disagree. |
 
-When a decision is made while coding, write it here or in `CLAUDE.md` in the same commit, and add a one-line pointer to the matching Figma description.
+When a decision is made while coding, write it here or in `CLAUDE.md` in the same commit. Figma descriptions never point here: update one only when what the thing is, or how to use it, changed ([figma.md](figma.md), File rules).

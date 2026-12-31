@@ -202,3 +202,6 @@ One Theme variable added: `Control/surface-selected` (Brand50 light, Brand900 da
 
 ## Sync of 2026-12-27 (Inline Picker width)
 One Sizing variable added: `inline-picker/width` (256, alias of `unit/256`), the default width in Figma of the Inline Picker and its group, bound on all 12 variants. In code the row fills its container; only the story reads the token. Drift: 1 added; 650 emitted, checksum 693 / `50e7c858`, equal in Figma and the repo.
+
+## Sync of 2026-12-31 (public descriptions)
+Descriptions only, ahead of the Figma Community: 27 variables and 24 text styles (21 had none) say what the token is and when to use it, without names, dates or repo file pointers, and "Numeric Input Field" is now Pin Input (`figma.md`, File rules). Full export through Figma Bridge, compared record by record: no value, name, mode or count changed. `npm run tokens` (650 emitted). Checksum 693 / `55a6475c`, equal in Figma and the repo.

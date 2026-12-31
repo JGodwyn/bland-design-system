@@ -3418,3 +3418,13 @@ Godwin: "make the bold font go one weight up ... regular and bold look really si
 
 - Godwin's list of thirteen changes, all in `site/src/showcase/Cards.tsx`; what each card shows is in INTERFACE.md. Every part fits its 256 card at 320, 768 and 1440 wide without scrolling.
 - Checked with the showcase and embed specs only (they cover the section, axe on all nine brands in light and dark included) in Chromium and WebKit, and by eye in light, dark and on a phone.
+
+## Figma file cleaned up for the Community (2026-12-31, on the Mac)
+
+- Godwin is publishing the Bland file to the Figma Community. A read-only audit of all 59 pages came first; the scripts, old values and before and after images are in `~/Code/figma-drafts/community-audit-2026-12-31` on the Mac.
+- With their yes, through Figma Bridge: 100 descriptions rewritten or written (40 components, 27 variables, 33 text and grid styles), without names, dates or repo file pointers. Garbled entities (`&amp;quot;`) decoded in 10; plain characters written fresh read back clean.
+- The doc Footer lost its YouTube link, and Profile now opens godwinjohn.com. All 92 copies followed the main component.
+- Detached from an old library, with no visual change: 52 Cover lines, 49 style uses on Icons, the Typo card's dot. No local token had the same value, so they keep raw values.
+- 118 cells on the Spacing page and one pin box on the Cover still pointed at deleted components; swapped to `_table-cell` and `_Pin Input Base`. The tables' row lines are a little lighter, as their header row already was.
+- Not done yet: removing the Landing page and Doc site pages and three leftover explorations, which waits for Godwin to duplicate the file. The sample photos and the brand and crypto icons wait for their answer on rights.
+- Tokens synced: descriptions and the export time only. The rule for descriptions is in `docs/figma.md`.

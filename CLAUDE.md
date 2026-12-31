@@ -56,7 +56,7 @@ They merge with git's `union` strategy (`.gitattributes`): append, never restruc
 | What | Owner | Rule |
 | --- | --- | --- |
 | Token values, styles, component visuals | [Figma file](https://www.figma.com/design/32J76yQH71a7sENjf60RqD/Bland-Design-System), key `32J76yQH71a7sENjf60RqD` | Read through Figma Bridge (below). Never hand-edit generated tokens in the repo. |
-| Component behaviour, APIs, rules | This repo: `CLAUDE.md` + `docs/` | Figma descriptions point here. |
+| Component behaviour, APIs, rules | This repo: `CLAUDE.md` + `docs/` | Figma descriptions stand alone and never point here (`docs/figma.md`, File rules). |
 | Planning chats | claude.ai project "Bland design system" | Reads the repo via GitHub; keeps no copies. |
 
 - **Figma access: Figma Bridge is the default** (Godwin 2026-12-15), for reading and editing. It is Godwin's own plugin plus a local server (`~/Code/figma-bridge`), with no API rate limit; use its `figma-bridge` skill. Don't use the Figma MCP, or ask Godwin to sign in to it, while his Figma subscription is lapsed. **When he says he has subscribed again, switch back to the MCP** and update this rule. Wherever the docs say `use_figma`, run the same script with `figma-bridge run script.js --file "<exact file name>"`; Godwin opens the file, starts the plugin and turns on Allow edits. Details: `docs/figma.md`, "Reaching Figma".
@@ -136,7 +136,7 @@ Raw build: plain CSS on token variables (decided 2026-10-17: plain classes, not 
 1. Godwin changes a token, style or component in Figma.
 2. Token sync: read variables through Figma Bridge, write token JSON into the repo, regenerate CSS, as one commit/PR whose diff shows exactly what changed.
 3. Components pick it up because they only read tokens.
-4. A decision made while coding goes into `docs/` or this file **in the same commit**, and the matching Figma description gets a one-line pointer.
+4. A decision made while coding goes into `docs/` or this file **in the same commit**, with its reason and date. If it changes what a component is or how to use it, update the matching Figma description too, in plain words: no names, dates or repo file pointers, because the file is going public on the Figma Community (Godwin 2026-12-31; `docs/figma.md`, File rules).
 5. Changing a component means updating its row in the component map in the same commit.
 6. Renaming or removing a published token, prop or component follows the deprecation policy (`docs/release.md`, "Deprecation"): the old name keeps working, with a warning, for one minor version. A token sync that drops or renames a variable stops and asks first.
 
